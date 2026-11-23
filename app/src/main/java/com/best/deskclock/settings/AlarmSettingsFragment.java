@@ -253,6 +253,18 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         mHasProximitySensor = sensorManager != null && sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null;
         mActionNothing = getResources().getStringArray(R.array.side_button_setting_values)[3];
 
+        SharedPreferences preferences = getPrefs();
+        String datePickerStyle =
+            preferences.getString(KEY_MATERIAL_DATE_PICKER_STYLE, DEFAULT_DATE_PICKER_STYLE);
+        if (!TEXT_DATE_PICKER_STYLE.equals(datePickerStyle)
+            && !SPINNER_DATE_PICKER_STYLE.equals(datePickerStyle)) {
+            // "calendar" was the old preference default. The inline calendar is now always
+            // available in the alarm editor, so migrate that choice to the spinner date picker.
+            preferences.edit()
+                .putString(KEY_MATERIAL_DATE_PICKER_STYLE, SPINNER_DATE_PICKER_STYLE)
+                .apply();
+        }
+
         addPreferencesFromResource(R.xml.settings_alarm);
 
         mAlarmDisplayCustomizationPref = findPreference(KEY_ALARM_DISPLAY_CUSTOMIZATION);
