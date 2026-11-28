@@ -70,10 +70,35 @@ public class AlarmUtils {
     public static final String EXTRA_PREVIEW_LABEL = "extra_preview_label";
 
     /**
+     * Key to pass the snooze length to the preview screen.
+     */
+    public static final String EXTRA_PREVIEW_SNOOZE_LENGTH = "extra_preview_snooze_length";
+
+    /**
      * Key to pass the temporary ringtone URI (String) to the preview screen.
      * An empty string represents a silent ringtone.
      */
     public static final String EXTRA_PREVIEW_RINGTONE = "extra_preview_ringtone";
+
+    /**
+     * Key to pass the temporary vibrations to the preview screen.
+     */
+    public static final String EXTRA_PREVIEW_VIBRATE = "extra_preview_vibrate";
+
+    /**
+     * Key to pass the temporary vibration pattern to the preview screen.
+     */
+    public static final String EXTRA_PREVIEW_VIBRATION_PATTERN = "extra_preview_vibration_pattern";
+
+    /**
+     * Key to pass the temporary flash to the preview screen.
+     */
+    public static final String EXTRA_PREVIEW_FLASH = "extra_preview_flash";
+
+    /**
+     * Key to pass the temporary "Delete after use" to the preview screen.
+     */
+    public static final String EXTRA_PREVIEW_DELETE_AFTER_USE = "extra_preview_delete_after_use";
 
     /**
      * Key to pass the temporary background image path (String) to the preview screen.

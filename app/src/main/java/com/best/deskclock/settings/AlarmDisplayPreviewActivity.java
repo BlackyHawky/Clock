@@ -10,6 +10,7 @@ import static android.view.View.GONE;
 import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 import static androidx.core.util.TypedValueCompat.dpToPx;
+import static com.best.deskclock.settings.PreferencesDefaultValues.ALARM_SNOOZE_DURATION_DISABLED;
 import static com.best.deskclock.settings.PreferencesDefaultValues.AMOLED_DARK_MODE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_MATH_HARDNESS_LEVEL;
@@ -34,6 +35,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.hardware.camera2.CameraManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -55,6 +57,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.TextViewCompat;
+import androidx.lifecycle.Lifecycle;
 
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmActivity;
@@ -70,6 +73,7 @@ import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.ClockUtils;
+import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.SdkUtils;
@@ -104,10 +108,9 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     private int mDismissTitleColor;
     private int mSnoozeTitleColor;
     private int mDefaultSnoozeMinutes;
-    private int mSnoozeMinutes;
+    private int mCurrentSnoozeMinutes;
     private boolean mIsSwipeActionEnabled;
     private boolean mIsSnoozeSelectorDisplayed;
-
     private String[] mSnoozeSelectorEntries;
     private int[] mSnoozeSelectorValues;
     private int mSnoozeSelectorIndex = 0;
@@ -118,8 +121,21 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     private Animator mTranslationAnimator;
     private int mInitialPointerIndex = MotionEvent.INVALID_POINTER_ID;
     private float mInitialTouchX = 0;
+    private boolean mIsActionPerformed;
     private Vibrator mVibrator;
+    private String mVibrationPattern;
+    private boolean mAreVibrationsEnabled;
     private boolean mAreSnoozedOrDismissedAlarmVibrationsEnabled;
+    private boolean mIsFlashEnabled;
+    private CameraManager mCameraManager;
+    private String mCameraId;
+    private boolean mFlashState;
+    private boolean mIsFlashActive;
+    private boolean mIsUserFlashlightOn;
+    private boolean mIsTorchStateKnown;
+    private CameraManager.TorchCallback mTorchCallback;
+    private Runnable mFlashRunnable;
+    private boolean mIsDeletedAfterUse;
     private boolean mIsTextShadowDisplayed;
     private int mShadowColor;
     private int mShadowOffset;
@@ -139,7 +155,15 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         int alarmBackgroundColor = isAmoledMode
             ? SettingsDAO.getAlarmBackgroundAmoledColor(getPrefs())
             : SettingsDAO.getAlarmBackgroundColor(getPrefs(), this);
+
+        mIsDeletedAfterUse = getIntent().getBooleanExtra(AlarmUtils.EXTRA_PREVIEW_DELETE_AFTER_USE, false);
+
         mVibrator = getApplicationContext().getSystemService(Vibrator.class);
+
+        mAreVibrationsEnabled = getIntent().getBooleanExtra(
+            AlarmUtils.EXTRA_PREVIEW_VIBRATE, SettingsDAO.areAlarmVibrationsEnabledByDefault(getPrefs())
+        );
+
         mAreSnoozedOrDismissedAlarmVibrationsEnabled = SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(getPrefs());
         mAlarmFontPath = SettingsDAO.getAlarmFont(getPrefs());
         mIsFadeTransition = SettingsDAO.isFadeTransitionsEnabled(getPrefs());
@@ -177,6 +201,58 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             }
         });
 
+        if (mAreVibrationsEnabled) {
+            mVibrationPattern = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_VIBRATION_PATTERN);
+
+            if (TextUtils.isEmpty(mVibrationPattern)) {
+                mVibrationPattern = SettingsDAO.getVibrationPattern(getPrefs());
+            }
+        }
+
+        mIsFlashEnabled = getIntent().getBooleanExtra(
+            AlarmUtils.EXTRA_PREVIEW_FLASH, SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(getPrefs()))
+            && DeviceUtils.hasBackFlash(this);
+
+        if (mIsFlashEnabled) {
+            mCameraManager = getApplicationContext().getSystemService(CameraManager.class);
+            mCameraId = DeviceUtils.getBackCameraId(mCameraManager);
+
+            mTorchCallback = new CameraManager.TorchCallback() {
+                @Override
+                public void onTorchModeChanged(@NonNull String cameraId, boolean enabled) {
+                    super.onTorchModeChanged(cameraId, enabled);
+
+                    if (mCameraId != null && mCameraId.equals(cameraId)) {
+                        if (!mIsFlashActive) {
+                            mIsUserFlashlightOn = enabled;
+                        }
+
+                        if (!mIsTorchStateKnown) {
+                            mIsTorchStateKnown = true;
+                            if (!mIsUserFlashlightOn
+                                && !mIsActionPerformed
+                                && getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+                                startFlash();
+                            }
+                        }
+                    }
+                }
+            };
+
+            if (mCameraManager != null) {
+                mCameraManager.registerTorchCallback(mTorchCallback, mHandler);
+            }
+
+            mFlashRunnable = new Runnable() {
+                @Override
+                public void run() {
+                    mFlashState = !mFlashState;
+                    DeviceUtils.toggleFlash(mCameraManager, mCameraId, mFlashState);
+                    mHandler.postDelayed(this, 500);
+                }
+            };
+        }
+
         initDefaultSnoozeValue();
 
         // Honor rotation on tablets; fix the orientation on phones.
@@ -203,10 +279,11 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         if (mIsSnoozeSelectorDisplayed) {
             initSnoozeSelector();
-            updateSnoozeText();
         } else {
             mBinding.snoozeSelectorLayout.setVisibility(GONE);
         }
+
+        updateSnoozeText();
 
         initRingtoneTitle();
 
@@ -223,17 +300,48 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         super.onResume();
 
         resetAnimations();
+
+        if (mAreVibrationsEnabled && !mIsActionPerformed && mVibrator != null) {
+            Utils.executeVibrations(mVibrator, Utils.getVibrationPatternForKey(mVibrationPattern), 0);
+        }
+
+        if (mIsFlashEnabled && mIsTorchStateKnown && !mIsActionPerformed) {
+            startFlash();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+
+        if (!mIsActionPerformed && mVibrator != null) {
+            mVibrator.cancel();
+        }
+
+        stopFlash();
     }
 
     @Override
     protected void onDestroy() {
+        stopFlash();
+
+        if (mCameraManager != null && mTorchCallback != null) {
+            mCameraManager.unregisterTorchCallback(mTorchCallback);
+        }
+
         if (mHandler != null) {
             mHandler.removeCallbacksAndMessages(null);
         }
 
+        if (!mIsActionPerformed && mVibrator != null) {
+            mVibrator.cancel();
+        }
+
         mTranslationAnimator = null;
         mVibrator = null;
-
+        mCameraManager = null;
+        mTorchCallback = null;
+        mFlashRunnable = null;
         mBinding = null;
 
         super.onDestroy();
@@ -245,27 +353,38 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         if (!mIsSwipeActionEnabled) {
             if (view == mBinding.snoozeButton) {
                 snooze();
+                return;
             } else if (view == mBinding.dismissButton) {
                 dismiss();
+                return;
+            } else if (view == mBinding.dismissOnlyButton) {
+                if (isCurrentSnoozeDisabled()) {
+                    dismiss();
+                } else {
+                    snooze();
+                }
+                return;
             }
         }
 
         if (mIsSnoozeSelectorDisplayed) {
-            if (view == mBinding.snoozeSelectorPlus) {
-                if (mSnoozeSelectorIndex < mSnoozeSelectorEntries.length - 1) {
-                    mSnoozeSelectorIndex++;
-                    updateSnoozeText();
-                    updateSnoozeButtonsState();
-                }
-            } else if (view == mBinding.snoozeSelectorMinus) {
-                if (mSnoozeSelectorIndex > 0) {
-                    mSnoozeSelectorIndex--;
-                    updateSnoozeText();
-                    updateSnoozeButtonsState();
-                }
+            boolean indexChanged = false;
+
+            if (view == mBinding.snoozeSelectorPlus && mSnoozeSelectorIndex < mSnoozeSelectorEntries.length - 1) {
+                mSnoozeSelectorIndex++;
+                indexChanged = true;
+            } else if (view == mBinding.snoozeSelectorMinus && mSnoozeSelectorIndex > 0) {
+                mSnoozeSelectorIndex--;
+                indexChanged = true;
             }
 
-            mSnoozeMinutes = mSnoozeSelectorValues[mSnoozeSelectorIndex];
+            if (indexChanged) {
+                int selectedValue = mSnoozeSelectorValues[mSnoozeSelectorIndex];
+                mCurrentSnoozeMinutes = (selectedValue == -1) ? mDefaultSnoozeMinutes : selectedValue;
+
+                updateSnoozeText();
+                updateSnoozeButtonsState();
+            }
         }
     }
 
@@ -373,8 +492,8 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     }
 
     private void initDefaultSnoozeValue() {
-        mDefaultSnoozeMinutes = DEFAULT_SNOOZE_VALUE;
-        mSnoozeMinutes = mDefaultSnoozeMinutes;
+        mDefaultSnoozeMinutes = getIntent().getIntExtra(AlarmUtils.EXTRA_PREVIEW_SNOOZE_LENGTH, DEFAULT_SNOOZE_VALUE);
+        mCurrentSnoozeMinutes = mDefaultSnoozeMinutes;
     }
 
     /**
@@ -534,6 +653,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         mBinding.slideZoneLayout.setVisibility(VISIBLE);
         mBinding.snoozeButton.setVisibility(GONE);
         mBinding.dismissButton.setVisibility(GONE);
+        mBinding.dismissOnlyButton.setVisibility(GONE);
 
         initSlideColors();
         initSlideTexts();
@@ -559,15 +679,28 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the slide mode texts.
      */
     private void initSlideTexts() {
-        mBinding.alarmButton.setContentDescription(getString(R.string.description_direction_both));
+        mBinding.alarmButton.setContentDescription(getString(isCurrentSnoozeDisabled()
+            ? (mIsDeletedAfterUse
+            ? R.string.description_direction_both_for_occasional_non_repeatable_alarm
+            : R.string.description_direction_both_for_non_repeatable_alarm)
+            : (mIsDeletedAfterUse
+            ? R.string.description_direction_both_for_occasional_alarm
+            : R.string.description_direction_both)
+        ));
 
         mBinding.snoozeText.setTypeface(getGeneralBoldTypeface());
         mBinding.snoozeText.setTextColor(mSnoozeTitleColor);
-        mBinding.snoozeText.setText(getString(R.string.button_action_snooze));
+        int snoozeTextRes = isCurrentSnoozeDisabled()
+            ? (mIsDeletedAfterUse ? R.string.delete : R.string.button_action_dismiss)
+            : R.string.button_action_snooze;
+        mBinding.snoozeText.setText(getString(snoozeTextRes));
 
         mBinding.dismissText.setTypeface(getGeneralBoldTypeface());
         mBinding.dismissText.setTextColor(mDismissTitleColor);
-        mBinding.dismissText.setText(getString(R.string.button_action_dismiss));
+        mBinding.dismissText.setText(getString(mIsDeletedAfterUse
+            ? R.string.delete
+            : R.string.button_action_dismiss
+        ));
     }
 
     /**
@@ -660,20 +793,43 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     private void initButtonModeUI() {
         mBinding.slideZoneLayout.setVisibility(INVISIBLE);
 
-        initSnoozeAndDismissButtons();
+        if (isDefaultSnoozeDisabled()) {
+            initDismissOnlyButton();
+        } else {
+            initSnoozeAndDismissButtons();
+        }
     }
 
     /**
      * Initializes the "Dismiss only" button.
      */
     private void initDismissOnlyButton() {
-        mBinding.dismissOnlyButton.setVisibility(GONE);
+        mBinding.snoozeButton.setVisibility(GONE);
+        mBinding.dismissButton.setVisibility(GONE);
+
+        int dismissTextRes = mIsDeletedAfterUse ? R.string.delete : R.string.button_action_dismiss;
+        int dismissDescRes = mIsDeletedAfterUse
+            ? R.string.description_dismiss_button_for_occasional_alarm
+            : R.string.description_dismiss_button;
+
+        mBinding.dismissOnlyButton.setBackgroundColor(SettingsDAO.getDismissButtonColor(getPrefs(), this));
+        mBinding.dismissOnlyButton.setTextColor(mDismissTitleColor);
+        mBinding.dismissOnlyButton.setTypeface(getGeneralBoldTypeface());
+        mBinding.dismissOnlyButton.setText(getString(dismissTextRes));
+        mBinding.dismissOnlyButton.setContentDescription(getString(dismissDescRes));
+
+        mBinding.dismissOnlyButton.setVisibility(VISIBLE);
+        mBinding.dismissOnlyButton.setOnClickListener(this);
+        // Allow text scrolling (all other attributes are indicated in the "alarm_activity.xml" file)
+        mBinding.dismissOnlyButton.setSelected(true);
     }
 
     /**
      * Initializes the "Snooze" and "Dismiss" buttons.
      */
     private void initSnoozeAndDismissButtons() {
+        mBinding.dismissOnlyButton.setVisibility(GONE);
+
         mBinding.snoozeButton.setBackgroundColor(SettingsDAO.getSnoozeButtonColor(getPrefs(), this));
         mBinding.snoozeButton.setTextColor(mSnoozeTitleColor);
         mBinding.snoozeButton.setText(getString(R.string.button_action_snooze));
@@ -682,11 +838,16 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         mBinding.snoozeButton.setVisibility(VISIBLE);
         mBinding.snoozeButton.setOnClickListener(this);
 
+        int dismissTextRes = mIsDeletedAfterUse ? R.string.delete : R.string.button_action_dismiss;
+        int dismissDescRes = mIsDeletedAfterUse
+            ? R.string.description_dismiss_button_for_occasional_alarm
+            : R.string.description_dismiss_button;
+
         mBinding.dismissButton.setBackgroundColor(SettingsDAO.getDismissButtonColor(getPrefs(), this));
         mBinding.dismissButton.setTextColor(mDismissTitleColor);
-        mBinding.dismissButton.setText(getString(R.string.button_action_dismiss));
+        mBinding.dismissButton.setText(getString(dismissTextRes));
         mBinding.dismissButton.setTypeface(getGeneralBoldTypeface());
-        mBinding.dismissButton.setContentDescription(getString(R.string.description_dismiss_button));
+        mBinding.dismissButton.setContentDescription(getString(dismissDescRes));
         mBinding.dismissButton.setVisibility(VISIBLE);
         mBinding.dismissButton.setOnClickListener(this);
 
@@ -706,9 +867,17 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             int snoozeValue = mSnoozeSelectorValues[i];
 
             if (snoozeValue == -1) {
-                String defaultTimeStr = AlarmUtils.getSnoozeText(this, mDefaultSnoozeMinutes, true);
-                mSnoozeSelectorEntries[i] = String.format("%s (%s)", getString(R.string.label_default), defaultTimeStr);
+                if (mDefaultSnoozeMinutes == ALARM_SNOOZE_DURATION_DISABLED) {
+                    // "Default (None)"
+                    mSnoozeSelectorEntries[i] =
+                        String.format("%s (%s)", getString(R.string.label_default), getString(R.string.snooze_duration_none));
+                } else {
+                    // "Default (X min)"
+                    String defaultTimeStr = AlarmUtils.getSnoozeText(this, mDefaultSnoozeMinutes, true);
+                    mSnoozeSelectorEntries[i] = String.format("%s (%s)", getString(R.string.label_default), defaultTimeStr);
+                }
             } else {
+                // "Snooze X min"
                 String timeStr = AlarmUtils.getSnoozeText(this, snoozeValue, true);
                 mSnoozeSelectorEntries[i] = getString(R.string.alarm_alert_snooze_text) + " " + timeStr;
             }
@@ -716,6 +885,9 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         initSnoozeSelectorStyle();
         initSnoozeSelectorListeners();
+
+        mSnoozeSelectorIndex = findIndexForInstanceSnooze(mCurrentSnoozeMinutes, mDefaultSnoozeMinutes);
+
         updateSnoozeButtonsState();
         mBinding.snoozeSelectorLayout.setVisibility(VISIBLE);
     }
@@ -748,6 +920,32 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         mBinding.snoozeSelectorMinus.setOnClickListener(this);
         mBinding.snoozeSelectorPlus.setOnClickListener(this);
+    }
+
+    /**
+     * Returns the selector index that matches the given snooze value.
+     *
+     * <p>Index 0 represents the "Default" option.</p>
+     *
+     * @param instanceValue the snooze value of the alarm instance
+     * @param defaultValue  the default snooze value of the alarm
+     * @return the matching index, or 0 if no match is found
+     */
+    private int findIndexForInstanceSnooze(int instanceValue, int defaultValue) {
+        // If the instance value == the alarm's default value : "Default"
+        if (instanceValue == defaultValue) {
+            return 0;
+        }
+
+        // Otherwise, we look for an explicit match (ignoring the entry -1)
+        for (int i = 1; i < mSnoozeSelectorValues.length; i++) {
+            if (mSnoozeSelectorValues[i] == instanceValue) {
+                return i;
+            }
+        }
+
+        // If nothing is found, it falls back to the default
+        return 0;
     }
 
     /**
@@ -824,6 +1022,24 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         }
 
         mBinding.snoozeSelectorText.setText(mSnoozeSelectorEntries[mSnoozeSelectorIndex]);
+
+        if (!isDefaultSnoozeDisabled()) {
+            // Nothing to change if snooze is enabled
+            return;
+        }
+
+        boolean isDefault = mSnoozeSelectorIndex == 0;
+        int textRes = isDefault
+            ? mIsDeletedAfterUse
+            ? R.string.delete
+            : R.string.button_action_dismiss
+            : R.string.button_action_snooze;
+
+        if (mIsSwipeActionEnabled) {
+            mBinding.snoozeText.setText(getString(textRes));
+        } else {
+            mBinding.dismissOnlyButton.setText(getString(textRes));
+        }
     }
 
     /**
@@ -946,25 +1162,89 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Perform snooze animation.
      */
     private void performSnooze() {
-        if (mAreSnoozedOrDismissedAlarmVibrationsEnabled) {
-            // Double vibration
-            Utils.executeVibrations(mVibrator, new long[]{700, 200, 100, 500}, -1);
+        mIsActionPerformed = true;
+
+        stopFlash();
+
+        if (mAreVibrationsEnabled && mVibrator != null) {
+            mVibrator.cancel();
         }
 
-        finishWithActionMessage(R.string.alarm_alert_snoozed_text,
-            AlarmUtils.getSnoozeText(this, mSnoozeSelectorIndex == 0 ? DEFAULT_SNOOZE_VALUE : mSnoozeMinutes, false));
+        if (isCurrentSnoozeDisabled()) {
+            if (mAreSnoozedOrDismissedAlarmVibrationsEnabled) {
+                // Single vibration
+                Utils.executeVibrations(mVibrator, new long[]{700, 500}, -1);
+            }
+
+            int dismissTitleResId = mIsDeletedAfterUse
+                ? R.string.alarm_alert_off_and_deleted_text
+                : R.string.alarm_alert_off_text;
+
+            finishWithActionMessage(dismissTitleResId, null);
+        } else {
+            if (mAreSnoozedOrDismissedAlarmVibrationsEnabled) {
+                // Double vibration
+                Utils.executeVibrations(mVibrator, new long[]{700, 200, 100, 500}, -1);
+            }
+
+            finishWithActionMessage(R.string.alarm_alert_snoozed_text,
+                AlarmUtils.getSnoozeText(this, mCurrentSnoozeMinutes, false));
+        }
     }
 
     /**
      * Perform dismiss animation.
      */
     private void performDismiss() {
+        mIsActionPerformed = true;
+
+        stopFlash();
+
+        if (mAreVibrationsEnabled && mVibrator != null) {
+            mVibrator.cancel();
+        }
+
         if (mAreSnoozedOrDismissedAlarmVibrationsEnabled) {
             // Single vibration
             Utils.executeVibrations(mVibrator, new long[]{700, 500}, -1);
         }
 
-        finishWithActionMessage(R.string.alarm_alert_off_text, null);
+        int dismissTitleResId = mIsDeletedAfterUse
+            ? R.string.alarm_alert_off_and_deleted_text
+            : R.string.alarm_alert_off_text;
+
+        finishWithActionMessage(dismissTitleResId, null);
+    }
+
+    private boolean isDefaultSnoozeDisabled() {
+        return mDefaultSnoozeMinutes == ALARM_SNOOZE_DURATION_DISABLED;
+    }
+
+    private boolean isCurrentSnoozeDisabled() {
+        return mCurrentSnoozeMinutes == ALARM_SNOOZE_DURATION_DISABLED;
+    }
+
+    private void startFlash() {
+        if (mIsUserFlashlightOn || mIsFlashActive || mCameraId == null) {
+            return;
+        }
+
+        mIsFlashActive = true;
+        mFlashState = false;
+        mHandler.post(mFlashRunnable);
+    }
+
+    private void stopFlash() {
+        if (mHandler != null && mFlashRunnable != null) {
+            mHandler.removeCallbacks(mFlashRunnable);
+        }
+
+        if (mIsFlashActive) {
+            DeviceUtils.toggleFlash(mCameraManager, mCameraId, false);
+        }
+
+        mIsFlashActive = false;
+        mFlashState = false;
     }
 
     /**

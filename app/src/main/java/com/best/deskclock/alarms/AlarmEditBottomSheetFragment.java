@@ -1845,7 +1845,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_HOUR, mAlarm.hour);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_MINUTE, mAlarm.minutes);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_LABEL, mAlarm.label);
-            previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE, mAlarm.alert);
+            previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_SNOOZE_LENGTH, mAlarm.snoozeDuration);
+            previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_VIBRATE, mAlarm.vibrate);
+            previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_VIBRATION_PATTERN, mAlarm.vibrationPattern);
+            previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_FLASH, mAlarm.flash);
+            previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_DELETE_AFTER_USE, !mAlarm.daysOfWeek.isRepeating() && mAlarm.deleteAfterUse);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_BACKGROUND_IMAGE, mAlarm.backgroundImage);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_BLUR_INTENSITY, mAlarm.blurIntensity);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_MATH_HARDNESS_LEVEL, mAlarm.mathHardnessLevel);

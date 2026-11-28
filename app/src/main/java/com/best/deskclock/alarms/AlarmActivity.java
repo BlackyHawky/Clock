@@ -598,40 +598,41 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         if (!mIsSwipeActionEnabled) {
             if (view == mBinding.snoozeButton) {
                 requestAlarmAction(MISSION_ACTION_SNOOZE);
+                return;
             } else if (view == mBinding.dismissButton) {
                 requestAlarmAction(MISSION_ACTION_DISMISS);
+                return;
             } else if (view == mBinding.dismissOnlyButton) {
                 if (isSnoozeDisabledForAlarmInstance()) {
                     requestAlarmAction(MISSION_ACTION_DISMISS);
                 } else {
                     requestAlarmAction(MISSION_ACTION_SNOOZE);
                 }
+                return;
             }
         }
 
         if (mIsSnoozeSelectorDisplayed) {
-            if (view == mBinding.snoozeSelectorPlus) {
-                if (mSnoozeSelectorIndex < mSnoozeSelectorEntries.length - 1) {
-                    mSnoozeSelectorIndex++;
-                    updateSnoozeTexts();
-                    updateSnoozeButtonsState();
-                }
-            } else if (view == mBinding.snoozeSelectorMinus) {
-                if (mSnoozeSelectorIndex > 0) {
-                    mSnoozeSelectorIndex--;
-                    updateSnoozeTexts();
-                    updateSnoozeButtonsState();
-                }
+            boolean indexChanged = false;
+
+            if (view == mBinding.snoozeSelectorPlus && mSnoozeSelectorIndex < mSnoozeSelectorEntries.length - 1) {
+                mSnoozeSelectorIndex++;
+                indexChanged = true;
+            } else if (view == mBinding.snoozeSelectorMinus && mSnoozeSelectorIndex > 0) {
+                mSnoozeSelectorIndex--;
+                indexChanged = true;
             }
 
-            int selectedValue = mSnoozeSelectorValues[mSnoozeSelectorIndex];
-            if (selectedValue == -1) {
-                mAlarmInstance.mSnoozeDuration = mDefaultSnoozeMinutes;
-            } else {
-                mAlarmInstance.mSnoozeDuration = selectedValue;
-            }
+            if (indexChanged) {
+                int selectedValue = mSnoozeSelectorValues[mSnoozeSelectorIndex];
+                mAlarmInstance.mSnoozeDuration = (selectedValue == -1) ? mDefaultSnoozeMinutes : selectedValue;
 
-            mAlarmInstance.updateInstance(getContentResolver());
+                updateSnoozeTexts();
+                updateSnoozeButtonsState();
+
+                ContentResolver cr = getApplicationContext().getContentResolver();
+                AppExecutors.getDiskIO().execute(() -> mAlarmInstance.updateInstance(cr));
+            }
         }
     }
 
@@ -1120,9 +1121,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
      * Initializes the slide mode texts.
      */
     private void initSlideTexts() {
-        boolean disabled = isSnoozeDisabledForAlarmInstance();
-
-        mBinding.alarmButton.setContentDescription(getString(disabled
+        mBinding.alarmButton.setContentDescription(getString(isSnoozeDisabledForAlarmInstance()
             ? (isOccasionalAlarmDeletedAfterUse()
             ? R.string.description_direction_both_for_occasional_non_repeatable_alarm
             : R.string.description_direction_both_for_non_repeatable_alarm)

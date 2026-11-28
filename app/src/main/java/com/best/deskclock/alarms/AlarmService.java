@@ -24,8 +24,6 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.hardware.camera2.CameraAccessException;
-import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.net.Uri;
 import android.os.Binder;
@@ -188,6 +186,7 @@ public class AlarmService extends Service {
     private boolean mFlashState = false;
     private boolean mIsFlashActive = false;
     private boolean mIsUserFlashlightOn = false;
+    private boolean mIsTorchStateKnown = false;
     private CameraManager.TorchCallback mTorchCallback;
     private Handler mHandler;
     private Runnable mFlashRunnable;
@@ -452,7 +451,7 @@ public class AlarmService extends Service {
         mCameraManager = getApplicationContext().getSystemService(CameraManager.class);
         mHandler = new Handler(Looper.getMainLooper());
 
-        getBackCameraId();
+        mCameraId = DeviceUtils.getBackCameraId(mCameraManager);
 
         mTorchCallback = new CameraManager.TorchCallback() {
             @Override
@@ -462,6 +461,14 @@ public class AlarmService extends Service {
                     // Update the initial state if it is not the alarm that is causing the flash to blink.
                     if (!mIsFlashActive) {
                         mIsUserFlashlightOn = enabled;
+                    }
+
+                    if (!mIsTorchStateKnown) {
+                        mIsTorchStateKnown = true;
+
+                        if (mCurrentAlarm != null && mCurrentAlarm.mFlash && !mIsUserFlashlightOn) {
+                            startFlash();
+                        }
                     }
                 }
             }
@@ -476,7 +483,7 @@ public class AlarmService extends Service {
             public void run() {
                 // Toggle flash state
                 mFlashState = !mFlashState;
-                toggleFlash(mFlashState);
+                DeviceUtils.toggleFlash(mCameraManager, mCameraId, mFlashState);
 
                 // Repeat action after 500ms
                 mHandler.postDelayed(this, 500);
@@ -681,13 +688,12 @@ public class AlarmService extends Service {
 
         AlarmKlaxon.start(klaxonConfig, mCurrentAlarm);
 
-        if (mCurrentAlarm.mFlash) {
+        if (mCurrentAlarm.mFlash && mIsTorchStateKnown) {
             if (mIsUserFlashlightOn) {
                 LogUtils.v("Flashlight is already on by user. Bypassing alarm flash.");
                 mIsFlashActive = false;
             } else {
-                mIsFlashActive = true;
-                mHandler.post(mFlashRunnable);
+                startFlash();
             }
         } else {
             mIsFlashActive = false;
@@ -728,6 +734,16 @@ public class AlarmService extends Service {
                 LogUtils.w("Cannot disable DND: missing ACCESS_NOTIFICATION_POLICY permission");
             }
         }
+    }
+
+    private void startFlash() {
+        if (mIsUserFlashlightOn || mIsFlashActive || mCameraId == null || !DeviceUtils.hasBackFlash(this)) {
+            return;
+        }
+
+        mIsFlashActive = true;
+        mFlashState = false;
+        mHandler.post(mFlashRunnable);
     }
 
     private void stopCurrentAlarm() {
@@ -798,47 +814,18 @@ public class AlarmService extends Service {
         }
     }
 
-    private void stopAlarmKlaxon() {
-        AlarmKlaxon.stop();
-        AlarmKlaxon.releaseResources();
-    }
-
     private void stopFlash() {
         mHandler.removeCallbacks(mFlashRunnable);
         if (mIsFlashActive && DeviceUtils.hasBackFlash(this)) {
-            toggleFlash(false);
+            DeviceUtils.toggleFlash(mCameraManager, mCameraId, false);
         }
         mIsFlashActive = false;
+        mFlashState = false;
     }
 
-    private void getBackCameraId() {
-        try {
-            for (String id : mCameraManager.getCameraIdList()) {
-                CameraCharacteristics characteristics = mCameraManager.getCameraCharacteristics(id);
-                Integer lensFacing = characteristics.get(CameraCharacteristics.LENS_FACING);
-                // Check if it is the rear camera
-                if (lensFacing != null && lensFacing == CameraCharacteristics.LENS_FACING_BACK) {
-                    mCameraId = id;
-                    break;
-                }
-            }
-
-            if (mCameraId == null) {
-                LogUtils.e("mCameraId is null");
-            }
-        } catch (CameraAccessException e) {
-            LogUtils.e("AlarmService.onCreate - Failed to access the flash unit", e);
-        }
-    }
-
-    private void toggleFlash(boolean state) {
-        try {
-            if (DeviceUtils.hasBackFlash(this) && mCameraId != null) {
-                mCameraManager.setTorchMode(mCameraId, state);
-            }
-        } catch (CameraAccessException e) {
-            LogUtils.e("AlarmService.toggleFlash - Failed to access the flash unit", e);
-        }
+    private void stopAlarmKlaxon() {
+        AlarmKlaxon.stop();
+        AlarmKlaxon.releaseResources();
     }
 
     /**

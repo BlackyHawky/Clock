@@ -136,4 +136,44 @@ public class DeviceUtils {
         return false;
     }
 
+    /**
+     * Returns the ID of the first rear-facing camera equipped with a flash unit, or {@code null} if unavailable.
+     */
+    @Nullable
+    public static String getBackCameraId(@Nullable CameraManager cameraManager) {
+        if (cameraManager == null) {
+            return null;
+        }
+
+        try {
+            for (String id : cameraManager.getCameraIdList()) {
+                CameraCharacteristics characteristics = cameraManager.getCameraCharacteristics(id);
+                Integer lensFacing = characteristics.get(CameraCharacteristics.LENS_FACING);
+                Boolean hasFlash = characteristics.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                if (lensFacing != null && lensFacing == CameraCharacteristics.LENS_FACING_BACK && Boolean.TRUE.equals(hasFlash)) {
+                    return id;
+                }
+            }
+        } catch (CameraAccessException e) {
+            LogUtils.e("Failed to access the flash unit", e);
+        }
+
+        return null;
+    }
+
+    /**
+     * Turns the camera flash torch mode on or off for the specified camera ID.
+     */
+    public static void toggleFlash(@Nullable CameraManager cameraManager, @Nullable String cameraId, boolean state) {
+        if (cameraManager == null || cameraId == null) {
+            return;
+        }
+
+        try {
+            cameraManager.setTorchMode(cameraId, state);
+        } catch (CameraAccessException e) {
+            LogUtils.e("Failed to toggle the flash unit", e);
+        }
+    }
+
 }
