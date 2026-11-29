@@ -770,4 +770,13 @@
     <string name="cover_screen_permission_title">MOSTRAR ALARMAS EN LA PANTALLA DE INICIO</string>
     <string name="cover_screen_dialog_title">Mostrar alarmas en la pantalla de inicio</string>
     <string name="cover_screen_dialog_text">En algunos teléfonos plegables, la pantalla de la alarma no aparece en la pantalla de la tapa cuando el teléfono está cerrado. Solo se muestra una notificación.\n\nEl permiso «Mostrar sobre otras aplicaciones» permite que la aplicación abra la pantalla de la alarma en la pantalla de la tapa cuando el teléfono está cerrado, para que puedas posponer o desactivar la alarma sin tener que abrir el teléfono.\n\nToca esta tarjeta para abrir los ajustes del sistema y, a continuación, busca esta aplicación en la lista para conceder o revocar el permiso.</string>
+    <string name="display_date_and_next_alarm_uppercase_title">Mostrar la fecha y la próxima alarma en mayúsculas</string>
+    <string name="display_date_uppercase_title">Muestra la fecha en mayúsculas</string>
+    <string name="date_size_title">Tamaño de la fecha</string>
+    <string name="date_and_next_alarm_size_title">Tamaño de fecha y próxima alarma</string>
+    <string name="city_name_size_title">Tamaño del nombre de la ciudad</string>
+    <string name="city_difference_time_size_title">Tamaño de la diferencia horaria</string>
+    <string name="city_note_size_title">Tamaño de la nota</string>
+    <string name="city_digital_clock_size_title">Tamaño del reloj digital</string>
+    <string name="city_analog_clock_size_title">Tamaño del reloj analógico</string>
 </resources>

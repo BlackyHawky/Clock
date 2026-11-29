@@ -765,4 +765,13 @@
     <string name="cover_screen_permission_title">WEKKERS OP BUITENSCHERM TONEN</string>
     <string name="cover_screen_dialog_title">Toon wekkers op het scherm aan de voorzijde</string>
     <string name="cover_screen_dialog_text">Op sommige vouwtelefoons wordt het wekkerscherm niet getoond aan de buitenkant, als de telefoon is dichtgeklapt. Alleen een melding is te zien.\n\nHet recht \"Weergeven vóór andere apps\" staat de app toe de wekker te tonen op het buitenste scherm als de telefoon dicht is, zodat je de wekker kan uitzetten of sluimeren zonder de telefoon te openen.\n\nTik voor de systeeminstellingen en vind deze app om dit recht toe te staan of te weigeren.</string>
+    <string name="display_date_and_next_alarm_uppercase_title">Datum en volgende wekker in hoofdletters weergeven</string>
+    <string name="display_date_uppercase_title">Datum in hoofdletters weergeven</string>
+    <string name="date_and_next_alarm_size_title">Grootte datum en volgende wekker</string>
+    <string name="city_name_size_title">Grootte stadsnaam</string>
+    <string name="city_difference_time_size_title">Grootte tijdsverschil</string>
+    <string name="city_note_size_title">Grootte notitie</string>
+    <string name="city_digital_clock_size_title">Grootte digitale stadsklok</string>
+    <string name="city_analog_clock_size_title">Grootte analoge stadsklok</string>
+    <string name="date_size_title">Grootte datum</string>
 </resources>

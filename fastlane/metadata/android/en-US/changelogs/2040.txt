@@ -1,0 +1,7 @@
+- Fix alarm triggering on HyperOS devices.
+- The use of the "Display a foreground notification" setting should no longer be necessary for most devices.
+- Show the alarm screen on the cover display of folded flip phones.
+- Fix the "Stop" button for compact timers in the expired timers view.
+
+All changes are detailed here:
+https://github.com/BlackyHawky/Clock/releases/tag/2.40

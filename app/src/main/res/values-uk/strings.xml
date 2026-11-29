@@ -787,4 +787,15 @@
     <string name="display_category_navigation_buttons_title">Показувати плаваючі кнопки для навігації між категоріями</string>
     <string name="autoplay_ringtone_title">Автовідтворення після вибору</string>
     <string name="date_size_title">Розмір дати</string>
+    <string name="display_date_and_next_alarm_uppercase_title">Дата і наступний будильник великими літерами</string>
+    <string name="display_date_uppercase_title">Дата великими літерами</string>
+    <string name="date_and_next_alarm_size_title">Розмір дати і наступного будильника</string>
+    <string name="city_name_size_title">Розмір назви міста</string>
+    <string name="city_difference_time_size_title">Розмір шрифту різниці в часі для міста</string>
+    <string name="city_note_size_title">Розмір примітки до міста</string>
+    <string name="city_digital_clock_size_title">Розмір додаткового цифрового годинника</string>
+    <string name="city_analog_clock_size_title">Розмір додаткового аналогового годинника</string>
+    <string name="cover_screen_permission_title">ПОКАЗУВАТИ БУДИЛЬНИКИ НА ЗОВНІШНЬОМУ ДИСПЛЕЇ</string>
+    <string name="cover_screen_dialog_title">Показувати будильники на зовнішньому дисплеї</string>
+    <string name="cover_screen_dialog_text">На деяких телефонах-розкладачках будильник не відображається на зовнішньому дисплеї, коли телефон закритий — надходить лише сповіщення.\n\nДозвіл «Показувати поверх інших додатків» дає цьому додатку змогу відкривати екран будильника на зовнішньому дисплеї, навіть коли телефон закритий. Таким чином Ви зможете відкласти або вимкнути будильник, не відкриваючи телефон.\n\nНатисніть на цю картку, щоб перейти до системних налаштувань, а потім знайдіть цей додаток у списку, щоб надати або скасувати такий дозвіл.</string>
 </resources>

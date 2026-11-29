@@ -757,4 +757,17 @@
     <string name="next_alarm_time_8"><xliff:g example="2 Tage" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 Stunden" id="HOURS">%2$s</xliff:g>, und <xliff:g example="2 Minuten" id="MINUTES">%3$s</xliff:g></string>
     <string name="display_category_navigation_buttons_title">Schwebende Aktionsschaltflächen anzeigen, um zwischen Kategorien zu navigieren</string>
     <string name="display_time_remaining_until_next_alarm_title">Verbleibende Zeit bis zum nächsten Wecker anzeigen</string>
+    <string name="autoplay_ringtone_title">Bei Auswahl sofort abspielen</string>
+    <string name="display_date_and_next_alarm_uppercase_title">Datum und nächsten Wecker in Großbuchstaben zeigen</string>
+    <string name="display_date_uppercase_title">Datum in Großbuchstaben zeigen</string>
+    <string name="date_size_title">Größe des Datums</string>
+    <string name="date_and_next_alarm_size_title">Größe des Datums und des nächsten Weckers</string>
+    <string name="city_name_size_title">Größe des Stadtnamens</string>
+    <string name="city_difference_time_size_title">Größe der Zeitdifferenzen der Städte</string>
+    <string name="city_note_size_title">Größe der Anmerkungen der Städte</string>
+    <string name="city_digital_clock_size_title">Größe der Digitaluhr der Städte</string>
+    <string name="city_analog_clock_size_title">Größe der Analoguhr der Städte</string>
+    <string name="cover_screen_permission_title">WECKER AUF DEM SPERRBILDSCHIRM ANZEIGEN</string>
+    <string name="cover_screen_dialog_title">Wecker auf dem Sperrbildschirm anzeigen</string>
+    <string name="cover_screen_dialog_text">Bei einigen Klapphandys wird der Weckerbildschirm auf dem Aussendisplay nicht angezeigt, wenn das Handy zugeklappt ist. Stattdessen erhältst du lediglich eine Benachrichtigung.\n\nMit der Berechtigung „Über anderen Apps einblenden“ kann die App den Weckerbildschirm auch bei geschlossenem Handy auf dem Aussendisplay anzeigen. So kannst du den Wecker auf Schlummern stellen oder ausschalten, ohne das Handy öffnen zu müssen.\n\nTippe auf diese Karte, um die Systemeinstellungen zu öffnen. Suche anschließend diese App in der Liste, um die Berechtigung zu aktivieren oder zu entziehen.</string>
 </resources>

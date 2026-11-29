@@ -779,4 +779,13 @@
     <string name="cover_screen_permission_title">ZOBRAZIT BUDÍKY NA OBRAZOVCE UZAMČENÍ</string>
     <string name="cover_screen_dialog_title">Zobrazit budíky na obrazovce krytu</string>
     <string name="cover_screen_dialog_text">Na některých skládacích telefonech se obrazovce budíku po zavření telefonu neobjeví na obrazovce krytu. Dostanete pouze oznámení.\n\nOprávnění „Zobrazení přes ostatní aplikace“ umožňuje aplikaci otevřít obrazovku budíku na obrazovce krytu při zavřeném telefonu, abyste mohli budík odložit nebo ukončit bez otevření telefonu.\n\nKlepněte na tuto kartu pro otevření nastavení systému, poté v seznamu najděte tuto aplikaci pro povolení nebo odmítnutí oprávnění.</string>
+    <string name="display_date_and_next_alarm_uppercase_title">Zobrazit datum a další budík ve velkých písmenech</string>
+    <string name="display_date_uppercase_title">Zobrazit datum ve velkých písmenech</string>
+    <string name="date_size_title">Velikost data</string>
+    <string name="date_and_next_alarm_size_title">Velikost data a dalšího budíku</string>
+    <string name="city_name_size_title">Velikost názvů měst</string>
+    <string name="city_difference_time_size_title">Velikost rozdílu času měst</string>
+    <string name="city_note_size_title">Velikost poznámek měst</string>
+    <string name="city_digital_clock_size_title">Velikost digitálních hodin měst</string>
+    <string name="city_analog_clock_size_title">Velikost analogových hodin měst</string>
 </resources>

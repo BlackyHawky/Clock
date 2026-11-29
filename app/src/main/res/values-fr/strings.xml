@@ -259,7 +259,7 @@
     <string name="screensaver_italic_date_title">Date en italique</string>
     <string name="screensaver_bold_next_alarm_title">Prochaine alarme en gras</string>
     <string name="screensaver_italic_next_alarm_title">Prochaine alarme en italique</string>
-    <string name="preview_title">Prévisualisation</string>
+    <string name="preview_title">Aperçu</string>
     <string name="screensaver_preview_summary">Lance l\'économiseur d\'écran immédiatement</string>
     <string name="alarm_undo" msgid="5710042601177655254">"Annuler"</string>
     <string name="alarm_deleted" msgid="6131529309389084785">"Alarme supprimée"</string>
@@ -746,7 +746,7 @@
     <string name="search_app_title">Rechercher une appli</string>
     <string name="search_alarm_title">Rechercher une alarme</string>
     <string name="city_note_hint">Note</string>
-    <string name="confirm_remove_all_custom_ringtones">Êtes-vous sûr de vouloir supprimer toutes les sonneries personnalisées ?\n\nLes alarmes et les minuteurs qui les utilisent actuellement seront réinitialisés sur la sonnerie par défaut.</string>
+    <string name="confirm_remove_all_custom_ringtones">Êtes-vous sûr de vouloir supprimer toutes les sonneries personnalisées ?\n\nLes alarmes et les minuteurs qui les utilisent actuellement seront réinitialisés sur la sonnerie par défaut.</string>
     <string name="general_category_title">Général</string>
     <string name="advanced_category_title">Avancé</string>
     <string name="proximity_sensor_title">Verrouiller les boutons lorsque l\'écran est couvert</string>
@@ -785,4 +785,6 @@
     <string name="city_note_size_title">Taille de la note des villes</string>
     <string name="city_digital_clock_size_title">Taille de l\'horloge digitale des villes</string>
     <string name="city_analog_clock_size_title">Taille de l\'horloge analogique des villes</string>
+    <string name="display_date_uppercase_title">Afficher la date en majuscules</string>
+    <string name="date_and_next_alarm_size_title">Taille de la date et de la prochaine alarme</string>
 </resources>

@@ -730,4 +730,35 @@
     <string name="task_title">작업</string>
     <string name="proximity_sensor_title">화면을 가렸을 때 버튼 잠금</string>
     <string name="proximity_sensor_summary">알람이 의도치 않게 꺼지지 않도록 근접 센서를 사용합니다</string>
+    <string name="save">저장</string>
+    <string name="uncheck_all">모두 체크 해제</string>
+    <string name="check_all">모두 체크</string>
+    <string name="previous_category_description">이전 분류</string>
+    <string name="next_category_description">다음 분류</string>
+    <string name="time_zone_search_hint">시간대 검색</string>
+    <string name="button_alarms_with_delay">지연 시간으로 알람 추가</string>
+    <string name="next_alarm_time_1">1분 미만</string>
+    <string name="next_alarm_time_4"><xliff:g example="2 days" id="DAYS">%1$s</xliff:g> <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g></string>
+    <string name="next_alarm_time_6" tools:ignore="StringFormatCount"><xliff:g example="2 days" id="DAYS">%1$s</xliff:g> <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_7" tools:ignore="StringFormatCount"><xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_8"><xliff:g example="2 days" id="DAYS">%1$s</xliff:g> <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g></string>
+    <string name="autoplay_ringtone_title">선택했을 때 자동 재생</string>
+    <string name="display_category_navigation_buttons_title">분류 간 이동을 위한 플로팅 동작 버튼 표시</string>
+    <string name="features_to_display_title">편집 창에 표시할 기능</string>
+    <string name="display_time_remaining_until_next_alarm_title">다음 알람까지 남은 시간 표시</string>
+    <string name="turn_on_back_flash_for_triggered_alarm_dialog_message">모든 알람의 손전등이 꺼집니다.%s</string>
+    <string name="disable_dnd_for_triggered_alarm_dialog_message">모든 알람의 \"방해 금지\" 기능이 꺼집니다.%s</string>
+    <string name="display_date_and_next_alarm_uppercase_title">날짜 및 다음 알람 시간을 대문자로 표시</string>
+    <string name="display_date_uppercase_title">날짜를 대문자로 표시</string>
+    <string name="date_size_title">날짜 크기</string>
+    <string name="date_and_next_alarm_size_title">날짜 및 다음 알람 시간 크기</string>
+    <string name="city_name_size_title">도시 이름 크기</string>
+    <string name="city_note_size_title">도시 메모 크기</string>
+    <string name="city_digital_clock_size_title">도시 디지털 시계 크기</string>
+    <string name="city_analog_clock_size_title">도시 아날로그 시계 크기</string>
+    <string name="turn_on_back_flash_for_expired_timer_dialog_message">모든 타이머의 손전등이 꺼집니다.%s</string>
+    <string name="cover_screen_permission_title">커버 화면에 알람 표시</string>
+    <string name="cover_screen_dialog_title">커버 화면에 알람 표시</string>
+    <string name="cover_screen_dialog_text">일부 폴더블 폰의 경우, 닫아두면 알람 화면이 커버 화면에 나타나지 않습니다. 알림만 받게 됩니다.\n\n\"다른 앱 위에 표시\" 권한을 통해 폰이 닫혔을 때 앱이 커버 화면에 알람 화면을 띄울 수 있게 하면, 폰을 열지 않고도 알람을 미루거나 해제할 수 있습니다.\n\n이 카드를 눌러 시스템 설정을 열고, 목록에서 이 앱을 찾은 뒤 권한을 허용하거나 거부하세요.</string>
+    <string name="city_difference_time_size_title">도시 시간차 크기</string>
 </resources>
