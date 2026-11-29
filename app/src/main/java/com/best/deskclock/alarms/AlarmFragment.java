@@ -72,6 +72,7 @@ import androidx.core.view.MenuProvider;
 import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.loader.app.LoaderManager;
@@ -166,6 +167,7 @@ public final class AlarmFragment extends DeskClockFragment
     private boolean mAreEnabledAlarmsFirst;
     private boolean mAreLockedAlarmsFirst;
     private boolean mAreSortedByCategory;
+    private boolean mShouldAnimateCategoryChange;
     private boolean mShouldSwitchToNewCategory;
     private Drawable mDefaultTabIndicator;
     private boolean mIsEnabledAlarmBadgeDisplayed;
@@ -260,8 +262,27 @@ public final class AlarmFragment extends DeskClockFragment
 
             Object tag = tab.getTag();
             if (tag instanceof Long) {
-                mCurrentCategoryId = (Long) tag;
-                LoaderManager.getInstance(AlarmFragment.this).restartLoader(0, null, AlarmFragment.this);
+                long newCategoryId = (Long) tag;
+
+                if (mCurrentCategoryId != newCategoryId) {
+                    mCurrentCategoryId = newCategoryId;
+                    mShouldAnimateCategoryChange = true;
+
+                    if (!ThemeUtils.areSystemAnimationsDisabled(requireContext()) && !mEmptyViewController.isEmpty()) {
+                        mBinding.alarmRecyclerView.animate().cancel();
+                        mBinding.alarmRecyclerView.animate()
+                            .alpha(0f)
+                            .setDuration(300)
+                            .withEndAction(() -> {
+                                if (isAdded()) {
+                                    LoaderManager.getInstance(AlarmFragment.this).restartLoader(0, null, AlarmFragment.this);
+                                }
+                            })
+                            .start();
+                    } else {
+                        LoaderManager.getInstance(AlarmFragment.this).restartLoader(0, null, AlarmFragment.this);
+                    }
+                }
             }
         }
 
@@ -1033,7 +1054,14 @@ public final class AlarmFragment extends DeskClockFragment
                     .excludeChildren(mBinding.alarmRecyclerView, true);
 
                 if (emptyStateWillChange) {
-                    combinedTransition.addTransition(mEmptyViewController.getTransition());
+                    if (noAlarms && mBinding.alarmRecyclerView.getAlpha() == 0f) {
+                        Fade emptyFadeIn = new Fade(Fade.IN);
+                        emptyFadeIn.addTarget(mBinding.alarmEmptyView);
+                        emptyFadeIn.setDuration(200);
+                        combinedTransition.addTransition(emptyFadeIn);
+                    } else {
+                        combinedTransition.addTransition(mEmptyViewController.getTransition());
+                    }
                 }
 
                 Fade fade = new Fade();
@@ -1641,7 +1669,7 @@ public final class AlarmFragment extends DeskClockFragment
      * @param updateToken a monotonically increasing value used to preserve ordering of deferred
      *                    updates
      */
-    private void setAdapterItems(@NonNull List<AlarmItemHolder> items, final long updateToken) {
+    private void setAdapterItems(@NonNull List<AlarmItemHolder> items, long updateToken) {
         if (mBinding == null || !isAdded() || mIsReordering) {
             return;
         }
@@ -1730,10 +1758,63 @@ public final class AlarmFragment extends DeskClockFragment
                 mGlobalHasActiveAlarms = hasActive;
                 mNextAlarmTimeInMillis = finalNextTime;
 
+                final boolean shouldAnimate = mShouldAnimateCategoryChange;
+                final boolean animationsEnabled = !ThemeUtils.areSystemAnimationsDisabled(requireContext());
+                final boolean wasEmpty = mEmptyViewController.isEmpty();
+
+                if (wasEmpty) {
+                    mBinding.alarmRecyclerView.animate().cancel();
+                    mBinding.alarmRecyclerView.setAlpha(1f);
+                }
+
+                final RecyclerView.ItemAnimator savedAnimator = (shouldAnimate && animationsEnabled)
+                    ? mBinding.alarmRecyclerView.getItemAnimator()
+                    : null;
+
+                if (savedAnimator != null) {
+                    mBinding.alarmRecyclerView.setItemAnimator(null);
+                }
+
                 mItemAdapter.setItems(items);
 
                 if (mIsSearchMode && !TextUtils.isEmpty(mCurrentSearchQuery)) {
                     mItemAdapter.filter(mCurrentSearchQuery);
+                }
+
+                if (shouldAnimate) {
+                    mShouldAnimateCategoryChange = false;
+
+                    if (mScrollToAlarmId == Alarm.INVALID_ID) {
+                        mBinding.alarmRecyclerView.scrollToPosition(0);
+                    }
+
+                    final boolean isNowEmpty = mItemAdapter.getItemCount() == 0;
+
+                    if (animationsEnabled && !wasEmpty && !isNowEmpty) {
+                        mBinding.alarmRecyclerView.post(() -> {
+                            if (mBinding == null || !isAdded()) {
+                                return;
+                            }
+
+                            if (savedAnimator != null) {
+                                mBinding.alarmRecyclerView.setItemAnimator(savedAnimator);
+                            }
+                            mBinding.alarmRecyclerView.animate().cancel();
+                            mBinding.alarmRecyclerView.animate()
+                                .alpha(1f)
+                                .setDuration(300)
+                                .setInterpolator(new FastOutSlowInInterpolator())
+                                .start();
+                        });
+                    } else {
+                        if (savedAnimator != null) {
+                            mBinding.alarmRecyclerView.setItemAnimator(savedAnimator);
+                        }
+
+                        if (!isNowEmpty) {
+                            mBinding.alarmRecyclerView.setAlpha(1f);
+                        }
+                    }
                 }
 
                 mBinding.timeRemainingUntilNextAlarmText.removeCallbacks(mNextAlarmUpdater);
