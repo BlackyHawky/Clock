@@ -344,7 +344,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
         // Asynchronously preload all fonts into ThemeUtils's memory cache.
         // This prevents UI freezing (jank) on the main thread at startup, and allows BaseActivity
         // and Fragments to instantly retrieve these fonts later without heavy disk I/O.
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             mGeneralTypeface = ThemeUtils.loadFont(mFontPath);
             ThemeUtils.boldTypeface(mFontPath);
             ThemeUtils.loadFont(digitalClockFont);

@@ -181,10 +181,10 @@ public class FileUtils {
     public static void deleteCustomFile(@NonNull Context context, int accentStyle, @Nullable Typeface font, @NonNull String path,
                                         boolean isFontFile) {
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             clearFile(path);
 
-            AppExecutors.getMainThread().post(() -> CustomToast.show(context, accentStyle, font, isFontFile
+            AppExecutors.getMainThread().post(() -> CustomToast.show(context.getApplicationContext(), accentStyle, font, isFontFile
                 ? R.string.custom_font_toast_message_deleted
                 : R.string.background_image_toast_message_deleted)
             );

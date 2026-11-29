@@ -79,12 +79,15 @@ public class AlarmTileService extends TileService {
 
         AppExecutors.getDiskIO().execute(() -> {
             if (!SettingsDAO.isAlarmTabVisible(prefs)) {
-                tile.setState(Tile.STATE_UNAVAILABLE);
-                if (SdkUtils.isAtLeastAndroid10()) {
-                    tile.setSubtitle(null);
-                }
+                AppExecutors.getMainThread().post(() -> {
+                    tile.setState(Tile.STATE_UNAVAILABLE);
 
-                tile.updateTile();
+                    if (SdkUtils.isAtLeastAndroid10()) {
+                        tile.setSubtitle(null);
+                    }
+
+                    tile.updateTile();
+                });
                 return;
             }
 
@@ -96,7 +99,7 @@ public class AlarmTileService extends TileService {
                 if (nextAlarm == null) {
                     tile.setState(Tile.STATE_INACTIVE);
                     if (SdkUtils.isAtLeastAndroid10()) {
-                        tile.setSubtitle(getString(R.string.no_scheduled_alarms));
+                        tile.setSubtitle(appContext.getString(R.string.no_scheduled_alarms));
                     }
                 } else {
                     tile.setState(Tile.STATE_ACTIVE);

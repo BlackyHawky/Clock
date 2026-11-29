@@ -436,7 +436,7 @@ public class ScreensaverUtils {
             final WeakReference<ImageView> imageViewRef = new WeakReference<>(backgroundImage);
             final WeakReference<Runnable> callbackRef = new WeakReference<>(onImageLoaded);
 
-            AppExecutors.getDiskIO().execute(() -> {
+            AppExecutors.getBackgroundPool().execute(() -> {
                 File imageFile = new File(settings.backgroundImagePath);
 
                 if (imageFile.exists()) {

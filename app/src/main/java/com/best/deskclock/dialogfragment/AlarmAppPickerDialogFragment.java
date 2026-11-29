@@ -186,7 +186,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
         final PackageManager packageManager = requireContext().getPackageManager();
         final String currentPackageName = requireContext().getPackageName();
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             // Search only for applications that can be launched by the user
             Intent intent = new Intent(Intent.ACTION_MAIN, null);
             intent.addCategory(Intent.CATEGORY_LAUNCHER);

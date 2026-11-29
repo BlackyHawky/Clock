@@ -268,7 +268,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
 
         updateDayChangeCallback(appContext);
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             final RemoteViews portrait = buildRemoteViewsForOrientation(
                 localizedContext, prefs, displayMetrics, wm, appLocale, widgetId, options, true, cities);
             final RemoteViews landscape = buildRemoteViewsForOrientation(

@@ -106,7 +106,7 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
             String safeTitle = FileUtils.toSafeFileName(FILE_ALARM_BACKGROUND);
             String oldImagePath = prefs.getString(KEY_ALARM_BACKGROUND_IMAGE, null);
 
-            AppExecutors.getDiskIO().execute(() -> {
+            AppExecutors.getBackgroundPool().execute(() -> {
                 // Delete the old image if it exists
                 FileUtils.clearFile(oldImagePath);
 
@@ -359,14 +359,16 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     }
 
     private void checkSpecificImagesState() {
-        if (SdkUtils.isBeforeAndroid12() || !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(getPrefs()))) {
+        final SharedPreferences prefs = getPrefs();
+
+        if (SdkUtils.isBeforeAndroid12() || !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(prefs))) {
             return;
         }
 
         final Context appContext = requireContext().getApplicationContext();
 
         AppExecutors.getDiskIO().execute(() -> {
-            final CustomizationState state = getAlarmCustomizationsState(appContext);
+            final CustomizationState state = getAlarmCustomizationsState(appContext, prefs);
             final boolean finalHasSpecificImages = state.hasSpecificImages;
 
             AppExecutors.getMainThread().post(() -> {
@@ -413,12 +415,12 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
      * Checks which specific customizations are applied to the alarms background images and the blur intensity.
      */
     @NonNull
-    private CustomizationState getAlarmCustomizationsState(@NonNull Context context) {
+    private CustomizationState getAlarmCustomizationsState(@NonNull Context context, @NonNull SharedPreferences prefs) {
         CustomizationState state = new CustomizationState();
 
         try {
             List<Alarm> currentAlarms = Alarm.getAlarms(context.getContentResolver(), null);
-            int globalBlur = SettingsDAO.getAlarmBlurIntensity(getPrefs());
+            int globalBlur = SettingsDAO.getAlarmBlurIntensity(prefs);
 
             for (Alarm alarm : currentAlarms) {
                 if (!state.hasSpecificImages

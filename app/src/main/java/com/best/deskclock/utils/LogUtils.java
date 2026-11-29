@@ -249,7 +249,7 @@ public class LogUtils {
                 return;
             }
 
-            AppExecutors.getDiskIO().execute(() -> appendToFile(appContext, log));
+            AppExecutors.getBackgroundPool().execute(() -> appendToFile(appContext, log));
         }
 
         public boolean isVerboseLoggable() {

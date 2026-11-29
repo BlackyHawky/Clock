@@ -17,11 +17,17 @@ import java.util.concurrent.Executors;
 public class AppExecutors {
 
     /**
-     * Multi-thread asynchronous executor with a fixed pool of 4 threads.
-     * Allows concurrent execution of background tasks (e.g., database queries, font loading, image decoding)
-     * to prevent bottlenecks and ensure time-critical operations (like alarm firing) are not delayed.
+     * Single-thread executor for sequential database operations.
+     * Guarantees execution order and prevents race conditions on SQLite reads/writes.
      */
-    private static final ExecutorService diskIO = Executors.newFixedThreadPool(4);
+    private static final ExecutorService diskIO = Executors.newSingleThreadExecutor();
+
+    /**
+     * Multi-thread pool for independent, heavy, or blocking background tasks
+     * (e.g., image decoding, font loading, ringtone scanning, file I/O)
+     * so they never block time-critical database operations.
+     */
+    private static final ExecutorService backgroundPool = Executors.newFixedThreadPool(3);
 
     /**
      * Handler attached to the application's main thread (UI Thread).
@@ -30,18 +36,35 @@ public class AppExecutors {
     private static final Handler mainThread = new Handler(Looper.getMainLooper());
 
     /**
-     * Returns the executor dedicated to heavy or blocking background operations.
+     * Returns the single-thread executor dedicated to serialized SQLite database and alarm operations.
      *
      * <p>Ideal for:
      * <ul>
-     *   <li>Database queries or deletions (e.g., in AlarmClockFragment)</li>
-     *   <li>Any long-running task that shouldn't block the UI Thread</li>
+     *   <li>Alarm and alarm-instance queries, updates, or deletions (e.g., via {@code Alarm}, {@code AlarmInstance}, or {@code AlarmUpdateHandler})</li>
+     *   <li>Category queries or bulk alarm/preference state updates that must stay strictly ordered</li>
+     *   <li>Database-backed operations that require FIFO execution to avoid race conditions</li>
      * </ul>
      *
      * @return {@link ExecutorService} configured on a single background thread.
      */
     public static ExecutorService getDiskIO() {
         return diskIO;
+    }
+
+    /**
+     * Returns the executor dedicated to non-SQLite file I/O, heavy computations, and concurrent background work.
+     *
+     * <p>Ideal for:
+     * <ul>
+     *   <li>File operations, archive exports, log writing/clearing, and custom media/font cleanup</li>
+     *   <li>Image decoding (e.g., {@code BitmapFactory.decodeFile}) and widget {@code RemoteViews} construction</li>
+     *   <li>CPU-bound or parallelizable background tasks that should not block {@link #getDiskIO()}</li>
+     * </ul>
+     *
+     * @return {@link ExecutorService} configured as a background thread pool.
+     */
+    public static ExecutorService getBackgroundPool() {
+        return backgroundPool;
     }
 
     /**

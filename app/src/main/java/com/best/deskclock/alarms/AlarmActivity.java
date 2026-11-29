@@ -971,7 +971,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             ? mAlarm.blurIntensity
             : SettingsDAO.getAlarmBlurIntensity(getPrefs());
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             File imageFile = new File(finalImagePath);
             Bitmap bitmap = null;
 

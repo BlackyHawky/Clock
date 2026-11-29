@@ -120,7 +120,7 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
                 String safeTitle = FileUtils.toSafeFileName(FILE_SCREENSAVER_DIGITAL_CLOCK_FONT);
                 String oldFontPath = prefs.getString(KEY_SCREENSAVER_DIGITAL_CLOCK_FONT, null);
 
-                AppExecutors.getDiskIO().execute(() -> {
+                AppExecutors.getBackgroundPool().execute(() -> {
                     // Delete the old font if it exists
                     FileUtils.clearFile(oldFontPath);
 
@@ -182,7 +182,7 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
                 String safeTitle = FileUtils.toSafeFileName(FILE_SCREENSAVER_BACKGROUND);
                 String oldImagePath = prefs.getString(KEY_SCREENSAVER_BACKGROUND_IMAGE, null);
 
-                AppExecutors.getDiskIO().execute(() -> {
+                AppExecutors.getBackgroundPool().execute(() -> {
                     // Delete the old image if it exists
                     FileUtils.clearFile(oldImagePath);
 

@@ -107,7 +107,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
             String safeTitle = FileUtils.toSafeFileName(FILE_GENERAL_FONT);
             String oldFontPath = prefs.getString(KEY_GENERAL_FONT, null);
 
-            AppExecutors.getDiskIO().execute(() -> {
+            AppExecutors.getBackgroundPool().execute(() -> {
                 // Delete the old font if it exists
                 FileUtils.clearFile(oldFontPath);
 

@@ -198,7 +198,7 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
 
         mBinding.timerBackgroundImage.setVisibility(View.GONE);
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             File imageFile = new File(imagePath);
             Bitmap bitmap = null;
 

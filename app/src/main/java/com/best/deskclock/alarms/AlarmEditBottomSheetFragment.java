@@ -223,7 +223,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             );
             String oldImagePath = mAlarm.backgroundImage;
 
-            AppExecutors.getDiskIO().execute(() -> {
+            AppExecutors.getBackgroundPool().execute(() -> {
                 // Delete the old image if it exists
                 FileUtils.clearFile(oldImagePath);
 
@@ -1800,7 +1800,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
                 final Context appContext = requireContext().getApplicationContext();
 
-                AppExecutors.getDiskIO().execute(() -> {
+                AppExecutors.getBackgroundPool().execute(() -> {
                     File sourceFile = new File(duplicatedAlarm.backgroundImage);
 
                     if (sourceFile.exists()) {

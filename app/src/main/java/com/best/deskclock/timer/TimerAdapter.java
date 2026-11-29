@@ -461,7 +461,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     public void loadTimersAsync() {
         List<Timer> sourceTimers = new ArrayList<>(mDataModel.getTimers());
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             final List<Timer> sortedTimers = buildSortedTimerList(sourceTimers);
 
             AppExecutors.getMainThread().post(() -> {

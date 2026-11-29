@@ -109,7 +109,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
             final int style = getAccentStyle();
             final Typeface font = getGeneralTypeface();
 
-            AppExecutors.getDiskIO().execute(() -> {
+            AppExecutors.getBackgroundPool().execute(() -> {
                 exportLogsAsZip(appContext, uri);
 
                 boolean hasLogs = !LogUtils.getSavedLocalLogs(appContext).isEmpty();
@@ -463,12 +463,13 @@ public class AboutFragment extends BaseSettingsScreenFragment
     private void resetPreferences() {
         final Context appContext = requireContext().getApplicationContext();
         final ContentResolver cr = appContext.getContentResolver();
+        final SharedPreferences prefs = getPrefs();
 
         BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = true;
 
         AppExecutors.getDiskIO().execute(() -> {
-            SharedPreferences.Editor editor = getPrefs().edit();
-            Map<String, ?> settings = getPrefs().getAll();
+            SharedPreferences.Editor editor = prefs.edit();
+            Map<String, ?> settings = prefs.getAll();
 
             releaseAllCustomRingtonePermissions(cr);
             deleteAllCustomRingtoneFiles();
@@ -479,7 +480,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
             final List<Alarm> alarms = Alarm.getAlarms(cr, null);
             for (Alarm alarm : alarms) {
-                AlarmStateManager.deleteAllInstances(appContext, getPrefs(), alarm.id);
+                AlarmStateManager.deleteAllInstances(appContext, prefs, alarm.id);
                 Alarm.deleteAlarm(cr, alarm.id);
             }
 
@@ -517,7 +518,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                     // If the user has left the screen, clear the notifications and force a restart without the dialog.
                     NotificationUtils.clearAllNotifications(appContext);
 
-                    Utils.applyAppLanguage(SettingsDAO.getLanguageCode(getPrefs()), true);
+                    Utils.applyAppLanguage(SettingsDAO.getLanguageCode(prefs), true);
 
                     Intent restartIntent = new Intent(appContext, DeskClock.class);
                     restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -673,7 +674,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
 
-                AppExecutors.getDiskIO().execute(() -> {
+                AppExecutors.getBackgroundPool().execute(() -> {
                     LogUtils.clearSavedLocalLogs(appContext);
 
                     AppExecutors.getMainThread().post(() -> CustomToast.show(appContext, style, font, R.string.toast_message_log_deleted));

@@ -360,7 +360,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
 
         mBinding.timerBackgroundImage.setVisibility(View.GONE);
 
-        AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getBackgroundPool().execute(() -> {
             File imageFile = new File(imagePath);
             Bitmap bitmap = null;
 

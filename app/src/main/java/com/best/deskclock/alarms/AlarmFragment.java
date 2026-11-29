@@ -1693,7 +1693,7 @@ public final class AlarmFragment extends DeskClockFragment
         } else {
             mCurrentUpdateToken = updateToken;
 
-            fetchGlobalStateAndUpdateUI(items);
+            fetchGlobalStateAndUpdateUI(items, updateToken);
         }
     }
 
@@ -1706,7 +1706,7 @@ public final class AlarmFragment extends DeskClockFragment
      *
      * @param items The completely loaded and sorted list of alarms provided by the CursorLoader.
      */
-    private void fetchGlobalStateAndUpdateUI(@NonNull List<AlarmItemHolder> items) {
+    private void fetchGlobalStateAndUpdateUI(@NonNull List<AlarmItemHolder> items, long updateToken) {
         Context appContext = requireContext().getApplicationContext();
         Context localizedContext = Utils.getLocalizedContext(appContext, SettingsDAO.getLanguageCode(getPrefs()));
 
@@ -1751,7 +1751,7 @@ public final class AlarmFragment extends DeskClockFragment
             final String finalNextAlarmFormattedTime = nextAlarmFormattedTime;
 
             AppExecutors.getMainThread().post(() -> {
-                if (mBinding == null || !isAdded()) {
+                if (mBinding == null || !isAdded() || updateToken != mCurrentUpdateToken) {
                     return;
                 }
 
@@ -2172,7 +2172,7 @@ public final class AlarmFragment extends DeskClockFragment
             LoaderManager.getInstance(this).restartLoader(0, null, this);
         } else {
             if (mItemAdapter != null) {
-                fetchGlobalStateAndUpdateUI(mItemAdapter.getAllItems());
+                fetchGlobalStateAndUpdateUI(new ArrayList<>(mItemAdapter.getAllItems()), mCurrentUpdateToken);
             }
         }
 

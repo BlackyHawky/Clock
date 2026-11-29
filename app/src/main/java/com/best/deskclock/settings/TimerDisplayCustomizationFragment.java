@@ -73,7 +73,7 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
             String safeTitle = FileUtils.toSafeFileName(FILE_TIMER_BACKGROUND);
             String oldImagePath = prefs.getString(KEY_TIMER_BACKGROUND_IMAGE, null);
 
-            AppExecutors.getDiskIO().execute(() -> {
+            AppExecutors.getBackgroundPool().execute(() -> {
                 // Delete the old image if it exists
                 FileUtils.clearFile(oldImagePath);
 
