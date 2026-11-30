@@ -27,18 +27,24 @@ public class AlarmAlertWakeLock {
     }
 
     @SuppressLint("WakelockTimeout")
-    public static void acquireCpuWakeLock(@NonNull Context context) {
-        if (sCpuWakeLock != null) {
+    public static synchronized void acquireCpuWakeLock(@NonNull Context context) {
+        if (sCpuWakeLock != null && sCpuWakeLock.isHeld()) {
             return;
         }
 
-        sCpuWakeLock = createPartialWakeLock(context);
+        if (sCpuWakeLock == null) {
+            sCpuWakeLock = createPartialWakeLock(context);
+            sCpuWakeLock.setReferenceCounted(false);
+        }
+
         sCpuWakeLock.acquire();
     }
 
     public static void releaseCpuLock() {
-        if (sCpuWakeLock != null && sCpuWakeLock.isHeld()) {
-            sCpuWakeLock.release();
+        if (sCpuWakeLock != null) {
+            if (sCpuWakeLock.isHeld()) {
+                sCpuWakeLock.release();
+            }
             sCpuWakeLock = null;
         }
     }

@@ -441,9 +441,16 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Instance not valid anymore, so find next alarm that will fire and notify system
         updateNextAlarm(context);
 
+        AlarmAlertWakeLock.acquireCpuWakeLock(context);
+
         Intent serviceIntent = AlarmInstance.createIntent(context, AlarmService.class, instance.mId);
         serviceIntent.setAction(AlarmService.START_ALARM_ACTION);
-        ContextCompat.startForegroundService(context, serviceIntent);
+        try {
+            ContextCompat.startForegroundService(context, serviceIntent);
+        } catch (RuntimeException e) {
+            LogUtils.e("Failed to start AlarmService for instance " + instance.mId, e);
+            AlarmAlertWakeLock.releaseCpuLock();
+        }
     }
 
     /**
