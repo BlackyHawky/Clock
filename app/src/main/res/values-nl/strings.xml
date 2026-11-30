@@ -774,4 +774,5 @@
     <string name="city_digital_clock_size_title">Grootte digitale stadsklok</string>
     <string name="city_analog_clock_size_title">Grootte analoge stadsklok</string>
     <string name="date_size_title">Grootte datum</string>
+    <string name="slide_zone_height_title">Hoogte van het veeggebied</string>
 </resources>

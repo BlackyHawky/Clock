@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: Material Design Authors / Google LLC
+    modified
+    SPDX-License-Identifier: Apache-2.0
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="?attr/colorOnSurface"
+        android:pathData="M11.2 16.144V7.856l-.72.72q-.216.224-.552.224T9.36 8.56Q9.144 8.344 9.144 8t.216-.56l2.08-2.08q.12-.12.256-.168T12 5.136t.304.048.256.176l2.08 2.08q.224.216.224.552t-.224.568q-.24.24-.568.24t-.568-.24L12.8 7.856v8.288l.72-.72q.224-.224.552-.224t.568.24q.224.216.224.56t-.224.56l-2.08 2.08q-.12.12-.264.168t-.296.056-.304-.048-.256-.176L9.36 16.56q-.224-.216-.232-.552t.232-.568q.216-.224.56-.224t.56.224l.72.704Z" />
+</vector>

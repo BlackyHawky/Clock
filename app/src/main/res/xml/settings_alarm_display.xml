@@ -80,6 +80,16 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
+        <com.best.deskclock.settings.custompreference.CustomSliderPreference
+            android:key="key_slide_zone_height"
+            android:layout="@layout/settings_preference_slider_layout"
+            android:title="@string/slide_zone_height_title"
+            android:summary="@string/label_default"
+            android:defaultValue="80"
+            android:max="120"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
         <SwitchPreferenceCompat
             android:key="key_display_snooze_selector"
             android:layout="@layout/settings_preference_layout"

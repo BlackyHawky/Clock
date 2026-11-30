@@ -788,4 +788,5 @@
     <string name="city_note_size_title">Velikost poznámek měst</string>
     <string name="city_digital_clock_size_title">Velikost digitálních hodin měst</string>
     <string name="city_analog_clock_size_title">Velikost analogových hodin měst</string>
+    <string name="slide_zone_height_title">Výška posuvné zóny</string>
 </resources>

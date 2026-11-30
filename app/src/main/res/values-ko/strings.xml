@@ -761,4 +761,5 @@
     <string name="cover_screen_dialog_title">커버 화면에 알람 표시</string>
     <string name="cover_screen_dialog_text">일부 폴더블 폰의 경우, 닫아두면 알람 화면이 커버 화면에 나타나지 않습니다. 알림만 받게 됩니다.\n\n\"다른 앱 위에 표시\" 권한을 통해 폰이 닫혔을 때 앱이 커버 화면에 알람 화면을 띄울 수 있게 하면, 폰을 열지 않고도 알람을 미루거나 해제할 수 있습니다.\n\n이 카드를 눌러 시스템 설정을 열고, 목록에서 이 앱을 찾은 뒤 권한을 허용하거나 거부하세요.</string>
     <string name="city_difference_time_size_title">도시 시간차 크기</string>
+    <string name="slide_zone_height_title">닦는 영역 높이</string>
 </resources>

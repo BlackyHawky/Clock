@@ -61,6 +61,7 @@ import android.view.Display;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
@@ -1092,6 +1093,22 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
      * Initializes the slide mode.
      */
     private void initSlideModeUI() {
+        final int slideZoneHeightPx = Math.round(dpToPx(SettingsDAO.getSlideZoneHeight(getPrefs()), getDisplayMetrics()));
+
+        ViewGroup.LayoutParams zoneParams = mBinding.slideZoneLayout.getLayoutParams();
+        if (zoneParams != null) {
+            zoneParams.height = slideZoneHeightPx;
+            mBinding.slideZoneLayout.setLayoutParams(zoneParams);
+        }
+
+        final int visualButtonHeightPx = slideZoneHeightPx
+            - mBinding.slideZoneLayout.getPaddingTop()
+            - mBinding.slideZoneLayout.getPaddingBottom()
+            - mBinding.alarmButton.getInsetTop()
+            - mBinding.alarmButton.getInsetBottom();
+
+        mBinding.alarmButton.setMinWidth(Math.round(visualButtonHeightPx * 1.25f));
+
         mBinding.slideZoneLayout.setVisibility(VISIBLE);
         mBinding.snoozeButton.setVisibility(GONE);
         mBinding.dismissButton.setVisibility(GONE);

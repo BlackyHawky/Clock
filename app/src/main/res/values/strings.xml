@@ -1169,6 +1169,8 @@
     <string name="display_alarm_title_on_single_line_title">Display the alarm title on a single line</string>
     <!-- Title of the setting to enable swiping to dismiss or snooze alarms -->
     <string name="swipe_action_title">Swipe to dismiss or snooze the alarms</string>
+    <!-- Title of the setting to set the slide zone height -->
+    <string name="slide_zone_height_title">Slide zone height</string>
     <!-- Title of the setting to display the snooze selector -->
     <string name="display_snooze_selector_title">Display the snooze selector</string>
 

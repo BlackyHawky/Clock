@@ -779,4 +779,5 @@
     <string name="city_note_size_title">Tamaño de la nota</string>
     <string name="city_digital_clock_size_title">Tamaño del reloj digital</string>
     <string name="city_analog_clock_size_title">Tamaño del reloj analógico</string>
+    <string name="slide_zone_height_title">Altura de la zona de deslizamiento</string>
 </resources>

@@ -189,6 +189,7 @@ public class PreferencesDefaultValues {
     // Alarm Display Customization
     public static final boolean DEFAULT_DISPLAY_ALARM_SECOND_HAND = true;
     public static final boolean DEFAULT_SWIPE_ACTION = true;
+    public static final int DEFAULT_SLIDE_ZONE_HEIGHT = 80;
     public static final boolean DEFAULT_DISPLAY_SNOOZE_SELECTOR = false;
     public static final int DEFAULT_ALARM_BACKGROUND_AMOLED_COLOR = Color.BLACK;
     public static final int DEFAULT_SLIDE_ZONE_COLOR = Color.parseColor("#FF2E3337");

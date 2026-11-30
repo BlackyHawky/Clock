@@ -1146,8 +1146,16 @@ public final class SettingsDAO {
      * @return {@code true} if swipe action is enabled to dismiss or snooze alarms. {@code false} otherwise.
      */
     public static boolean isSwipeActionEnabled(@NonNull SharedPreferences pref) {
-        // Default value must match the one in res/xml/settings_alarm.xml
+        // Default value must match the one in res/xml/settings_alarm_display.xml
         return pref.getBoolean(KEY_SWIPE_ACTION, DEFAULT_SWIPE_ACTION);
+    }
+
+    /**
+     * @return the slide zone height on the triggered alarm view.
+     */
+    public static int getSlideZoneHeight(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_alarm_display.xml
+        return prefs.getInt(KEY_SLIDE_ZONE_HEIGHT, DEFAULT_SLIDE_ZONE_HEIGHT);
     }
 
     /**

@@ -8,6 +8,7 @@ import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.util.Property;
@@ -18,6 +19,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.best.deskclock.R;
+
+import java.util.Arrays;
 
 public class PillView extends View {
 
@@ -63,8 +66,10 @@ public class PillView extends View {
             }
         };
 
-    private final Paint mPillPaint = new Paint();
+    private final Paint mPillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
+    private final Path mPath = new Path();
+    private final float[] mRadii = new float[8];
     private final int mGravity;
     private float mCenterX;
     private float mCenterY;
@@ -120,13 +125,41 @@ public class PillView extends View {
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
 
+        if (mWidth <= 0f || mHeight <= 0f) {
+            return;
+        }
+
         mRect.set(
-            mCenterX - mWidth / 2,
-            mCenterY - mHeight / 2,
-            mCenterX + mWidth / 2,
-            mCenterY + mHeight / 2
+            mCenterX - mWidth / 2f,
+            mCenterY - mHeight / 2f,
+            mCenterX + mWidth / 2f,
+            mCenterY + mHeight / 2f
         );
-        canvas.drawRoundRect(mRect, mHeight / 2, mHeight / 2, mPillPaint);
+
+        final float radius = Math.min(mHeight / 2f, mWidth);
+        final float viewCenterX = getWidth() / 2f;
+
+        mPath.reset();
+
+        if (mCenterX < viewCenterX) {
+            // Stretches to the left: rounded left, square right (below the button)
+            mRadii[0] = radius; mRadii[1] = radius; // Top-left
+            mRadii[2] = 0f;     mRadii[3] = 0f;     // Top-right
+            mRadii[4] = 0f;     mRadii[5] = 0f;     // Bottom-right
+            mRadii[6] = radius; mRadii[7] = radius; // Bottom-left
+        } else if (mCenterX > viewCenterX) {
+            // Stretches to the right: left square (below the button), right rounded
+            mRadii[0] = 0f;     mRadii[1] = 0f;     // Top-left
+            mRadii[2] = radius; mRadii[3] = radius; // Top-right
+            mRadii[4] = radius; mRadii[5] = radius; // Bottom-right
+            mRadii[6] = 0f;     mRadii[7] = 0f;     // Bottom-left
+        } else {
+            // In the center: everything rounded by default
+            Arrays.fill(mRadii, radius);
+        }
+
+        mPath.addRoundRect(mRect, mRadii, Path.Direction.CW);
+        canvas.drawPath(mPath, mPillPaint);
     }
 
     public float getPillWidth() {

@@ -787,4 +787,5 @@
     <string name="city_analog_clock_size_title">Taille de l\'horloge analogique des villes</string>
     <string name="display_date_uppercase_title">Afficher la date en majuscules</string>
     <string name="date_and_next_alarm_size_title">Taille de la date et de la prochaine alarme</string>
+    <string name="slide_zone_height_title">Hauteur de la zone de glissement</string>
 </resources>

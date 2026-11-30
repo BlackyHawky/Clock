@@ -169,6 +169,7 @@ public class PreferencesKeys {
     public static final String KEY_DISPLAY_ALARM_SECOND_HAND = "key_display_alarm_second_hand";
     public static final String KEY_ALARM_CLOCK_SECOND_HAND = "key_alarm_clock_second_hand";
     public static final String KEY_SWIPE_ACTION = "key_swipe_action";
+    public static final String KEY_SLIDE_ZONE_HEIGHT = "key_slide_zone_height";
     public static final String KEY_DISPLAY_SNOOZE_SELECTOR = "key_display_snooze_selector";
     public static final String KEY_ALARM_BACKGROUND_COLOR = "key_alarm_background_color";
     public static final String KEY_ALARM_BACKGROUND_AMOLED_COLOR = "key_alarm_background_amoled_color";

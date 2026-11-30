@@ -46,6 +46,7 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.activity.OnBackPressedCallback;
@@ -650,6 +651,23 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the slide mode.
      */
     private void initSlideModeUI() {
+        final int slideZoneHeightPx = Math.round(dpToPx(SettingsDAO.getSlideZoneHeight(getPrefs()), getDisplayMetrics()));
+
+        ViewGroup.LayoutParams zoneParams = mBinding.slideZoneLayout.getLayoutParams();
+        if (zoneParams != null) {
+            zoneParams.height = slideZoneHeightPx;
+            mBinding.slideZoneLayout.setLayoutParams(zoneParams);
+        }
+
+        final int visualButtonHeightPx = slideZoneHeightPx
+            - mBinding.slideZoneLayout.getPaddingTop()
+            - mBinding.slideZoneLayout.getPaddingBottom()
+            - mBinding.alarmButton.getInsetTop()
+            - mBinding.alarmButton.getInsetBottom();
+
+        float factor = isTablet() ? 1.5f : 1.25f;
+        mBinding.alarmButton.setMinWidth(Math.round(visualButtonHeightPx * factor));
+
         mBinding.slideZoneLayout.setVisibility(VISIBLE);
         mBinding.snoozeButton.setVisibility(GONE);
         mBinding.dismissButton.setVisibility(GONE);

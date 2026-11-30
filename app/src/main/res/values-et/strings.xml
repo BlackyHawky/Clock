@@ -742,4 +742,5 @@
     <string name="dnd_dialog_title">Ära sega</string>
     <string name="dnd_permission_title">ÄRA SEGA</string>
     <string name="permission_optional">Valikuline</string>
+    <string name="slide_zone_height_title">Liugtsooni kõrgus</string>
 </resources>

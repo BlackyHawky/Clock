@@ -736,4 +736,5 @@
     <string name="default_time_to_remove_to_timer_title">Время по умолчанию, которое вычитается из таймеров</string>
     <string name="display_compact_timers_summary">Экономит место на экране, но отображает не более 3 кнопок.\n\nЕсли кнопку «Начать/Приостановить» скрыто для отображения пользовательских кнопок времени, нажмите на индикатор отсчета, чтобы приостановить</string>
     <string name="display_timer_delete_button_title">Показывать кнопку «Удалить» на карте таймера</string>
+    <string name="slide_zone_height_title">Высота зоны оползня</string>
 </resources>

@@ -267,7 +267,7 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
             case KEY_ALARM_CLOCK_COLOR -> !isMaterialAnalogClock;
             case KEY_ALARM_ANALOG_CLOCK_SIZE, KEY_DISPLAY_ALARM_SECOND_HAND -> !isDigitalClock;
             case KEY_ALARM_CLOCK_SECOND_HAND, KEY_ALARM_SECOND_HAND_COLOR -> isAnalogClock && mDisplaySecondsPref.isChecked();
-            case KEY_SLIDE_ZONE_COLOR, KEY_ALARM_BUTTON_COLOR -> isSwipeActionEnabled;
+            case KEY_SLIDE_ZONE_HEIGHT, KEY_SLIDE_ZONE_COLOR, KEY_ALARM_BUTTON_COLOR -> isSwipeActionEnabled;
             case KEY_SNOOZE_BUTTON_COLOR, KEY_DISMISS_BUTTON_COLOR -> !isSwipeActionEnabled;
             case KEY_SNOOZE_ZONE_COLOR, KEY_SNOOZE_MINUS_BUTTON_COLOR, KEY_SNOOZE_PLUS_BUTTON_COLOR, KEY_SNOOZE_SELECTOR_TEXT_COLOR,
                  KEY_SNOOZE_MINUS_SYMBOL_COLOR, KEY_SNOOZE_PLUS_SYMBOL_COLOR -> mDisplaySnoozeSelectorPref.isChecked();
