@@ -15,6 +15,7 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.TextUtils;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -253,7 +254,7 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
 
             setupPreferences();
 
-            invalidatePreferencesVisibility();
+            onRefreshPreferencesState();
         }
 
         @Override
@@ -264,8 +265,6 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
 
             restoreCustomFileDialogIfNeeded(KEY_SCREENSAVER_BACKGROUND_IMAGE, mScreensaverBackgroundImagePref, imagePickerLauncher,
                 this::invalidatePreferencesVisibility);
-
-            invalidatePreferencesVisibility();
         }
 
         @Override
@@ -323,44 +322,37 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
 
         @Override
         protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-            final boolean isAnalogClock = mClockStylePref.getValue().equals(mAnalogClock);
-            final boolean isMaterialAnalogClock = mClockStylePref.getValue().equals(mMaterialAnalogClock);
-            final boolean isDigitalClock = mClockStylePref.getValue().equals(mDigitalClock);
-
-            final boolean isNextAlarmDisplayed = mDisplayNextAlarmPref.isChecked();
-            final boolean isBatteryDisplayed = mDisplayBatteryPref.isChecked();
-
-            final boolean areDynamicColors = mClockDynamicColorPref != null && mClockDynamicColorPref.isChecked();
-            final boolean displayGeneralColors = !SdkUtils.isAtLeastAndroid12() || !areDynamicColors || isMaterialAnalogClock;
-
             return switch (key) {
-                case KEY_SCREENSAVER_CLOCK_DYNAMIC_COLORS -> SdkUtils.isAtLeastAndroid12() && !isMaterialAnalogClock;
+                case KEY_SCREENSAVER_CLOCK_DYNAMIC_COLORS -> SdkUtils.isAtLeastAndroid12()
+                    && !mClockStylePref.getValue().equals(mMaterialAnalogClock);
 
-                case KEY_SCREENSAVER_CLOCK_COLOR_PICKER -> !isMaterialAnalogClock && (!SdkUtils.isAtLeastAndroid12() || !areDynamicColors);
+                case KEY_SCREENSAVER_CLOCK_COLOR_PICKER -> !mClockStylePref.getValue().equals(mMaterialAnalogClock)
+                    && areCustomColorsEnabled();
 
-                case KEY_SCREENSAVER_DATE_COLOR_PICKER -> displayGeneralColors;
+                case KEY_SCREENSAVER_DATE_COLOR_PICKER -> shouldDisplayGeneralColors();
 
-                case KEY_SCREENSAVER_NEXT_ALARM_COLOR_PICKER -> isNextAlarmDisplayed && displayGeneralColors;
+                case KEY_SCREENSAVER_NEXT_ALARM_COLOR_PICKER -> mDisplayNextAlarmPref.isChecked() && shouldDisplayGeneralColors();
 
-                case KEY_SCREENSAVER_BATTERY_COLOR_PICKER -> isBatteryDisplayed && displayGeneralColors;
+                case KEY_SCREENSAVER_BATTERY_COLOR_PICKER -> mDisplayBatteryPref.isChecked() && shouldDisplayGeneralColors();
 
-                case KEY_SCREENSAVER_CLOCK_DIAL -> isAnalogClock;
+                case KEY_SCREENSAVER_CLOCK_DIAL -> mClockStylePref.getValue().equals(mAnalogClock);
 
-                case KEY_SCREENSAVER_CLOCK_DIAL_MATERIAL -> isMaterialAnalogClock;
+                case KEY_SCREENSAVER_CLOCK_DIAL_MATERIAL -> mClockStylePref.getValue().equals(mMaterialAnalogClock);
 
-                case KEY_SCREENSAVER_ANALOG_CLOCK_SIZE -> !isDigitalClock;
+                case KEY_SCREENSAVER_ANALOG_CLOCK_SIZE -> !mClockStylePref.getValue().equals(mDigitalClock);
 
-                case KEY_SCREENSAVER_CLOCK_SECOND_HAND -> isAnalogClock && mDisplaySecondsPref.isChecked();
+                case KEY_SCREENSAVER_CLOCK_SECOND_HAND -> mClockStylePref.getValue().equals(mAnalogClock)
+                    && mDisplaySecondsPref.isChecked();
 
                 case KEY_SCREENSAVER_DIGITAL_CLOCK_FONT, KEY_SCREENSAVER_DIGITAL_CLOCK_FONT_SIZE, KEY_SCREENSAVER_DIGITAL_CLOCK_IN_BOLD,
-                     KEY_SCREENSAVER_DIGITAL_CLOCK_IN_ITALIC -> isDigitalClock;
+                     KEY_SCREENSAVER_DIGITAL_CLOCK_IN_ITALIC -> mClockStylePref.getValue().equals(mDigitalClock);
 
-                case KEY_SCREENSAVER_NEXT_ALARM_IN_BOLD, KEY_SCREENSAVER_NEXT_ALARM_IN_ITALIC -> isNextAlarmDisplayed;
+                case KEY_SCREENSAVER_NEXT_ALARM_IN_BOLD, KEY_SCREENSAVER_NEXT_ALARM_IN_ITALIC -> mDisplayNextAlarmPref.isChecked();
 
-                case KEY_SCREENSAVER_BATTERY_IN_BOLD, KEY_SCREENSAVER_BATTERY_IN_ITALIC -> isBatteryDisplayed;
+                case KEY_SCREENSAVER_BATTERY_IN_BOLD, KEY_SCREENSAVER_BATTERY_IN_ITALIC -> mDisplayBatteryPref.isChecked();
 
                 case KEY_SCREENSAVER_BLUR_INTENSITY -> SdkUtils.isAtLeastAndroid12()
-                    && SettingsDAO.getScreensaverBackgroundImage(getPrefs()) != null;
+                    && !TextUtils.isEmpty(SettingsDAO.getScreensaverBackgroundImage(getPrefs()));
 
                 default -> super.isPreferenceVisible(pref, key);
             };
@@ -374,6 +366,11 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
         @Override
         protected void onPreviewMenuClicked() {
             launchPreview();
+        }
+
+        @Override
+        protected void onRefreshPreferencesState() {
+            invalidatePreferencesVisibility();
         }
 
         private void setupPreferences() {
@@ -437,6 +434,16 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
             Intent previewIntent = new Intent(requireContext(), ScreensaverActivity.class);
 
             ThemeUtils.startActivityWithTransition(requireContext(), previewIntent, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
+        }
+
+        private boolean areCustomColorsEnabled() {
+            return !SdkUtils.isAtLeastAndroid12()
+                || mClockDynamicColorPref == null
+                || !mClockDynamicColorPref.isChecked();
+        }
+
+        private boolean shouldDisplayGeneralColors() {
+            return areCustomColorsEnabled() || mClockStylePref.getValue().equals(mMaterialAnalogClock);
         }
 
     }

@@ -123,6 +123,8 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
             });
         });
 
+    private int mSelectedCitiesCount;
+
     @Override
     protected String getFragmentTitle() {
         return getString(R.string.clock_settings);
@@ -157,7 +159,7 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
 
         setupPreferences();
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
@@ -172,8 +174,6 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
         super.onResume();
 
         restoreCustomFileDialogIfNeeded(KEY_DIGITAL_CLOCK_FONT, mDigitalClockFontPref, fontPickerLauncher, null);
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -270,29 +270,26 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean isAnalogClock = mClockStylePref.getValue().equals(mAnalogClock);
-        final boolean isDigitalClock = mClockStylePref.getValue().equals(mDigitalClock);
-
-        final long now = System.currentTimeMillis();
-        final TimeZone homeTZ = TimeZone.getTimeZone(mHomeTimeZonePref.getTimeZone());
-        final boolean isHomeTimeZoneDifferent = homeTZ.getOffset(now) != TimeZone.getDefault().getOffset(now);
-        final boolean showHomeClock = mAutoHomeClockPref.isChecked() && isHomeTimeZoneDifferent;
-
-        final int selectedCitiesCount = getDataModel().getSelectedCities().size();
-        final boolean hasDisplayedCities = selectedCitiesCount > 0 || showHomeClock;
-
         return switch (key) {
-            case KEY_CLOCK_DIAL -> isAnalogClock;
+            case KEY_CLOCK_DIAL -> mClockStylePref.getValue().equals(mAnalogClock);
             case KEY_CLOCK_DIAL_MATERIAL -> mClockStylePref.getValue().equals(mMaterialAnalogClock);
-            case KEY_ANALOG_CLOCK_SIZE -> !isDigitalClock;
-            case KEY_CLOCK_SECOND_HAND -> isAnalogClock && mDisplayClockSecondsPref.isChecked();
-            case KEY_DIGITAL_CLOCK_FONT, KEY_DIGITAL_CLOCK_FONT_SIZE, KEY_CITY_DIGITAL_CLOCK_SIZE -> isDigitalClock;
-            case KEY_CITY_NAME_SIZE, KEY_CITY_TIME_DIFFERENCE_SIZE, KEY_ENABLE_CITY_NOTE -> hasDisplayedCities;
-            case KEY_CITY_NOTE_SIZE -> hasDisplayedCities && mEnableCityNotePref.isChecked();
-            case KEY_CITY_ANALOG_CLOCK_SIZE -> !isDigitalClock && hasDisplayedCities;
-            case KEY_SORT_CITIES -> selectedCitiesCount > 1;
+            case KEY_ANALOG_CLOCK_SIZE -> !mClockStylePref.getValue().equals(mDigitalClock);
+            case KEY_CLOCK_SECOND_HAND -> mClockStylePref.getValue().equals(mAnalogClock) && mDisplayClockSecondsPref.isChecked();
+            case KEY_DIGITAL_CLOCK_FONT, KEY_DIGITAL_CLOCK_FONT_SIZE -> mClockStylePref.getValue().equals(mDigitalClock);
+            case KEY_CITY_NAME_SIZE, KEY_CITY_TIME_DIFFERENCE_SIZE, KEY_ENABLE_CITY_NOTE -> hasDisplayedCities();
+            case KEY_CITY_NOTE_SIZE -> hasDisplayedCities() && mEnableCityNotePref.isChecked();
+            case KEY_CITY_DIGITAL_CLOCK_SIZE -> mClockStylePref.getValue().equals(mDigitalClock) && hasDisplayedCities();
+            case KEY_CITY_ANALOG_CLOCK_SIZE -> !mClockStylePref.getValue().equals(mDigitalClock) && hasDisplayedCities();
+            case KEY_SORT_CITIES -> mSelectedCitiesCount > 1;
             default -> super.isPreferenceVisible(pref, key);
         };
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        mSelectedCitiesCount = getDataModel().getSelectedCities().size();
+
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {
@@ -362,6 +359,20 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
                     }
                 }
             });
+    }
+
+    private boolean hasDisplayedCities() {
+        if (mSelectedCitiesCount > 0) {
+            return true;
+        }
+
+        if (!mAutoHomeClockPref.isChecked()) {
+            return false;
+        }
+
+        final long now = System.currentTimeMillis();
+        final TimeZone homeTZ = TimeZone.getTimeZone(mHomeTimeZonePref.getTimeZone());
+        return homeTZ.getOffset(now) != TimeZone.getDefault().getOffset(now);
     }
 
 }

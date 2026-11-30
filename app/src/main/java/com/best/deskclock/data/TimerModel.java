@@ -12,6 +12,7 @@ import static com.best.deskclock.data.Timer.State.EXPIRED;
 import static com.best.deskclock.data.Timer.State.RESET;
 import static com.best.deskclock.settings.PreferencesDefaultValues.TIMEOUT_END_OF_RINGTONE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.TIMEOUT_NEVER;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_ADVANCED_AUDIO_PLAYBACK;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE;
 
 import android.Manifest;
@@ -87,7 +88,7 @@ public final class TimerModel {
     @SuppressWarnings("FieldCanBeLocal")
     private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener =
         (sharedPreferences, key) -> {
-            if (KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE.equals(key)) {
+            if (KEY_ADVANCED_AUDIO_PLAYBACK.equals(key) || KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE.equals(key)) {
                 boolean enabled = SettingsDAO.isAutoRoutingToExternalAudioDevice(sharedPreferences);
                 TimerKlaxon.setAutoRoutingEnabled(enabled);
             }

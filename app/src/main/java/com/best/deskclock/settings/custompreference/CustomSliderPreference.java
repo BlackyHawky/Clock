@@ -71,17 +71,15 @@ public class CustomSliderPreference extends Preference {
     private SettingsPreferenceSliderLayoutBinding mBinding;
     private final SharedPreferences mPrefs;
     private final Typeface mBoldTypeface;
-
     private final Handler mRingtoneHandler = new Handler(Looper.getMainLooper());
     private Runnable mRingtoneStopRunnable;
-    private final boolean mIsAdvancedAudioPlaybackEnabled;
+
     private boolean mIsPreviewPlaying = false;
 
     public CustomSliderPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
         mPrefs = getDefaultSharedPreferences(context);
-        mIsAdvancedAudioPlaybackEnabled = SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs);
         mBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getGeneralFont(mPrefs));
     }
 
@@ -724,7 +722,7 @@ public class CustomSliderPreference extends Preference {
         );
 
         RingtonePreviewKlaxon.Config klaxonConfig = new RingtonePreviewKlaxon.Config(
-            mIsAdvancedAudioPlaybackEnabled,
+            SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs),
             playerConfig
         );
 
@@ -750,7 +748,7 @@ public class CustomSliderPreference extends Preference {
             mRingtoneHandler.removeCallbacks(mRingtoneStopRunnable);
         }
 
-        RingtonePreviewKlaxon.stop(mIsAdvancedAudioPlaybackEnabled);
+        RingtonePreviewKlaxon.stop(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs));
 
         mIsPreviewPlaying = false;
     }

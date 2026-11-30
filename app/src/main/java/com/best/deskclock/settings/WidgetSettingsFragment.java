@@ -41,14 +41,7 @@ public class WidgetSettingsFragment extends BaseSettingsScreenFragment implement
 
         setupPreferences();
 
-        invalidatePreferencesVisibility();
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
@@ -64,6 +57,11 @@ public class WidgetSettingsFragment extends BaseSettingsScreenFragment implement
         }
 
         return true;
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {

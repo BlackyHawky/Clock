@@ -47,7 +47,7 @@ public class AlarmVolumePreference extends Preference {
 
     private final SharedPreferences mPrefs;
     private final AudioManager mAudioManager;
-    private final boolean mIsAdvancedAudioPlaybackEnabled;
+
     private final int mMinVolume;
     private final int mMaxVolume;
     private final Handler mRingtoneHandler = new Handler(Looper.getMainLooper());
@@ -58,7 +58,7 @@ public class AlarmVolumePreference extends Preference {
         super(context, attrs);
 
         mPrefs = getDefaultSharedPreferences(context);
-        mIsAdvancedAudioPlaybackEnabled = SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs);
+
         mAudioManager = context.getApplicationContext().getSystemService(AudioManager.class);
 
         // Minimum volume for alarm is not 0, calculate it.
@@ -181,14 +181,16 @@ public class AlarmVolumePreference extends Preference {
         boolean isPrefEnabled = isEnabled();
         int progress = (int) mBinding.slider.getValue();
         int max = (int) mBinding.slider.getValueTo();
-        boolean isAutoRoutingToExternalAudioDevice = SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs);
+        boolean hasExternalAudioDevice = RingtoneUtils.hasExternalAudioDeviceConnected(
+            getContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs));
 
         ThemeUtils.updateSliderButtonEnabledState(getContext(), mBinding.sliderMinusIcon, isPrefEnabled
             && progress > 0
-            && !RingtoneUtils.hasExternalAudioDeviceConnected(getContext(), isAutoRoutingToExternalAudioDevice));
+            && !hasExternalAudioDevice);
+
         ThemeUtils.updateSliderButtonEnabledState(getContext(), mBinding.sliderPlusIcon, isPrefEnabled
             && progress < max
-            && !RingtoneUtils.hasExternalAudioDeviceConnected(getContext(), isAutoRoutingToExternalAudioDevice));
+            && !hasExternalAudioDevice);
     }
 
     private void updateVolume(@NonNull AudioManager audioManager) {
@@ -216,7 +218,7 @@ public class AlarmVolumePreference extends Preference {
         );
 
         RingtonePreviewKlaxon.Config klaxonConfig = new RingtonePreviewKlaxon.Config(
-            mIsAdvancedAudioPlaybackEnabled,
+            SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs),
             playerConfig
         );
 
@@ -238,7 +240,7 @@ public class AlarmVolumePreference extends Preference {
             mRingtoneHandler.removeCallbacks(mRingtoneStopRunnable);
         }
 
-        RingtonePreviewKlaxon.stop(mIsAdvancedAudioPlaybackEnabled);
+        RingtonePreviewKlaxon.stop(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs));
         RingtonePreviewKlaxon.releaseResources();
 
         mIsPreviewPlaying = false;

@@ -185,7 +185,7 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
         checkSpecificImagesState();
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
@@ -194,8 +194,6 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
         restoreCustomFileDialogIfNeeded(
             KEY_ALARM_BACKGROUND_IMAGE, mAlarmBackgroundImagePref, imagePickerLauncher, this::onBackgroundImageDeleted);
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -253,25 +251,20 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean isAnalogClock = mAlarmClockStylePref.getValue().equals(mAnalogClock);
-        final boolean isMaterialAnalogClock = mAlarmClockStylePref.getValue().equals(mMaterialAnalogClock);
-        final boolean isDigitalClock = mAlarmClockStylePref.getValue().equals(mDigitalClock);
-        final boolean isSwipeActionEnabled = mSwipeActionPref.isChecked();
-        final boolean isAmoledMode = ThemeUtils.isNight(getResources()) && SettingsDAO.getDarkMode(getPrefs()).equals(AMOLED_DARK_MODE);
-
         return switch (key) {
-            case KEY_ALARM_CLOCK_DIAL -> isAnalogClock;
-            case KEY_ALARM_CLOCK_DIAL_MATERIAL -> isMaterialAnalogClock;
-            case KEY_ALARM_BACKGROUND_AMOLED_COLOR -> isAmoledMode;
-            case KEY_ALARM_BACKGROUND_COLOR -> !isAmoledMode;
-            case KEY_ALARM_CLOCK_COLOR -> !isMaterialAnalogClock;
-            case KEY_ALARM_ANALOG_CLOCK_SIZE, KEY_DISPLAY_ALARM_SECOND_HAND -> !isDigitalClock;
-            case KEY_ALARM_CLOCK_SECOND_HAND, KEY_ALARM_SECOND_HAND_COLOR -> isAnalogClock && mDisplaySecondsPref.isChecked();
-            case KEY_SLIDE_ZONE_HEIGHT, KEY_SLIDE_ZONE_COLOR, KEY_ALARM_BUTTON_COLOR -> isSwipeActionEnabled;
-            case KEY_SNOOZE_BUTTON_COLOR, KEY_DISMISS_BUTTON_COLOR -> !isSwipeActionEnabled;
+            case KEY_ALARM_CLOCK_DIAL -> mAlarmClockStylePref.getValue().equals(mAnalogClock);
+            case KEY_ALARM_CLOCK_DIAL_MATERIAL -> mAlarmClockStylePref.getValue().equals(mMaterialAnalogClock);
+            case KEY_ALARM_BACKGROUND_AMOLED_COLOR -> isAmoledMode();
+            case KEY_ALARM_BACKGROUND_COLOR -> !isAmoledMode();
+            case KEY_ALARM_CLOCK_COLOR -> !mAlarmClockStylePref.getValue().equals(mMaterialAnalogClock);
+            case KEY_ALARM_ANALOG_CLOCK_SIZE, KEY_DISPLAY_ALARM_SECOND_HAND -> !mAlarmClockStylePref.getValue().equals(mDigitalClock);
+            case KEY_ALARM_CLOCK_SECOND_HAND, KEY_ALARM_SECOND_HAND_COLOR -> mAlarmClockStylePref.getValue().equals(mAnalogClock)
+                && mDisplaySecondsPref.isChecked();
+            case KEY_SLIDE_ZONE_HEIGHT, KEY_SLIDE_ZONE_COLOR, KEY_ALARM_BUTTON_COLOR -> mSwipeActionPref.isChecked();
+            case KEY_SNOOZE_BUTTON_COLOR, KEY_DISMISS_BUTTON_COLOR -> !mSwipeActionPref.isChecked();
             case KEY_SNOOZE_ZONE_COLOR, KEY_SNOOZE_MINUS_BUTTON_COLOR, KEY_SNOOZE_PLUS_BUTTON_COLOR, KEY_SNOOZE_SELECTOR_TEXT_COLOR,
                  KEY_SNOOZE_MINUS_SYMBOL_COLOR, KEY_SNOOZE_PLUS_SYMBOL_COLOR -> mDisplaySnoozeSelectorPref.isChecked();
-            case KEY_ALARM_DIGITAL_CLOCK_FONT_SIZE -> isDigitalClock;
+            case KEY_ALARM_DIGITAL_CLOCK_FONT_SIZE -> mAlarmClockStylePref.getValue().equals(mDigitalClock);
             case KEY_ALARM_SHADOW_COLOR, KEY_ALARM_SHADOW_OFFSET -> mDisplayTextShadowPref.isChecked();
             case KEY_RINGTONE_TITLE_COLOR -> mDisplayRingtoneTitlePref.isChecked();
             case KEY_ALARM_BLUR_INTENSITY -> {
@@ -297,6 +290,11 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     @Override
     protected void onPreviewMenuClicked() {
         launchPreview();
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {
@@ -358,6 +356,10 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
         ThemeUtils.startActivityWithTransition(requireContext(), previewIntent, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
     }
 
+    private boolean isAmoledMode() {
+        return ThemeUtils.isNight(getResources()) && SettingsDAO.getDarkMode(getPrefs()).equals(AMOLED_DARK_MODE);
+    }
+
     private void checkSpecificImagesState() {
         final SharedPreferences prefs = getPrefs();
 
@@ -376,9 +378,10 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
                     return;
                 }
 
-                mHasSpecificImages = finalHasSpecificImages;
-
-                invalidatePreferencesVisibility();
+                if (mHasSpecificImages != finalHasSpecificImages) {
+                    mHasSpecificImages = finalHasSpecificImages;
+                    invalidatePreferencesVisibility();
+                }
             });
         });
     }

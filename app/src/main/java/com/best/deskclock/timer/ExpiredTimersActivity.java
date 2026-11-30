@@ -391,11 +391,10 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
     }
 
     private void initHeadphonesButton() {
-        boolean isAdvancedPlayback = SettingsDAO.isAdvancedAudioPlaybackEnabled(getPrefs());
         boolean isAutoRouting = SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs());
         boolean isExpiredTimerResetWithHeadphonesButton = SettingsDAO.isExpiredTimerResetWithHeadphonesButton(getPrefs());
 
-        if (isAdvancedPlayback && isAutoRouting && isExpiredTimerResetWithHeadphonesButton) {
+        if (isAutoRouting && isExpiredTimerResetWithHeadphonesButton) {
             mMediaSession = RingtoneUtils.createMediaSession(this, "TimerMediaSession", () ->
                 getDataModel().resetOrDeleteExpiredTimers(R.string.label_hardware_button)
             );

@@ -20,7 +20,6 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.best.deskclock.R;
 import com.best.deskclock.base.BaseSettingsScreenFragment;
-import com.best.deskclock.data.City;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.settings.custompreference.ColorPickerPreference;
@@ -29,8 +28,6 @@ import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
 import com.best.deskclock.widgets.DigitalAppWidgetProvider;
-
-import java.util.List;
 
 public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment implements Preference.OnPreferenceChangeListener {
 
@@ -66,6 +63,8 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
     SwitchPreferenceCompat mDefaultCityNoteColorPref;
     ColorPickerPreference mCustomCityNoteColorPref;
     CustomSliderPreference mDigitalWidgetMaxClockFontSizePref;
+
+    private boolean mCanShowCitiesCategory;
 
     @Override
     protected String getFragmentTitle() {
@@ -123,22 +122,14 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
             }
         }
 
-        updateMaxClockFontSizeState();
-
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
     public void onResume() {
         super.onResume();
 
-        saveCheckedPreferenceStates();
-
         updateDigitalWidget();
-
-        updateMaxClockFontSizeState();
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -178,59 +169,57 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean displayBackground = mShowBackgroundOnDigitalWidgetPref.isChecked();
-        final boolean isCustomBgColor = !mDefaultBackgroundColorPref.isChecked();
-        final boolean isRadiusCustomizable = mCustomizeBackgroundCornerRadiusPref.isChecked();
-
-        final boolean displayDate = mDisplayDatePref.isChecked();
-
-        final boolean displayNextAlarm = mDisplayNextAlarmPref.isChecked();
-        final boolean displayNextAlarmTitle = displayNextAlarm && mDisplayNextAlarmTitlePref.isChecked();
-
-        List<City> selectedCities = getDataModel().getSelectedCities();
-        final boolean showHomeClock = SettingsDAO.getShowHomeClock(requireContext(), getPrefs());
-        final boolean canShowCitiesCategory = SettingsDAO.isClockTabVisible(getPrefs()) && (!selectedCities.isEmpty() || showHomeClock);
-        final boolean areWorldCitiesDisplayed = canShowCitiesCategory && mShowCitiesOnDigitalWidgetPref.isChecked();
-
         return switch (key) {
             case KEY_DIGITAL_WIDGET_HIDE_AM_PM -> !DateFormat.is24HourFormat(requireContext());
 
-            case KEY_DIGITAL_WIDGET_CUSTOMIZE_BACKGROUND_CORNER_RADIUS -> SdkUtils.isAtLeastAndroid12()
-                ? displayBackground
-                : (displayBackground && isCustomBgColor);
+            case KEY_DIGITAL_WIDGET_CUSTOMIZE_BACKGROUND_CORNER_RADIUS -> mShowBackgroundOnDigitalWidgetPref.isChecked()
+                && (SdkUtils.isAtLeastAndroid12() || !mDefaultBackgroundColorPref.isChecked());
 
-            case KEY_DIGITAL_WIDGET_BACKGROUND_CORNER_RADIUS -> SdkUtils.isAtLeastAndroid12()
-                ? (displayBackground && isRadiusCustomizable)
-                : (displayBackground && isCustomBgColor && isRadiusCustomizable);
+            case KEY_DIGITAL_WIDGET_BACKGROUND_CORNER_RADIUS -> mShowBackgroundOnDigitalWidgetPref.isChecked()
+                && mCustomizeBackgroundCornerRadiusPref.isChecked()
+                && (SdkUtils.isAtLeastAndroid12() || !mDefaultBackgroundColorPref.isChecked());
 
-            case KEY_DIGITAL_WIDGET_DEFAULT_BACKGROUND_COLOR -> displayBackground;
+            case KEY_DIGITAL_WIDGET_DEFAULT_BACKGROUND_COLOR -> mShowBackgroundOnDigitalWidgetPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_BACKGROUND_COLOR -> displayBackground && isCustomBgColor;
+            case KEY_DIGITAL_WIDGET_CUSTOM_BACKGROUND_COLOR -> mShowBackgroundOnDigitalWidgetPref.isChecked()
+                && !mDefaultBackgroundColorPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_DISPLAY_TOP_DATE, KEY_DIGITAL_WIDGET_DEFAULT_DATE_COLOR -> displayDate;
+            case KEY_DIGITAL_WIDGET_DISPLAY_TOP_DATE, KEY_DIGITAL_WIDGET_DEFAULT_DATE_COLOR -> mDisplayDatePref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_DATE_COLOR -> displayDate && !mDefaultDateColorPref.isChecked();
+            case KEY_DIGITAL_WIDGET_CUSTOM_DATE_COLOR -> mDisplayDatePref.isChecked() && !mDefaultDateColorPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_DISPLAY_NEXT_ALARM_TITLE, KEY_DIGITAL_WIDGET_DEFAULT_NEXT_ALARM_COLOR -> displayNextAlarm;
+            case KEY_DIGITAL_WIDGET_DISPLAY_NEXT_ALARM_TITLE, KEY_DIGITAL_WIDGET_DEFAULT_NEXT_ALARM_COLOR ->
+                mDisplayNextAlarmPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_NEXT_ALARM_COLOR -> displayNextAlarm && !mDefaultNextAlarmColorPref.isChecked();
+            case KEY_DIGITAL_WIDGET_CUSTOM_NEXT_ALARM_COLOR -> mDisplayNextAlarmPref.isChecked() && !mDefaultNextAlarmColorPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_DEFAULT_NEXT_ALARM_TITLE_COLOR -> displayNextAlarmTitle;
+            case KEY_DIGITAL_WIDGET_DEFAULT_NEXT_ALARM_TITLE_COLOR -> mDisplayNextAlarmPref.isChecked()
+                && mDisplayNextAlarmTitlePref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_NEXT_ALARM_TITLE_COLOR -> displayNextAlarmTitle && !mDefaultNextAlarmTitleColorPref.isChecked();
+            case KEY_DIGITAL_WIDGET_CUSTOM_NEXT_ALARM_TITLE_COLOR -> mDisplayNextAlarmPref.isChecked()
+                && mDisplayNextAlarmTitlePref.isChecked()
+                && !mDefaultNextAlarmTitleColorPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_WORLD_CITIES_DISPLAYED -> canShowCitiesCategory;
+            case KEY_DIGITAL_WIDGET_WORLD_CITIES_DISPLAYED -> mCanShowCitiesCategory;
 
             case KEY_DIGITAL_WIDGET_ENABLE_CITY_FLAG, KEY_DIGITAL_WIDGET_DEFAULT_CITY_CLOCK_COLOR,
-                 KEY_DIGITAL_WIDGET_DEFAULT_CITY_NAME_COLOR -> areWorldCitiesDisplayed;
+                 KEY_DIGITAL_WIDGET_DEFAULT_CITY_NAME_COLOR -> mCanShowCitiesCategory && mShowCitiesOnDigitalWidgetPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_CITY_CLOCK_COLOR -> areWorldCitiesDisplayed && !mDefaultCityClockColorPref.isChecked();
+            case KEY_DIGITAL_WIDGET_CUSTOM_CITY_CLOCK_COLOR -> mCanShowCitiesCategory
+                && mShowCitiesOnDigitalWidgetPref.isChecked()
+                && !mDefaultCityClockColorPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_CITY_NAME_COLOR -> areWorldCitiesDisplayed && !mDefaultCityNameColorPref.isChecked();
+            case KEY_DIGITAL_WIDGET_CUSTOM_CITY_NAME_COLOR -> mCanShowCitiesCategory
+                && mShowCitiesOnDigitalWidgetPref.isChecked()
+                && !mDefaultCityNameColorPref.isChecked();
 
-            case KEY_DIGITAL_WIDGET_DEFAULT_CITY_NOTE_COLOR -> areWorldCitiesDisplayed && SettingsDAO.isCityNoteEnabled(getPrefs());
+            case KEY_DIGITAL_WIDGET_DEFAULT_CITY_NOTE_COLOR -> mCanShowCitiesCategory
+                && mShowCitiesOnDigitalWidgetPref.isChecked()
+                && SettingsDAO.isCityNoteEnabled(getPrefs());
 
-            case KEY_DIGITAL_WIDGET_CUSTOM_CITY_NOTE_COLOR -> areWorldCitiesDisplayed && SettingsDAO.isCityNoteEnabled(getPrefs())
+            case KEY_DIGITAL_WIDGET_CUSTOM_CITY_NOTE_COLOR -> mCanShowCitiesCategory
+                && mShowCitiesOnDigitalWidgetPref.isChecked()
+                && SettingsDAO.isCityNoteEnabled(getPrefs())
                 && !mDefaultCityNoteColorPref.isChecked();
 
             case KEY_DIGITAL_WIDGET_CUSTOM_CLOCK_COLOR -> !mDefaultClockColorPref.isChecked();
@@ -240,10 +229,7 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
     }
 
     private void updateMaxClockFontSizeState() {
-        List<City> selectedCities = getDataModel().getSelectedCities();
-        final boolean showHomeClock = SettingsDAO.getShowHomeClock(requireContext(), getPrefs());
-        final boolean canShowCitiesCategory = SettingsDAO.isClockTabVisible(getPrefs()) && (!selectedCities.isEmpty() || showHomeClock);
-        final boolean areWorldCitiesDisplayed = canShowCitiesCategory && mShowCitiesOnDigitalWidgetPref.isChecked();
+        final boolean areWorldCitiesDisplayed = mCanShowCitiesCategory && mShowCitiesOnDigitalWidgetPref.isChecked();
 
         if (areWorldCitiesDisplayed) {
             mDigitalWidgetMaxClockFontSizePref.setEnabled(false);
@@ -312,6 +298,16 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
         mDefaultCityNoteColorPref.setOnPreferenceChangeListener(this);
 
         mCustomCityNoteColorPref.setOnPreferenceChangeListener(this);
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        mCanShowCitiesCategory = SettingsDAO.isClockTabVisible(getPrefs())
+            && (!getDataModel().getSelectedCities().isEmpty() || SettingsDAO.getShowHomeClock(requireContext(), getPrefs()));
+
+        saveCheckedPreferenceStates();
+        updateMaxClockFontSizeState();
+        invalidatePreferencesVisibility();
     }
 
     private void saveCheckedPreferenceStates() {

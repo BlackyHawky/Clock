@@ -88,18 +88,14 @@ public class AppWidgetAnalogSettingsFragment extends BaseSettingsScreenFragment 
             }
         }
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
     public void onResume() {
         super.onResume();
 
-        saveCheckedPreferenceStates();
-
         updateAnalogWidget();
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -139,21 +135,32 @@ public class AppWidgetAnalogSettingsFragment extends BaseSettingsScreenFragment 
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean isAtLeastAndroid12 = SdkUtils.isAtLeastAndroid12();
-        final boolean isSecondHandDisplayed = isAtLeastAndroid12 && mDisplaySecondsPref.isChecked();
-        final String clockDial = mClockDialPref.getValue();
-        final boolean isSunOrFlowerClockDial = clockDial != null && (clockDial.equals(mClockDialSun) || clockDial.equals(mClockDialFlower));
-
         return switch (key) {
-            case KEY_ANALOG_WIDGET_WITH_SECOND_HAND, KEY_WIDGET_COLOR_CATEGORY -> isAtLeastAndroid12;
-            case KEY_ANALOG_WIDGET_CLOCK_SECOND_HAND -> isSecondHandDisplayed && !isSunOrFlowerClockDial;
+            case KEY_ANALOG_WIDGET_WITH_SECOND_HAND, KEY_WIDGET_COLOR_CATEGORY -> SdkUtils.isAtLeastAndroid12();
+            case KEY_ANALOG_WIDGET_CLOCK_SECOND_HAND -> {
+                final String clockDial = mClockDialPref.getValue();
+                final boolean isSunOrFlowerClockDial = clockDial != null
+                    && (clockDial.equals(mClockDialSun) || clockDial.equals(mClockDialFlower)
+                );
+
+                yield SdkUtils.isAtLeastAndroid12() && mDisplaySecondsPref.isChecked() && !isSunOrFlowerClockDial;
+            }
             case KEY_ANALOG_WIDGET_CUSTOM_DIAL_COLOR -> !mDefaultDialColorPref.isChecked();
             case KEY_ANALOG_WIDGET_CUSTOM_HOUR_HAND_COLOR -> !mDefaultHourHandColorPref.isChecked();
             case KEY_ANALOG_WIDGET_CUSTOM_MINUTE_HAND_COLOR -> !mDefaultMinuteHandColorPref.isChecked();
-            case KEY_ANALOG_WIDGET_DEFAULT_SECOND_HAND_COLOR -> isSecondHandDisplayed;
-            case KEY_ANALOG_WIDGET_CUSTOM_SECOND_HAND_COLOR -> isSecondHandDisplayed && !mDefaultSecondHandColorPref.isChecked();
+            case KEY_ANALOG_WIDGET_DEFAULT_SECOND_HAND_COLOR -> SdkUtils.isAtLeastAndroid12() && mDisplaySecondsPref.isChecked();
+            case KEY_ANALOG_WIDGET_CUSTOM_SECOND_HAND_COLOR -> SdkUtils.isAtLeastAndroid12()
+                && mDisplaySecondsPref.isChecked()
+                && !mDefaultSecondHandColorPref.isChecked();
+
             default -> super.isPreferenceVisible(pref, key);
         };
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        saveCheckedPreferenceStates();
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {

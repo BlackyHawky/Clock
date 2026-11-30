@@ -1114,7 +1114,8 @@ public final class SettingsDAO {
      */
     public static boolean isAutoRoutingToExternalAudioDevice(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
-        return prefs.getBoolean(KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, DEFAULT_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE);
+        return isAdvancedAudioPlaybackEnabled(prefs)
+            && prefs.getBoolean(KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, DEFAULT_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE);
     }
 
     /**
@@ -1123,7 +1124,8 @@ public final class SettingsDAO {
      */
     public static boolean shouldUseCustomMediaVolume(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
-        return !prefs.getBoolean(KEY_SYSTEM_MEDIA_VOLUME, DEFAULT_SYSTEM_MEDIA_VOLUME);
+        return isAutoRoutingToExternalAudioDevice(prefs)
+            && !prefs.getBoolean(KEY_SYSTEM_MEDIA_VOLUME, DEFAULT_SYSTEM_MEDIA_VOLUME);
     }
 
     /**

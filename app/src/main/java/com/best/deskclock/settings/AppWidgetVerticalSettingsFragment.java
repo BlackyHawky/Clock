@@ -91,18 +91,14 @@ public class AppWidgetVerticalSettingsFragment extends BaseSettingsScreenFragmen
             }
         }
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
     public void onResume() {
         super.onResume();
 
-        saveCheckedPreferenceStates();
-
         updateVerticalDigitalWidget();
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -134,39 +130,42 @@ public class AppWidgetVerticalSettingsFragment extends BaseSettingsScreenFragmen
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean displayBackground = mShowBackgroundOnDigitalWidgetPref.isChecked();
-        final boolean isCustomBgColor = !mDefaultBackgroundColorPref.isChecked();
-        final boolean isRadiusCustomizable = mCustomizeBackgroundCornerRadiusPref.isChecked();
-        final boolean displayDate = mDisplayDatePref.isChecked();
-        final boolean displayNextAlarm = mDisplayNextAlarmPref.isChecked();
-
         return switch (key) {
             case KEY_VERTICAL_WIDGET_CUSTOMIZE_BACKGROUND_CORNER_RADIUS -> SdkUtils.isAtLeastAndroid12()
-                ? displayBackground
-                : (displayBackground && isCustomBgColor);
+                ? mShowBackgroundOnDigitalWidgetPref.isChecked()
+                : (mShowBackgroundOnDigitalWidgetPref.isChecked() && !mDefaultBackgroundColorPref.isChecked());
 
             case KEY_VERTICAL_WIDGET_BACKGROUND_CORNER_RADIUS -> SdkUtils.isAtLeastAndroid12()
-                ? (displayBackground && isRadiusCustomizable)
-                : (displayBackground && isCustomBgColor && isRadiusCustomizable);
+                ? (mShowBackgroundOnDigitalWidgetPref.isChecked() && mCustomizeBackgroundCornerRadiusPref.isChecked())
+                : (mShowBackgroundOnDigitalWidgetPref.isChecked() && !mDefaultBackgroundColorPref.isChecked()
+                && mCustomizeBackgroundCornerRadiusPref.isChecked());
 
-            case KEY_VERTICAL_WIDGET_DEFAULT_BACKGROUND_COLOR -> displayBackground;
+            case KEY_VERTICAL_WIDGET_DEFAULT_BACKGROUND_COLOR -> mShowBackgroundOnDigitalWidgetPref.isChecked();
 
-            case KEY_VERTICAL_WIDGET_CUSTOM_BACKGROUND_COLOR -> displayBackground && isCustomBgColor;
+            case KEY_VERTICAL_WIDGET_CUSTOM_BACKGROUND_COLOR -> mShowBackgroundOnDigitalWidgetPref.isChecked()
+                && !mDefaultBackgroundColorPref.isChecked();
 
             case KEY_VERTICAL_WIDGET_CUSTOM_HOURS_COLOR -> !mDefaultHoursColorPref.isChecked();
 
             case KEY_VERTICAL_WIDGET_CUSTOM_MINUTES_COLOR -> !mDefaultMinutesColorPref.isChecked();
 
-            case KEY_VERTICAL_WIDGET_DEFAULT_DATE_COLOR -> displayDate;
+            case KEY_VERTICAL_WIDGET_DEFAULT_DATE_COLOR -> mDisplayDatePref.isChecked();
 
-            case KEY_VERTICAL_WIDGET_CUSTOM_DATE_COLOR -> displayDate && !mDefaultDateColorPref.isChecked();
+            case KEY_VERTICAL_WIDGET_CUSTOM_DATE_COLOR -> mDisplayDatePref.isChecked() && !mDefaultDateColorPref.isChecked();
 
-            case KEY_VERTICAL_WIDGET_DEFAULT_NEXT_ALARM_COLOR -> displayNextAlarm;
+            case KEY_VERTICAL_WIDGET_DEFAULT_NEXT_ALARM_COLOR -> mDisplayNextAlarmPref.isChecked();
 
-            case KEY_VERTICAL_WIDGET_CUSTOM_NEXT_ALARM_COLOR -> displayNextAlarm && !mDefaultNextAlarmColorPref.isChecked();
+            case KEY_VERTICAL_WIDGET_CUSTOM_NEXT_ALARM_COLOR -> mDisplayNextAlarmPref.isChecked()
+                && !mDefaultNextAlarmColorPref.isChecked();
 
             default -> super.isPreferenceVisible(pref, key);
         };
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        saveCheckedPreferenceStates();
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {

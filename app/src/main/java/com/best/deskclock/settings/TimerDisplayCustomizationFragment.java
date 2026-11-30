@@ -134,7 +134,7 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
         setupPreferences();
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
@@ -143,8 +143,6 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
         restoreCustomFileDialogIfNeeded(KEY_TIMER_BACKGROUND_IMAGE, mTimerBackgroundImagePref, imagePickerLauncher,
             this::invalidatePreferencesVisibility);
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -184,29 +182,26 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean isSingleTimerMode = SettingsDAO.isSingleTimerModeEnabled(getPrefs());
-        final boolean isTimerStateIndicatorDisplayed = mDisplayTimerStateIndicatorPref.isChecked();
-        final boolean isTimerRingtoneTitleDisplayed = mDisplayRingtoneTitlePref.isChecked();
-        final boolean isNotBackgroundTransparent = !mTransparentBackgroundPref.isChecked();
-
         return switch (key) {
-            case KEY_DISPLAY_COMPACT_TIMERS -> !ThemeUtils.isTablet() && !isSingleTimerMode;
+            case KEY_DISPLAY_COMPACT_TIMERS -> !ThemeUtils.isTablet() && !SettingsDAO.isSingleTimerModeEnabled(getPrefs());
 
-            case KEY_DISPLAY_TIMER_DELETE_BUTTON -> !isSingleTimerMode;
+            case KEY_DISPLAY_TIMER_DELETE_BUTTON -> !SettingsDAO.isSingleTimerModeEnabled(getPrefs());
 
-            case KEY_TIMER_COLOR_CATEGORY -> isTimerStateIndicatorDisplayed || isTimerRingtoneTitleDisplayed;
+            case KEY_TIMER_COLOR_CATEGORY -> mDisplayTimerStateIndicatorPref.isChecked() || mDisplayRingtoneTitlePref.isChecked();
 
             case KEY_RUNNING_TIMER_INDICATOR_COLOR, KEY_PAUSED_TIMER_INDICATOR_COLOR, KEY_EXPIRED_TIMER_INDICATOR_COLOR,
-                 KEY_MISSED_TIMER_INDICATOR_COLOR -> isTimerStateIndicatorDisplayed;
+                 KEY_MISSED_TIMER_INDICATOR_COLOR -> mDisplayTimerStateIndicatorPref.isChecked();
 
-            case KEY_TIMER_RINGTONE_TITLE_COLOR, KEY_TIMER_FONT_CATEGORY, KEY_TIMER_DISPLAY_TEXT_SHADOW -> isTimerRingtoneTitleDisplayed;
+            case KEY_TIMER_RINGTONE_TITLE_COLOR, KEY_TIMER_FONT_CATEGORY, KEY_TIMER_DISPLAY_TEXT_SHADOW ->
+                mDisplayRingtoneTitlePref.isChecked();
 
-            case KEY_TIMER_SHADOW_COLOR, KEY_TIMER_SHADOW_OFFSET -> isTimerRingtoneTitleDisplayed && mDisplayTextShadowPref.isChecked();
+            case KEY_TIMER_SHADOW_COLOR, KEY_TIMER_SHADOW_OFFSET -> mDisplayRingtoneTitlePref.isChecked()
+                && mDisplayTextShadowPref.isChecked();
 
-            case KEY_TIMER_BACKGROUND_IMAGE -> isNotBackgroundTransparent;
+            case KEY_TIMER_BACKGROUND_IMAGE -> !mTransparentBackgroundPref.isChecked();
 
             case KEY_TIMER_BLUR_INTENSITY -> SdkUtils.isAtLeastAndroid12()
-                && isNotBackgroundTransparent
+                && !mTransparentBackgroundPref.isChecked()
                 && SettingsDAO.getTimerBackgroundImage(getPrefs()) != null;
 
             default -> super.isPreferenceVisible(pref, key);
@@ -221,6 +216,11 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     @Override
     protected void onPreviewMenuClicked() {
         launchPreview();
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {

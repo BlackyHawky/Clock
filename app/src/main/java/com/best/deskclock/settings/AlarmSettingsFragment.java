@@ -90,13 +90,15 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         @Override
         public void onAudioDevicesAdded(@NonNull AudioDeviceInfo[] addedDevices) {
             super.onAudioDevicesAdded(addedDevices);
+            if (!isAdded()) {
+                return;
+            }
+
             mAlarmVolumePref.stopRingtonePreview();
+
             for (AudioDeviceInfo device : addedDevices) {
                 if (RingtoneUtils.isExternalAudioDevice(device)) {
-                    mAlarmVolumePref.setEnabled(false);
-                    mAlarmVolumePref.setTitle(R.string.disconnect_external_audio_device_title);
-                    mExternalAudioDeviceVolumePref.setEnabled(true);
-                    mExternalAudioDeviceVolumePref.setTitle(R.string.external_audio_device_volume_title);
+                    refreshExternalAudioDeviceState();
                 }
             }
         }
@@ -104,19 +106,27 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         @Override
         public void onAudioDevicesRemoved(@NonNull AudioDeviceInfo[] removedDevices) {
             super.onAudioDevicesRemoved(removedDevices);
+            if (!isAdded()) {
+                return;
+            }
+
             mExternalAudioDeviceVolumePref.stopRingtonePreviewForExternalAudioDevices();
+
             for (AudioDeviceInfo device : removedDevices) {
                 if (RingtoneUtils.isExternalAudioDevice(device)) {
-                    mAlarmVolumePref.setEnabled(true);
-                    mAlarmVolumePref.setTitle(R.string.alarm_volume_title);
-                    mExternalAudioDeviceVolumePref.setEnabled(false);
-                    mExternalAudioDeviceVolumePref.setTitle(R.string.connect_external_audio_device_title);
+                    refreshExternalAudioDeviceState();
+                    break;
                 }
             }
         }
     };
 
     private boolean mHasExternalAudioDeviceConnected;
+    private boolean mHasVibrator;
+    private boolean mHasBackFlash;
+    private boolean mHasAccelerometer;
+    private boolean mHasProximitySensor;
+    private String mActionNothing;
 
     private AlarmUpdateHandler mAlarmUpdateHandler;
 
@@ -231,11 +241,17 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mAudioManager = requireContext().getApplicationContext().getSystemService(AudioManager.class);
-        mHasExternalAudioDeviceConnected = RingtoneUtils.hasExternalAudioDeviceConnected(
-            requireContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs()));
+        final Context appContext = requireContext().getApplicationContext();
+        mAudioManager = appContext.getSystemService(AudioManager.class);
+        SensorManager sensorManager = appContext.getSystemService(SensorManager.class);
         mAlarmUpdateHandler = new AlarmUpdateHandler(
             requireContext(), getPrefs(), getGeneralTypeface(), null, null, isVibrationsEnabled());
+
+        mHasVibrator = DeviceUtils.hasVibrator(appContext);
+        mHasBackFlash = DeviceUtils.hasBackFlash(appContext);
+        mHasAccelerometer = sensorManager != null && sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null;
+        mHasProximitySensor = sensorManager != null && sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null;
+        mActionNothing = getResources().getStringArray(R.array.side_button_setting_values)[3];
 
         addPreferencesFromResource(R.xml.settings_alarm);
 
@@ -287,7 +303,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
         setupFeaturesPreference(mFeaturesToDisplayPref);
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
@@ -317,31 +333,22 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     public void onResume() {
         super.onResume();
 
-        mHasExternalAudioDeviceConnected = RingtoneUtils.hasExternalAudioDeviceConnected(
-            requireContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs()));
-
-        updateExternalAudioDeviceState();
-
         if (mPendingDialogPrefKey != null && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             triggerDisableSettingDialog(mPendingDialogPrefKey);
         }
 
         restoreCustomFileDialogIfNeeded(KEY_ALARM_FONT, mAlarmFontPref, fontPickerLauncher, null);
-
-        updateRingtonePreferences();
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
     public void onStop() {
-        super.onStop();
-
         stopRingtonePreview();
 
         if (mAudioManager != null) {
             mAudioManager.unregisterAudioDeviceCallback(mAudioDeviceCallback);
         }
+
+        super.onStop();
     }
 
     @Override
@@ -367,6 +374,14 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             case KEY_ADVANCED_AUDIO_PLAYBACK, KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, KEY_SYSTEM_MEDIA_VOLUME -> {
                 stopRingtonePreview();
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+
+                if (getView() != null) {
+                    getView().post(() -> {
+                        if (isAdded()) {
+                            refreshExternalAudioDeviceState();
+                        }
+                    });
+                }
             }
 
             case KEY_REPEAT_MISSED_ALARM -> {
@@ -696,18 +711,14 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference pref) {
-        final Context context = getActivity();
-        if (context == null) {
-            return false;
-        }
-
         switch (pref.getKey()) {
             case KEY_ALARM_DISPLAY_CUSTOMIZATION -> animateAndShowFragment(new AlarmDisplayCustomizationFragment());
 
             case KEY_ALARM_FONT -> selectCustomFile(mAlarmFontPref, fontPickerLauncher, SettingsDAO.getAlarmFont(getPrefs()),
                 KEY_ALARM_FONT, true, false, null);
 
-            case KEY_DEFAULT_ALARM_RINGTONE -> startActivity(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(context));
+            case KEY_DEFAULT_ALARM_RINGTONE ->
+                startActivity(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext()));
         }
 
         return true;
@@ -754,61 +765,61 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        SensorManager sensorManager = requireContext().getApplicationContext().getSystemService(SensorManager.class);
-
-        final boolean isAdvancedAudioPlaybackEnabled = mAdvancedAudioPlaybackPref.isChecked();
-        final boolean isAutoRoutingToExternalAudioDevice = mAutoRoutingToExternalAudioDevicePref.isChecked();
-        final boolean shouldUseCustomMediaVolume = mSystemMediaVolumePref.isChecked();
-        final boolean areAlarmVibrationsEnabledByDefault = mEnableAlarmVibrationsByDefaultPref.isChecked();
-        final boolean areAlarmsSortedByCategory = mEnableAlarmSortingByCategoryPref.isChecked();
-
         return switch (key) {
-            case KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE -> isAdvancedAudioPlaybackEnabled;
+            case KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE -> mAdvancedAudioPlaybackPref.isChecked();
 
-            case KEY_SYSTEM_MEDIA_VOLUME, KEY_HEADPHONES_BUTTON -> isAdvancedAudioPlaybackEnabled && isAutoRoutingToExternalAudioDevice;
+            case KEY_SYSTEM_MEDIA_VOLUME, KEY_HEADPHONES_BUTTON -> mAdvancedAudioPlaybackPref.isChecked()
+                && mAutoRoutingToExternalAudioDevicePref.isChecked();
 
-            case KEY_EXTERNAL_AUDIO_DEVICE_VOLUME -> isAdvancedAudioPlaybackEnabled
-                && isAutoRoutingToExternalAudioDevice
-                && shouldUseCustomMediaVolume;
+            case KEY_EXTERNAL_AUDIO_DEVICE_VOLUME -> mAdvancedAudioPlaybackPref.isChecked()
+                && mAutoRoutingToExternalAudioDevicePref.isChecked()
+                && !mSystemMediaVolumePref.isChecked();
 
-            case KEY_ALARM_VIBRATION_CATEGORY -> DeviceUtils.hasVibrator(requireContext());
+            case KEY_ALARM_VIBRATION_CATEGORY -> mHasVibrator;
 
-            case KEY_VIBRATION_PATTERN, KEY_VIBRATION_START_DELAY -> areAlarmVibrationsEnabledByDefault;
+            case KEY_VIBRATION_PATTERN, KEY_VIBRATION_START_DELAY -> mEnableAlarmVibrationsByDefaultPref.isChecked();
 
-            case KEY_FLIP_ACTION, KEY_SHAKE_ACTION -> sensorManager != null
-                && sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null;
+            case KEY_FLIP_ACTION, KEY_SHAKE_ACTION -> mHasAccelerometer;
 
-            case KEY_SHAKE_INTENSITY -> {
-                boolean hasAccelerometer = sensorManager != null && sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null;
-                yield hasAccelerometer && SettingsDAO.getShakeAction(getPrefs()) != 0;
-            }
+            case KEY_SHAKE_INTENSITY -> mHasAccelerometer && !mShakeActionPref.getValue().equals(mActionNothing);
 
             case KEY_DEFAULT_ALARM_CATEGORY -> {
                 boolean hasCustomCategories = mDefaultCategoryPref != null
                     && mDefaultCategoryPref.getEntries() != null
                     && mDefaultCategoryPref.getEntries().length > 1;
-                yield areAlarmsSortedByCategory && hasCustomCategories;
+                yield mEnableAlarmSortingByCategoryPref.isChecked() && hasCustomCategories;
             }
 
             case KEY_SWITCH_TO_NEW_CATEGORY, KEY_DISPLAY_ENABLED_ALARM_BADGE, KEY_DELETE_ALARMS_WITH_CATEGORY,
-                 KEY_DISPLAY_CATEGORY_NAVIGATION_BUTTONS -> areAlarmsSortedByCategory;
+                 KEY_DISPLAY_CATEGORY_NAVIGATION_BUTTONS -> mEnableAlarmSortingByCategoryPref.isChecked();
 
             case KEY_REPEAT_MISSED_ALARM -> SettingsDAO.getAlarmTimeout(getPrefs()) != TIMEOUT_NEVER
                 && SettingsDAO.getSnoozeLength(getPrefs()) != ALARM_SNOOZE_DURATION_DISABLED;
 
-            case KEY_ENABLE_ALARM_PROXIMITY_SENSOR -> sensorManager != null
-                && sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null;
+            case KEY_ENABLE_ALARM_PROXIMITY_SENSOR -> mHasProximitySensor;
 
             case KEY_DISABLE_DND_FOR_TRIGGERED_ALARM -> PermissionUtils.isDNDPermissionEnabled(requireContext());
 
-            case KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM -> DeviceUtils.hasBackFlash(requireContext());
+            case KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM -> mHasBackFlash;
 
             default -> super.isPreferenceVisible(pref, key);
         };
     }
 
-    private void updateExternalAudioDeviceState() {
+    @Override
+    protected void onRefreshPreferencesState() {
+        updateRingtonePreferences();
+        refreshExternalAudioDeviceState();
+        invalidatePreferencesVisibility();
+    }
+
+    private void refreshExternalAudioDeviceState() {
+        mHasExternalAudioDeviceConnected = RingtoneUtils.hasExternalAudioDeviceConnected(
+            requireContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs())
+        );
+
         mAlarmVolumePref.setEnabled(!mHasExternalAudioDeviceConnected);
+        mExternalAudioDeviceVolumePref.setEnabled(mHasExternalAudioDeviceConnected);
 
         if (mHasExternalAudioDeviceConnected) {
             mAlarmVolumePref.setTitle(R.string.disconnect_external_audio_device_title);
@@ -817,8 +828,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             mAlarmVolumePref.setTitle(R.string.alarm_volume_title);
             mExternalAudioDeviceVolumePref.setTitle(R.string.connect_external_audio_device_title);
         }
-
-        mExternalAudioDeviceVolumePref.setEnabled(mHasExternalAudioDeviceConnected);
     }
 
     private void setupPreferences() {
@@ -859,8 +868,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         mHeadphonesButtonPref.setOnPreferenceChangeListener(this);
         mHeadphonesButtonPref.setSummary(mHeadphonesButtonPref.getEntry());
 
-        SensorManager sensorManager = requireContext().getApplicationContext().getSystemService(SensorManager.class);
-        if (sensorManager == null || sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) == null) {
+        if (!mHasAccelerometer) {
             // DEFAULT_SHAKE_ACTION --> Nothing
             mFlipActionPref.setValue(DEFAULT_SHAKE_ACTION);
             mShakeActionPref.setValue(DEFAULT_SHAKE_ACTION);
@@ -931,7 +939,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             List<CharSequence> valuesList = new ArrayList<>();
 
             // Add the "Default" category in the first position
-            entriesList.add(getString(R.string.label_default));
+            entriesList.add(appContext.getString(R.string.label_default));
             valuesList.add(String.valueOf(Alarm.DEFAULT_CATEGORY_ID));
 
             // Retrieve custom categories
@@ -954,32 +962,30 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             }
 
             AppExecutors.getMainThread().post(() -> {
-                if (isAdded()) {
-                    boolean hasCustomCategories = entriesList.size() > 1;
+                if (isAdded() && entriesList.size() > 1) {
+                    CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
+                    CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
 
-                    if (hasCustomCategories) {
-                        CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
-                        CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
+                    mDefaultCategoryPref.setEntries(entries);
+                    mDefaultCategoryPref.setEntryValues(entryValues);
 
-                        mDefaultCategoryPref.setEntries(entries);
-                        mDefaultCategoryPref.setEntryValues(entryValues);
-
-                        // If the category no longer exists, it reverts to "Default".
-                        String currentValue = mDefaultCategoryPref.getValue();
-                        boolean valueExists = false;
-                        for (CharSequence value : entryValues) {
-                            if (value.toString().equals(currentValue)) {
-                                valueExists = true;
-                                break;
-                            }
-                        }
-
-                        if (!valueExists) {
-                            mDefaultCategoryPref.setValue(String.valueOf(Alarm.DEFAULT_CATEGORY_ID));
+                    // If the category no longer exists, it reverts to "Default".
+                    String currentValue = mDefaultCategoryPref.getValue();
+                    boolean valueExists = false;
+                    for (CharSequence value : entryValues) {
+                        if (value.toString().equals(currentValue)) {
+                            valueExists = true;
+                            break;
                         }
                     }
 
-                    invalidatePreferencesVisibility();
+                    if (!valueExists) {
+                        mDefaultCategoryPref.setValue(String.valueOf(Alarm.DEFAULT_CATEGORY_ID));
+                    }
+
+                    if (mEnableAlarmSortingByCategoryPref.isChecked()) {
+                        invalidatePreferencesVisibility();
+                    }
                 }
             });
         });

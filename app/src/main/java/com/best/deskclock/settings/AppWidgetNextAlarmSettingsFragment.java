@@ -83,18 +83,14 @@ public class AppWidgetNextAlarmSettingsFragment extends BaseSettingsScreenFragme
             }
         }
 
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @Override
     public void onResume() {
         super.onResume();
 
-        saveCheckedPreferenceStates();
-
         updateNextAlarmWidget();
-
-        invalidatePreferencesVisibility();
     }
 
     @Override
@@ -129,22 +125,20 @@ public class AppWidgetNextAlarmSettingsFragment extends BaseSettingsScreenFragme
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        final boolean displayBackground = mShowBackgroundOnDigitalWidgetPref.isChecked();
-        final boolean isCustomBgColor = !mDefaultBackgroundColorPref.isChecked();
-        final boolean isRadiusCustomizable = mCustomizeBackgroundCornerRadiusPref.isChecked();
-
         return switch (key) {
             case KEY_NEXT_ALARM_WIDGET_CUSTOMIZE_BACKGROUND_CORNER_RADIUS -> SdkUtils.isAtLeastAndroid12()
-                ? displayBackground
-                : (displayBackground && isCustomBgColor);
+                ? mShowBackgroundOnDigitalWidgetPref.isChecked()
+                : (mShowBackgroundOnDigitalWidgetPref.isChecked() && !mDefaultBackgroundColorPref.isChecked());
 
             case KEY_NEXT_ALARM_WIDGET_BACKGROUND_CORNER_RADIUS -> SdkUtils.isAtLeastAndroid12()
-                ? (displayBackground && isRadiusCustomizable)
-                : (displayBackground && isCustomBgColor && isRadiusCustomizable);
+                ? (mShowBackgroundOnDigitalWidgetPref.isChecked() && mCustomizeBackgroundCornerRadiusPref.isChecked())
+                : (mShowBackgroundOnDigitalWidgetPref.isChecked() && !mDefaultBackgroundColorPref.isChecked()
+                && mCustomizeBackgroundCornerRadiusPref.isChecked());
 
-            case KEY_NEXT_ALARM_WIDGET_DEFAULT_BACKGROUND_COLOR -> displayBackground;
+            case KEY_NEXT_ALARM_WIDGET_DEFAULT_BACKGROUND_COLOR -> mShowBackgroundOnDigitalWidgetPref.isChecked();
 
-            case KEY_NEXT_ALARM_WIDGET_CUSTOM_BACKGROUND_COLOR -> displayBackground && isCustomBgColor;
+            case KEY_NEXT_ALARM_WIDGET_CUSTOM_BACKGROUND_COLOR -> mShowBackgroundOnDigitalWidgetPref.isChecked()
+                && !mDefaultBackgroundColorPref.isChecked();
 
             case KEY_NEXT_ALARM_WIDGET_CUSTOM_TITLE_COLOR -> !mDefaultTitleColorPref.isChecked();
 
@@ -154,6 +148,12 @@ public class AppWidgetNextAlarmSettingsFragment extends BaseSettingsScreenFragme
 
             default -> super.isPreferenceVisible(pref, key);
         };
+    }
+
+    @Override
+    protected void onRefreshPreferencesState() {
+        saveCheckedPreferenceStates();
+        invalidatePreferencesVisibility();
     }
 
     private void setupPreferences() {

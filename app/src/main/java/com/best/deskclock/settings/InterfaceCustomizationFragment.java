@@ -61,6 +61,8 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
     private static boolean isLanguageChanged = false;
 
+    private boolean mHasVibrator;
+
     ListPreference mThemePref;
     ListPreference mDarkModePref;
     Preference mGeneralFontPref;
@@ -152,6 +154,9 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        final Context appContext = requireContext().getApplicationContext();
+        mHasVibrator = DeviceUtils.hasVibrator(appContext);
+
         addPreferencesFromResource(R.xml.settings_interface_customization);
 
         mThemePref = findPreference(KEY_THEME);
@@ -180,9 +185,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         sortListPreference(mTabAnimationPref);
         sortListPreference(mLanguageCodePref);
 
-        updateVibrationState();
-
-        invalidatePreferencesVisibility();
+        onRefreshPreferencesState();
     }
 
     @SuppressLint("ThreadConstraint")
@@ -204,10 +207,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 requireContext().getApplicationContext(), SettingsDAO.getLanguageCode(getPrefs()));
             isLanguageChanged = false;
         }
-
-        updateVibrationState();
-
-        invalidatePreferencesVisibility();
     }
 
     @SuppressLint("ThreadConstraint")
@@ -319,21 +318,26 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
-        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(getPrefs());
-
         return switch (key) {
             case KEY_NIGHT_ACCENT_COLOR -> !mAutoNightAccentColorPref.isChecked();
 
-            case KEY_TAB_TO_DISPLAY, KEY_TAB_TITLE_VISIBILITY, KEY_TAB_INDICATOR, KEY_TAB_ANIMATION -> visibleTabs.size() > 1;
+            case KEY_TAB_TO_DISPLAY, KEY_TAB_TITLE_VISIBILITY, KEY_TAB_INDICATOR, KEY_TAB_ANIMATION ->
+                SettingsDAO.getVisibleTabs(getPrefs()).size() > 1;
 
-            case KEY_VIBRATIONS -> DeviceUtils.hasVibrator(requireContext());
+            case KEY_VIBRATIONS -> mHasVibrator;
 
             default -> super.isPreferenceVisible(pref, key);
         };
     }
 
+    @Override
+    protected void onRefreshPreferencesState() {
+        updateVibrationState();
+        invalidatePreferencesVisibility();
+    }
+
     private void updateVibrationState() {
-        if (mVibrationPref != null && DeviceUtils.hasVibrator(requireContext())) {
+        if (mVibrationPref != null && mHasVibrator) {
             //noinspection deprecation
             boolean isSystemHapticFeedbackEnabled = Settings.System.getInt(
                 requireContext().getContentResolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 1;
@@ -539,25 +543,21 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     private void updateTabToDisplayPreference(@NonNull Set<String> visibleTabs) {
         // Scenario where only one tab is visible.
         if (visibleTabs.size() <= 1) {
-            mTabToDisplayPref.setVisible(false);
-
             if (!visibleTabs.isEmpty()) {
                 String singleTab = visibleTabs.iterator().next();
-                String value = DEFAULT_TAB_TO_DISPLAY;
-                switch (singleTab) {
-                    case VISIBLE_TAB_ALARM -> value = TAB_TO_DISPLAY_ALARM;
-                    case VISIBLE_TAB_CLOCK -> value = TAB_TO_DISPLAY_CLOCK;
-                    case VISIBLE_TAB_TIMER -> value = TAB_TO_DISPLAY_TIMER;
-                    case VISIBLE_TAB_STOPWATCH -> value = TAB_TO_DISPLAY_STOPWATCH;
-                }
+                String value = switch (singleTab) {
+                    case VISIBLE_TAB_ALARM -> TAB_TO_DISPLAY_ALARM;
+                    case VISIBLE_TAB_CLOCK -> TAB_TO_DISPLAY_CLOCK;
+                    case VISIBLE_TAB_TIMER -> TAB_TO_DISPLAY_TIMER;
+                    case VISIBLE_TAB_STOPWATCH -> TAB_TO_DISPLAY_STOPWATCH;
+                    default -> DEFAULT_TAB_TO_DISPLAY;
+                };
 
                 mTabToDisplayPref.setValue(value);
             }
 
             return;
         }
-
-        mTabToDisplayPref.setVisible(true);
 
         List<CharSequence> entries = new ArrayList<>();
         List<CharSequence> entryValues = new ArrayList<>();

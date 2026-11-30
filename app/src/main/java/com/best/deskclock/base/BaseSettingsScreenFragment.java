@@ -140,6 +140,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     private String mPendingFilePrefKey = null;
     private String mPendingFilePath = null;
     private boolean mPendingFileIsFont = false;
+    private boolean mNeedsRefreshOnResume = false;
 
     private CollapsingToolbarBaseLayoutBinding mActivityBinding;
 
@@ -374,6 +375,11 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     public void onResume() {
         super.onResume();
 
+        if (mNeedsRefreshOnResume) {
+            mNeedsRefreshOnResume = false;
+            onRefreshPreferencesState();
+        }
+
         mKeepSearchOpenOnPause = false;
 
         if (mIsSearchMode) {
@@ -416,7 +422,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
 
     @Override
     public void onStop() {
-        super.onStop();
+        mNeedsRefreshOnResume = true;
 
         if (mLinearLayoutManager != null) {
             mRecyclerViewPosition = mLinearLayoutManager.findFirstCompletelyVisibleItemPosition();
@@ -427,6 +433,8 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
         } else {
             mWasAppBarExpandedOnStop = mIsAppBarExpanded;
         }
+
+        super.onStop();
     }
 
     @Override
@@ -1012,6 +1020,14 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
 
     protected void onPreviewMenuClicked() {
         // Overridden by subclasses that display a preview action
+    }
+
+    /**
+     * Called automatically in {@link #onResume()} when returning to this fragment after {@link #onStop()}.
+     * Subclasses with dynamic preferences should override this method and also call it at the end of {@link #onCreate(Bundle)}.
+     */
+    protected void onRefreshPreferencesState() {
+        // Overridden by subclasses
     }
 
     private boolean isCardPreference(@Nullable Preference preference) {
