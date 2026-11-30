@@ -82,6 +82,7 @@ public final class TimerModel {
     private final Context mContext;
 
     private final SharedPreferences mPrefs;
+    private PowerManager.WakeLock mCpuWakeLock;
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private Runnable mAutoSilenceRunnable;
 
@@ -824,7 +825,7 @@ public final class TimerModel {
         // If the timer is the first to expire, start ringing.
         if (afterState == EXPIRED && mRingingIds.add(after.getId())) {
             if (mRingingIds.size() == 1) {
-                AlarmAlertWakeLock.acquireCpuWakeLock(mContext);
+                acquireTimerWakeLock();
             }
 
             RingtonePlayer.Config playerConfig = new RingtonePlayer.Config(
@@ -847,7 +848,7 @@ public final class TimerModel {
         if (beforeState == EXPIRED && mRingingIds.remove(before.getId()) && mRingingIds.isEmpty()) {
             TimerKlaxon.stop();
             TimerKlaxon.releaseResources();
-            AlarmAlertWakeLock.releaseCpuLock();
+            releaseTimerWakeLock();
 
             if (mAutoSilenceRunnable != null) {
                 mMainHandler.removeCallbacks(mAutoSilenceRunnable);
@@ -882,7 +883,7 @@ public final class TimerModel {
             TimerKlaxon.stop();
             TimerKlaxon.releaseResources();
             markExpiredTimersAsMissed();
-            AlarmAlertWakeLock.releaseCpuLock();
+            releaseTimerWakeLock();
         };
 
         mMainHandler.postDelayed(mAutoSilenceRunnable, duration);
@@ -901,6 +902,24 @@ public final class TimerModel {
         updateHeadsUpNotification();
 
         updateQuickSettingsTile();
+    }
+
+    @SuppressLint("WakelockTimeout")
+    private void acquireTimerWakeLock() {
+        if (mCpuWakeLock == null) {
+            mCpuWakeLock = AlarmAlertWakeLock.createPartialWakeLock(mContext);
+            mCpuWakeLock.setReferenceCounted(false);
+        }
+
+        if (!mCpuWakeLock.isHeld()) {
+            mCpuWakeLock.acquire();
+        }
+    }
+
+    private void releaseTimerWakeLock() {
+        if (mCpuWakeLock != null && mCpuWakeLock.isHeld()) {
+            mCpuWakeLock.release();
+        }
     }
 
     /**
