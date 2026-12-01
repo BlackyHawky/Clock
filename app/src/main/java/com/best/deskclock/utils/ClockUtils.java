@@ -240,9 +240,10 @@ public class ClockUtils {
 
         final Date now = new Date();
         String formattedDate = new SimpleDateFormat(datePattern, locale).format(now);
+        CharSequence dateText = "\u2009" + FormattedTextUtils.capitalizeFirstLetter(formattedDate, locale) + "\u2009";
 
         dateDisplay.setAllCaps(isUppercase);
-        dateDisplay.setText(FormattedTextUtils.capitalizeFirstLetter(formattedDate, locale));
+        dateDisplay.setText(dateText);
         dateDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSize);
         dateDisplay.setVisibility(View.VISIBLE);
         dateDisplay.setContentDescription(new SimpleDateFormat(descriptionPattern, locale).format(now));

@@ -23,6 +23,7 @@ import android.graphics.drawable.Drawable;
 import android.os.BatteryManager;
 import android.text.format.DateFormat;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -366,8 +367,7 @@ public class ScreensaverUtils {
             if (isNextAlarmDisplayed) {
                 isAlarmVisible = AlarmUtils.refreshAlarm(binding.saverContainer, 16, isUppercase, true, isDateItalic, isNextAlarmItalic);
             } else {
-                binding.dateAndNextAlarmTime.nextAlarmIcon.setVisibility(View.GONE);
-                binding.dateAndNextAlarmTime.nextAlarm.setVisibility(View.GONE);
+                binding.dateAndNextAlarmTime.alarmInfoGroup.setVisibility(View.GONE);
             }
 
             String datePattern = isAlarmVisible ? shortDateFormat : longDateFormat;
@@ -405,6 +405,7 @@ public class ScreensaverUtils {
 
         dateDisplay.setAllCaps(isUppercase);
         dateDisplay.setText(FormattedTextUtils.capitalizeFirstLetter(formattedDate, locale));
+        dateDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         dateDisplay.setVisibility(VISIBLE);
         dateDisplay.setContentDescription(new SimpleDateFormat(descriptionPattern, locale).format(now));
     }

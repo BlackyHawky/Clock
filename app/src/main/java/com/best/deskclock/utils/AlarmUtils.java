@@ -259,17 +259,17 @@ public class AlarmUtils {
                                        boolean isScreensaverDateItalic, boolean isScreensaverAlarmItalic) {
 
         final Context context = clock.getContext();
+        final View alarmInfoGroup = clock.findViewById(R.id.alarm_info_group);
         final TextView nextAlarmIconView = clock.findViewById(R.id.nextAlarmIcon);
         final TextView nextAlarmView = clock.findViewById(R.id.nextAlarm);
 
-        if (nextAlarmView == null) {
+        if (alarmInfoGroup == null || nextAlarmIconView == null || nextAlarmView == null) {
             return false;
         }
 
         AlarmInstance instance = AlarmInstance.getNextFiringAlarm(context);
         if (instance == null) {
-            nextAlarmIconView.setVisibility(View.GONE);
-            nextAlarmView.setVisibility(View.GONE);
+            alarmInfoGroup.setVisibility(View.GONE);
             return false;
         }
 
@@ -281,19 +281,20 @@ public class AlarmUtils {
             : getFormattedTime(context, alarmCalendar);
 
         if (TextUtils.isEmpty(alarmFormattedTime)) {
-            nextAlarmView.setVisibility(View.GONE);
-            nextAlarmIconView.setVisibility(View.GONE);
+            alarmInfoGroup.setVisibility(View.GONE);
             return false;
         } else {
             String description = context.getString(R.string.next_alarm_description, alarmFormattedTime);
-            nextAlarmView.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSize);
+            CharSequence nextAlarmText = "\u2009" + alarmFormattedTime + "\u2009";
+
             nextAlarmView.setAllCaps(isUppercase);
-            nextAlarmView.setText(alarmFormattedTime);
+            nextAlarmView.setText(nextAlarmText);
+            nextAlarmView.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSize);
             nextAlarmView.setContentDescription(description);
-            nextAlarmView.setVisibility(View.VISIBLE);
-            nextAlarmIconView.setTextSize(TypedValue.COMPLEX_UNIT_SP, (float) (dateSize * 1.2));
-            nextAlarmIconView.setVisibility(View.VISIBLE);
-            nextAlarmIconView.setContentDescription(description);
+
+            nextAlarmIconView.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSize * 1.4f);
+
+            alarmInfoGroup.setVisibility(View.VISIBLE);
             return true;
         }
     }

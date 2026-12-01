@@ -482,8 +482,7 @@ public final class ClockFragment extends DeskClockFragment {
             isAlarmVisible = AlarmUtils.refreshAlarm(
                 mBinding.mainClockFrame.mainClockContainer, mSettings.dateSize, mSettings.isTextUppercase, false, false, false);
         } else {
-            mBinding.mainClockFrame.dateAndNextAlarmTime.nextAlarmIcon.setVisibility(GONE);
-            mBinding.mainClockFrame.dateAndNextAlarmTime.nextAlarm.setVisibility(GONE);
+            mBinding.mainClockFrame.dateAndNextAlarmTime.alarmInfoGroup.setVisibility(GONE);
         }
 
         String datePattern = isAlarmVisible ? mDateFormat : mDateFormatForAccessibility;
