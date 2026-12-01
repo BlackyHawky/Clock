@@ -1,0 +1,9 @@
+- Fix the alarm triggering issue introduced in version 2.40 (not all devices were affected).
+
+- Reminder of the major changes in version 2.40:
+- Alarms are now more reliable on modern devices, HyperOS, etc.
+- The "Display a foreground notification" setting should no longer be needed on most devices.
+- The alarm screen can be shown on the cover screen of folded flip phones.
+
+Full changelog:
+https://github.com/BlackyHawky/Clock/releases/tag/2.41
