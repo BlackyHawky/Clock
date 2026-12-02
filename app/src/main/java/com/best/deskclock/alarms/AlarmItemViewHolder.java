@@ -419,12 +419,12 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         }
 
         // Check if the pause is not already in the past
-        if (AlarmUtils.isPauseExpired(alarm.pauseEndDate)) {
+        if (AlarmUtils.isPauseExpired(alarm.pauseEndDate, alarm.getTimeZone())) {
             return false;
         }
 
         // Check if the instance date is scheduled after the end of the pause
-        return nextInstance.getAlarmTime().getTimeInMillis() > alarm.pauseEndDate;
+        return AlarmUtils.toUtcMidnightMillis(nextInstance.getAlarmTime()) > alarm.pauseEndDate;
     }
 
     private void setNonRepeatingDefaultDescription(@NonNull Alarm alarm) {

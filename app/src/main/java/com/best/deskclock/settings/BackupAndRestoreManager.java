@@ -515,6 +515,8 @@ public class BackupAndRestoreManager {
         String taskUrl = alarmObject.optString("taskUrl", "");
         boolean disableDND = alarmObject.optBoolean("disableDND", false);
 
+        TimeZone tz = TextUtils.isEmpty(timeZone) ? TimeZone.getDefault() : TimeZone.getTimeZone(timeZone);
+
         if (catIdsArray != null && catIdsArray.length() > 0) {
             List<Long> mappedIds = new ArrayList<>();
 
@@ -543,7 +545,7 @@ public class BackupAndRestoreManager {
         }
 
         // If the pause is in the past during a restore, remove it.
-        if (pauseEndDate > 0 && AlarmUtils.isPauseExpired(pauseEndDate)) {
+        if (pauseEndDate > 0 && AlarmUtils.isPauseExpired(pauseEndDate, tz)) {
             pauseStartDate = 0;
             pauseEndDate = 0;
         }
@@ -570,7 +572,6 @@ public class BackupAndRestoreManager {
             month = alarmObject.getInt("month");
             day = alarmObject.getInt("day");
         } else {
-            TimeZone tz = TextUtils.isEmpty(timeZone) ? TimeZone.getDefault() : TimeZone.getTimeZone(timeZone);
             Calendar calendar = Calendar.getInstance(tz);
             year = calendar.get(Calendar.YEAR);
             month = calendar.get(Calendar.MONTH);
