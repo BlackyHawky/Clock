@@ -358,6 +358,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             return dialog;
         }
 
+        alarmFromArguments.clearPauseIfExpired();
+
         mOriginalAlarm = new Alarm(alarmFromArguments);
         mAlarm = new Alarm(alarmFromArguments);
 
@@ -714,8 +716,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.pauseAlarmLayout.setEnabled(isRepeating);
         mBinding.pauseAlarm.setEnabled(isRepeating);
-
-        mAlarm.clearPauseIfExpired();
 
         if (isRepeating && mAlarm.isPauseSet()) {
             String dateRangeStr = AlarmUtils.formatPauseDateRange(requireContext(), mAlarm.pauseStartDate, mAlarm.pauseEndDate);

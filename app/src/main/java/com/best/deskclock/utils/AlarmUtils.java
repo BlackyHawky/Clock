@@ -465,7 +465,7 @@ public class AlarmUtils {
         // The MaterialDatePicker returns the end date as 00:00:00.
         // To ensure that DateUtils includes this last day in the display, we artificially shift this date to
         // the very end of the day (11:59:59 p.m.).
-        long adjustedEndMillis = getEndOfDayMillis(endMillis);
+        long adjustedEndMillis = endMillis + TimeUnit.DAYS.toMillis(1) - 1;
 
         Locale locale = Utils.getLocaleFromContext(context);
         Formatter formatter = new Formatter(new StringBuilder(), locale);
@@ -475,20 +475,38 @@ public class AlarmUtils {
     }
 
     /**
-     * Shifts a timestamp to the very end of the day (11:59:59 PM).
+     * Converts the calendar's date (year, month, day) to midnight UTC in milliseconds.
+     *
+     * @param calendar The calendar whose local date fields will be converted.
+     * @return The UTC midnight timestamp in milliseconds.
      */
-    public static long getEndOfDayMillis(long timeMillis) {
-        return timeMillis + TimeUnit.DAYS.toMillis(1) - 1;
+    public static long toUtcMidnightMillis(@NonNull Calendar calendar) {
+        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        utc.clear();
+        utc.set(
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        );
+
+        return utc.getTimeInMillis();
     }
 
     /**
-     * Checks whether the end date of a pause has completely passed.
+     * Checks whether an alarm pause period has expired based on the given time zone.
+     *
+     * @param endMillis The pause end date in milliseconds (midnight UTC).
+     * @param timeZone  The time zone used to determine the current date.
+     * @return {@code true} if the current date in the given time zone is past {@code endMillis};
+     *         {@code false} otherwise or if {@code endMillis} is not set.
      */
-    public static boolean isPauseExpired(long endMillis) {
+    public static boolean isPauseExpired(long endMillis, @NonNull TimeZone timeZone) {
         if (endMillis <= 0) {
             return false;
         }
-        return System.currentTimeMillis() > getEndOfDayMillis(endMillis);
+
+        Calendar now = Calendar.getInstance(timeZone);
+        return toUtcMidnightMillis(now) > endMillis;
     }
 
     /**
