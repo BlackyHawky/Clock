@@ -278,6 +278,61 @@ public final class AlarmUpdateHandler {
     }
 
     /**
+     * Synchronizes the pause dates of {@code sourceAlarm} with all other alarms that share
+     * the same label and have label synchronization enabled.
+     *
+     * @param sourceAlarm The alarm whose pause dates should be propagated.
+     */
+    public void asyncSyncPauseForAlarmsWithSameLabel(@NonNull Alarm sourceAlarm) {
+        if (!sourceAlarm.syncByLabel || sourceAlarm.label == null || sourceAlarm.label.trim().isEmpty()) {
+            // Synchronization disabled or no label: nothing to propagate.
+            return;
+        }
+
+        ContentResolver cr = mAppContext.getContentResolver();
+
+        AppExecutors.getDiskIO().execute(() -> {
+            List<Alarm> alarms = Alarm.getAlarms(cr, null);
+
+            for (Alarm alarm : alarms) {
+                if (alarm.id == sourceAlarm.id
+                    || !sourceAlarm.label.equals(alarm.label)
+                    || !alarm.syncByLabel) {
+                    continue;
+                }
+
+                // Do not apply a pause to a non-repeating alarm (clearing a pause is always safe)
+                if (!alarm.daysOfWeek.isRepeating() && sourceAlarm.isPauseSet()) {
+                    continue;
+                }
+
+                if (alarm.pauseStartDate != sourceAlarm.pauseStartDate
+                    || alarm.pauseEndDate != sourceAlarm.pauseEndDate) {
+
+                    alarm.pauseStartDate = sourceAlarm.pauseStartDate;
+                    alarm.pauseEndDate = sourceAlarm.pauseEndDate;
+
+                    AlarmVisualCache.invalidate(alarm.id);
+
+                    // Update directly on DiskIO so all instances are recreated before the source alarm's snackbar query
+                    alarm.updateAlarm(cr);
+
+                    // Reschedule only if the alarm is not currently firing or snoozed.
+                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(cr, alarm.id);
+                    if (activeInstance == null) {
+                        AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
+                        if (alarm.enabled) {
+                            setupAlarmInstance(alarm);
+                        }
+                    }
+
+                    LogUtils.d("Sync pause for alarm " + alarm.id + " with label " + alarm.label);
+                }
+            }
+        });
+    }
+
+    /**
      * Instructs the next alarm update operation to display a toast based on the earliest upcoming
      * alarm instance that shares the specified label, rather than the specific instance being updated.
      *

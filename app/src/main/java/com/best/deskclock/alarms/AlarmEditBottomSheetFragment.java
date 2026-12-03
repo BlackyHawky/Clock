@@ -1876,6 +1876,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         boolean timeChanged = mAlarm.hasTimeChanged(mOriginalAlarm);
         boolean minorFieldsChanged = mAlarm.hasMinorFieldsChanged(mOriginalAlarm);
+        boolean pauseChanged = mAlarm.pauseStartDate != mOriginalAlarm.pauseStartDate || mAlarm.pauseEndDate != mOriginalAlarm.pauseEndDate;
         boolean isNewAlarmCreated = mIsNewAlarm && mAlarm.enabled;
 
         if (!timeChanged && !minorFieldsChanged) {
@@ -1892,6 +1893,14 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         if (timeChanged) {
             mAlarm.enabled = true;
             mAlarm.fixDateIfPast();
+        }
+
+        if (pauseChanged && mAlarm.syncByLabel) {
+            mAlarmUpdateHandler.asyncSyncPauseForAlarmsWithSameLabel(mAlarm);
+
+            if (popToast && mAlarm.label != null && !mAlarm.label.trim().isEmpty()) {
+                mAlarmUpdateHandler.useSyncToastForLabel(mAlarm.label);
+            }
         }
 
         AlarmVisualCache.invalidate(mAlarm.id);
