@@ -91,9 +91,17 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             return true;
         });
 
+        // Sync icon handler
+        mBinding.syncIcon.setOnClickListener(v ->
+            mItemHolder.getAlarmTimeClickHandler().onIconClicked(mBinding.syncIcon, screen.metrics()));
+
         // Globe icon handler
         mBinding.globeIcon.setOnClickListener(v ->
             mItemHolder.getAlarmTimeClickHandler().onGlobeClicked(mItemHolder.item, mBinding.globeIcon, screen.metrics()));
+
+        // Lock icon handler
+        mBinding.lockIcon.setOnClickListener(v ->
+            mItemHolder.getAlarmTimeClickHandler().onIconClicked(mBinding.lockIcon, screen.metrics()));
 
         // Preemptive dismiss button handler
         mBinding.preemptiveDismissButton.setBackground(ThemeUtils.pillRippleDrawable(mContext, screen.metrics(), Color.TRANSPARENT));
@@ -128,8 +136,9 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         bindExpressiveCardBackground();
         bindAlarmLabel(mContext, alarm);
         bindClock(alarm);
-        bindLockAlarm(alarm);
+        bindSyncIcon(alarm);
         bindGlobeIcon(alarm);
+        bindLockAlarm(alarm);
         bindOnOffSwitch(alarm);
         bindRepeatText(alarm, alarmInstance);
         bindUpcomingDate(alarm, alarmInstance);
@@ -228,8 +237,8 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         mBinding.digitalClock.setTime(alarm.hour, alarm.minutes);
     }
 
-    private void bindLockAlarm(@NonNull Alarm alarm) {
-        mBinding.lockIcon.setVisibility(alarm.lock ? VISIBLE : GONE);
+    private void bindSyncIcon(@NonNull Alarm alarm) {
+        mBinding.syncIcon.setVisibility(mAdapter.isAlarmSynced(alarm) ? VISIBLE : GONE);
     }
 
     private void bindGlobeIcon(@NonNull Alarm alarm) {
@@ -241,6 +250,10 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         int defaultOffset = defaultTimeZone.getOffset(now);
 
         mBinding.globeIcon.setVisibility(alarmOffset != defaultOffset ? VISIBLE : GONE);
+    }
+
+    private void bindLockAlarm(@NonNull Alarm alarm) {
+        mBinding.lockIcon.setVisibility(alarm.lock ? VISIBLE : GONE);
     }
 
     private void bindRepeatText(@NonNull Alarm alarm, @Nullable AlarmInstance alarmInstance) {
@@ -380,6 +393,12 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
     public void updateBackground() {
         bindExpressiveCardBackground();
+    }
+
+    public void updateSyncIcon() {
+        if (mItemHolder != null && mItemHolder.item != null) {
+            bindSyncIcon(mItemHolder.item);
+        }
     }
 
     private void setRepeatingDaysDescription(@NonNull Alarm alarm, @NonNull AlarmInstance alarmInstance) {

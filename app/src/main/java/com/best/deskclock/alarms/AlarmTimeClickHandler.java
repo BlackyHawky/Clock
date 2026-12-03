@@ -171,6 +171,10 @@ public final class AlarmTimeClickHandler {
         showAlarmDelayPickerDialog();
     }
 
+    public void onIconClicked(@NonNull View view, @NonNull DisplayMetrics displayMetrics) {
+        CustomTooltip.showBelow(view, mConfig.fonts().general(), displayMetrics, view.getContentDescription().toString());
+    }
+
     public void onGlobeClicked(@NonNull Alarm alarm, @NonNull View view, @NonNull DisplayMetrics displayMetrics) {
         TimeZone timeZone = alarm.getTimeZone();
         TimeZone defaultTimeZone = TimeZone.getDefault();

@@ -33,7 +33,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@+id/digital_clock"
-        app:layout_constraintWidth_percent="0.7"
+        app:layout_constraintWidth_percent="0.65"
         app:layout_constraintVertical_chainStyle="packed"
         tools:text="@string/category_alarm"
         tools:ignore="TextContrastCheck" />
@@ -48,9 +48,20 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
+            android:id="@+id/sync_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_sync"
+            android:contentDescription="@string/description_sync_alarm_icon"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <ImageView
             android:id="@+id/globe_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_globe_clock"
             android:contentDescription="@null"
@@ -63,7 +74,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:src="@drawable/ic_lock"
-            android:contentDescription="@null"
+            android:contentDescription="@string/description_lock_icon"
             android:visibility="gone"
             tools:visibility="visible" />
 
