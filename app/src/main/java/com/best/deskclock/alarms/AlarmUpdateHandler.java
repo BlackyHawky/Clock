@@ -281,8 +281,10 @@ public final class AlarmUpdateHandler {
             return;
         }
 
+        ContentResolver cr = mAppContext.getContentResolver();
+
         AppExecutors.getDiskIO().execute(() -> {
-            List<Alarm> alarms = Alarm.getAlarms(null);
+            List<Alarm> alarms = Alarm.getAlarms(cr, null);
 
             for (Alarm alarm : alarms) {
                 if (alarm.id == sourceAlarm.id
@@ -305,12 +307,12 @@ public final class AlarmUpdateHandler {
                     AlarmVisualCache.invalidate(alarm.id);
 
                     // Update directly on DiskIO so all instances are recreated before the source alarm's snackbar query
-                    alarm.updateAlarm();
+                    alarm.updateAlarm(cr);
 
                     // Reschedule only if the alarm is not currently firing or snoozed.
-                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(alarm.id);
+                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(cr, alarm.id);
                     if (activeInstance == null) {
-                        AlarmStateManager.deleteAllInstances(mPrefs, alarm.id);
+                        AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
                         if (alarm.enabled) {
                             setupAlarmInstance(alarm);
                         }
