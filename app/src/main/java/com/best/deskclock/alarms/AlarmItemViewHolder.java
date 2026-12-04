@@ -9,6 +9,10 @@ package com.best.deskclock.alarms;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_LOCK_ICON;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_SYNC_ALARM_ICON;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TIME_ZONE_ICON;
+
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -238,10 +242,16 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void bindSyncIcon(@NonNull Alarm alarm) {
-        mBinding.syncIcon.setVisibility(mAdapter.isAlarmSynced(alarm) ? VISIBLE : GONE);
+        boolean isVisible = mAdapter.isStatusIconDisplayed(VISIBLE_SYNC_ALARM_ICON) && mAdapter.isAlarmSynced(alarm);
+        mBinding.syncIcon.setVisibility(isVisible ? VISIBLE : GONE);
     }
 
     private void bindGlobeIcon(@NonNull Alarm alarm) {
+        if (!mAdapter.isStatusIconDisplayed(VISIBLE_TIME_ZONE_ICON)) {
+            mBinding.globeIcon.setVisibility(GONE);
+            return;
+        }
+
         TimeZone alarmTimeZone = alarm.getTimeZone();
         TimeZone defaultTimeZone = TimeZone.getDefault();
 
@@ -253,7 +263,8 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void bindLockAlarm(@NonNull Alarm alarm) {
-        mBinding.lockIcon.setVisibility(alarm.lock ? VISIBLE : GONE);
+        boolean isVisible = mAdapter.isStatusIconDisplayed(VISIBLE_LOCK_ICON) && alarm.lock;
+        mBinding.lockIcon.setVisibility(isVisible ? VISIBLE : GONE);
     }
 
     private void bindRepeatText(@NonNull Alarm alarm, @Nullable AlarmInstance alarmInstance) {

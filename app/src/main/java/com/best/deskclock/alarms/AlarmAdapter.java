@@ -47,6 +47,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
     private final Set<String> mSyncedLabels = new HashSet<>();
     private final AlarmStateProvider mStateProvider;
     private Weekdays.Order mWeekdayOrder;
+    private Set<String> mStatusIconsToDisplay;
     private boolean mIs24HourMode;
     private CharSequence mFormat12;
     private CharSequence mFormat24;
@@ -62,7 +63,8 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
 
     public AlarmAdapter(@NonNull Context context, @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.DateFormat dateConfig,
                         @NonNull UiConfig.Screen screen, @NonNull UiConfig.CardStyle cardStyle, @NonNull UiConfig.Haptics haptics,
-                        @NonNull Weekdays.Order weekdayOrder, boolean is24HourMode, @NonNull AlarmStateProvider stateProvider) {
+                        @NonNull Weekdays.Order weekdayOrder, @NonNull Set<String> statusIconsToDisplay, boolean is24HourMode,
+                        @NonNull AlarmStateProvider stateProvider) {
 
         setHasStableIds(true);
 
@@ -71,6 +73,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
         mScreen = screen;
         mHaptics = haptics;
         mWeekdayOrder = weekdayOrder;
+        mStatusIconsToDisplay = statusIconsToDisplay;
         mStateProvider = stateProvider;
         mIs24HourMode = is24HourMode;
         mDateFormatNoYear = new SimpleDateFormat(dateConfig.pattern(), dateConfig.locale());
@@ -109,6 +112,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
     public UiConfig.Screen getScreen() { return mScreen; }
     public UiConfig.Haptics getHaptics() { return mHaptics; }
     public Weekdays.Order getWeekdayOrder() { return mWeekdayOrder; }
+    public boolean isStatusIconDisplayed(@NonNull String iconKey) { return mStatusIconsToDisplay.contains(iconKey); }
     public AlarmStateProvider getStateProvider() { return mStateProvider; }
     public boolean isUseExpressiveBackground() { return mUseExpressiveBackground; }
     public Drawable.ConstantState getBgSingle() { return mBgSingle; }
@@ -168,14 +172,18 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
         return mItems.get(position).itemId;
     }
 
-    public void updateConfiguration(@NonNull UiConfig.Fonts fonts, boolean is24HourMode, @NonNull Weekdays.Order weekdayOrder) {
+    public void updateConfiguration(@NonNull UiConfig.Fonts fonts, boolean is24HourMode, @NonNull Weekdays.Order weekdayOrder,
+                                    @NonNull Set<String> statusIconsToDisplay) {
+
         boolean hasChanged = (mIs24HourMode != is24HourMode)
             || (mWeekdayOrder != weekdayOrder)
+            || !Objects.equals(mStatusIconsToDisplay, statusIconsToDisplay)
             || !Objects.equals(mFonts, fonts);
 
         mFonts = fonts;
         mIs24HourMode = is24HourMode;
         mWeekdayOrder = weekdayOrder;
+        mStatusIconsToDisplay = new HashSet<>(statusIconsToDisplay);
 
         if (hasChanged) {
             generateTimeFormats();

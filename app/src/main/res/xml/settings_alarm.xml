@@ -363,6 +363,16 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
+        <MultiSelectListPreference
+            android:key="key_status_icons_to_display"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/status_icons_to_display_title"
+            android:entries="@array/status_icons_to_display_entries"
+            android:entryValues="@array/status_icons_to_display_values"
+            android:defaultValue="@array/status_icons_to_display_default_values"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
         <SwitchPreferenceCompat
             android:key="key_enable_alarm_fab_long_press"
             android:layout="@layout/settings_preference_layout"

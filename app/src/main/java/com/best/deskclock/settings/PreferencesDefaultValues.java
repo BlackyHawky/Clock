@@ -173,6 +173,14 @@ public class PreferencesDefaultValues {
         VISIBLE_BACKGROUND_IMAGE,
         VISIBLE_LOCK
     );
+    public static final String VISIBLE_SYNC_ALARM_ICON = "sync_alarm_icon";
+    public static final String VISIBLE_TIME_ZONE_ICON = "time_zone_icon";
+    public static final String VISIBLE_LOCK_ICON = "lock_icon";
+    public static final Set<String> DEFAULT_STATUS_ICONS_TO_DISPLAY = Set.of(
+        VISIBLE_SYNC_ALARM_ICON,
+        VISIBLE_TIME_ZONE_ICON,
+        VISIBLE_LOCK_ICON
+    );
     public static final boolean DEFAULT_ENABLE_ALARM_FAB_LONG_PRESS = false;
     public static final String DEFAULT_WEEK_START = String.valueOf(Calendar.getInstance().getFirstDayOfWeek());
     public static final boolean DEFAULT_DISPLAY_DISMISS_BUTTON = false;
