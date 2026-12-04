@@ -12,6 +12,10 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_LOCK_
 import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_SYNC_ALARM_ICON;
 import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TIME_ZONE_ICON;
 
+import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_LOCK_ICON;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_SYNC_ALARM_ICON;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TIME_ZONE_ICON;
+
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
