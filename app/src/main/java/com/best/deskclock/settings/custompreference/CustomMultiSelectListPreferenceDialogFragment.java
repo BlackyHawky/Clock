@@ -6,6 +6,7 @@ import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_FEATURES_TO_DISPLAY;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_STATUS_ICONS_TO_DISPLAY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_FEATURES_TO_DISPLAY;
 
 import android.app.Dialog;
@@ -115,8 +116,9 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
         Bundle args = requireArguments();
         String key = args.getString(ARG_PREF_KEY);
         boolean isAlarmFeaturesPref = KEY_ALARM_FEATURES_TO_DISPLAY.equals(key);
+        boolean isAlarmStatusIconsPref = KEY_STATUS_ICONS_TO_DISPLAY.equals(key);
         boolean isTimerFeaturesPref = KEY_TIMER_FEATURES_TO_DISPLAY.equals(key);
-        boolean isAlarmOrTimerFeaturePref = isAlarmFeaturesPref || isTimerFeaturesPref;
+        boolean isAlarmOrTimerFeaturePref = isAlarmFeaturesPref || isAlarmStatusIconsPref || isTimerFeaturesPref;
         CharSequence title = args.getCharSequence(ARG_TITLE);
         CharSequence[] entries = args.getCharSequenceArray(ARG_ENTRIES);
         CharSequence[] entryValues = args.getCharSequenceArray(ARG_ENTRY_VALUES);
@@ -162,6 +164,13 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
 
             if (isAlarmFeaturesPref) {
                 int iconResId = getAlarmIconForFeatureValue(value);
+                if (iconResId != 0) {
+                    checkBox.setCompoundDrawablesRelativeWithIntrinsicBounds(iconResId, 0, 0, 0);
+                    checkBox.setCompoundDrawablePadding((int) dpToPx(10, getResources().getDisplayMetrics()));
+                    TextViewCompat.setCompoundDrawableTintList(checkBox, checkBox.getTextColors());
+                }
+            } else if (isAlarmStatusIconsPref) {
+                int iconResId = getAlarmStatusIconValue(value);
                 if (iconResId != 0) {
                     checkBox.setCompoundDrawablesRelativeWithIntrinsicBounds(iconResId, 0, 0, 0);
                     checkBox.setCompoundDrawablePadding((int) dpToPx(10, getResources().getDisplayMetrics()));
@@ -310,6 +319,16 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
             case VISIBLE_TASK -> R.drawable.ic_task;
             case VISIBLE_BACKGROUND_IMAGE -> R.drawable.ic_image;
             case VISIBLE_LOCK -> R.drawable.ic_lock;
+            default -> 0;
+        };
+    }
+
+    @DrawableRes
+    private int getAlarmStatusIconValue(@NonNull String value) {
+        return switch (value) {
+            case VISIBLE_SYNC_ALARM_ICON -> R.drawable.ic_sync;
+            case VISIBLE_TIME_ZONE_ICON -> R.drawable.ic_globe_clock;
+            case VISIBLE_LOCK_ICON -> R.drawable.ic_lock;
             default -> 0;
         };
     }

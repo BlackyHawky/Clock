@@ -126,10 +126,12 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * A fragment that displays a list of alarm time and allows interaction with them.
@@ -164,6 +166,7 @@ public final class AlarmFragment extends DeskClockFragment
 
     private Weekdays.Order mWeekdayOrder;
     private String mSortingPref;
+    private Set<String> mStatusIconsToDisplay;
     private boolean mAreEnabledAlarmsFirst;
     private boolean mAreLockedAlarmsFirst;
     private boolean mAreSortedByCategory;
@@ -189,8 +192,8 @@ public final class AlarmFragment extends DeskClockFragment
             switch (key) {
                 case KEY_ALARM_FONT, KEY_SORT_ALARM, KEY_DISPLAY_ENABLED_ALARMS_FIRST, KEY_DISPLAY_LOCKED_ALARMS_FIRST,
                      KEY_ENABLE_ALARM_SORTING_BY_CATEGORY, KEY_DISPLAY_ENABLED_ALARM_BADGE, KEY_DELETE_ALARMS_WITH_CATEGORY,
-                     KEY_SWITCH_TO_NEW_CATEGORY, KEY_DISPLAY_CATEGORY_NAVIGATION_BUTTONS, KEY_ENABLE_ALARM_FAB_LONG_PRESS,
-                     KEY_DISPLAY_TIME_REMAINING_UNTIL_NEXT_ALARM, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING -> {
+                     KEY_SWITCH_TO_NEW_CATEGORY, KEY_DISPLAY_CATEGORY_NAVIGATION_BUTTONS, KEY_STATUS_ICONS_TO_DISPLAY,
+                     KEY_ENABLE_ALARM_FAB_LONG_PRESS, KEY_DISPLAY_TIME_REMAINING_UNTIL_NEXT_ALARM, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING -> {
 
                     mAreSettingsChanged = true;
 
@@ -437,7 +440,7 @@ public final class AlarmFragment extends DeskClockFragment
         );
 
         mItemAdapter = new AlarmAdapter(requireContext(), getFontsConfig(), dateConfig, getScreenConfig(), getCardStyleConfig(),
-            getHapticsConfig(), mWeekdayOrder, mIs24HourFormat, new AlarmAdapter.AlarmStateProvider() {
+            getHapticsConfig(), mWeekdayOrder, mStatusIconsToDisplay, mIs24HourFormat, new AlarmAdapter.AlarmStateProvider() {
                 @Override
                 public boolean isRepeatDayStyleEnabled(long alarmId) {
                     return SettingsDAO.isRepeatDayStyleEnabled(getPrefs(), alarmId);
@@ -2190,6 +2193,7 @@ public final class AlarmFragment extends DeskClockFragment
         mIs24HourFormat = getDataModel().is24HourFormat();
         mIsFabLongPressEnabled = SettingsDAO.isAlarmFabLongPressEnabled(getPrefs());
         mIsLowAlarmVolumeWarningEnabled = SettingsDAO.isLowAlarmVolumeWarningDisplayed(getPrefs());
+        mStatusIconsToDisplay = new HashSet<>(SettingsDAO.getStatusIconsToDisplay(getPrefs()));
     }
 
     private void applySettingsChanges() {
@@ -2200,7 +2204,7 @@ public final class AlarmFragment extends DeskClockFragment
         refreshSettings();
 
         if (mItemAdapter != null) {
-            mItemAdapter.updateConfiguration(getFontsConfig(), mIs24HourFormat, mWeekdayOrder);
+            mItemAdapter.updateConfiguration(getFontsConfig(), mIs24HourFormat, mWeekdayOrder, mStatusIconsToDisplay);
         }
 
         if (wasSortedByCategory != mAreSortedByCategory) {

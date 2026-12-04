@@ -212,6 +212,8 @@
     <string name="sync_alarm_by_label_title">Synchronize alarms sharing the same label</string>
     <!-- Description of the sync icon -->
     <string name="description_sync_alarm_icon">Synchronized</string>
+    <!-- Description of the time zone icon -->
+    <string name="description_time_zone_icon">Time zone</string>
     <!-- Text to appear inside a notification while an alarm is snoozing. -->
     <string name="alarm_alert_snooze_until">Snoozing until <xliff:g id="time">%s</xliff:g></string>
     <!-- Text to appear in the notification title while an alarm is about to go off. -->
@@ -1134,6 +1136,8 @@
     <string name="math_hardness_level_normal">Normal</string>
     <!-- Setting title to change the math hardness level to Hard -->
     <string name="math_hardness_level_hard">Hard</string>
+    <!-- Setting title to select the status icons to display on the alarm card -->
+    <string name="status_icons_to_display_title">Status icons to display on the alarm cards</string>
 
     <!-- *********************************** -->
     <!-- **     ALARM DISPLAY SETTINGS    ** -->

@@ -1249,6 +1249,14 @@ public final class SettingsDAO {
     }
 
     /**
+     * @return the set of the status icons to be displayed in the alarm cards.
+     */
+    public static Set<String> getStatusIconsToDisplay(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_alarm.xml
+        return prefs.getStringSet(KEY_STATUS_ICONS_TO_DISPLAY, DEFAULT_STATUS_ICONS_TO_DISPLAY);
+    }
+
+    /**
      * @return {@code true} if the long press on the alarm FAB is enabled; {@code false} otherwise.
      */
     public static boolean isAlarmFabLongPressEnabled(@NonNull SharedPreferences prefs) {

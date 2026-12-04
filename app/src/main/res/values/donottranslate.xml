@@ -674,6 +674,25 @@
         <item>timer_crescendo_duration</item>
     </string-array>
 
+    <!-- Entries listed in the MultiSelectListPreference when invoking the status icons visibility preference. -->
+    <string-array name="status_icons_to_display_entries">
+        <item>@string/description_sync_alarm_icon</item>
+        <item>@string/description_time_zone_icon</item>
+        <item>@string/description_lock_icon</item>
+    </string-array>
+    <!-- Values that are retrieved from the MultiSelectListPreference. These must match the status_icons_to_display_entries above. -->
+    <string-array name="status_icons_to_display_values" translatable="false">
+        <item>sync_alarm_icon</item>
+        <item>time_zone_icon</item>
+        <item>lock_icon</item>
+    </string-array>
+    <!-- Default value for the MultiSelectListPreference related to the status icons visibility preference. -->
+    <string-array name="status_icons_to_display_default_values" translatable="false">
+        <item>sync_alarm_icon</item>
+        <item>time_zone_icon</item>
+        <item>lock_icon</item>
+    </string-array>
+
     <!-- Entries listed in the ListPreference when selecting the default tab to display. -->
     <string-array name="tab_entries">
         <item>@string/last_tab_used_title</item>
