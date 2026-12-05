@@ -974,6 +974,14 @@ public final class SettingsDAO {
     }
 
     /**
+     * @return {@code true} if live update notifications are enabled for timers. {@code false} otherwise.
+     */
+    public static boolean areTimerMetricNotificationsEnabled(@NonNull SharedPreferences pref) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return pref.getBoolean(KEY_TIMER_METRIC_NOTIFICATIONS, DEFAULT_METRIC_NOTIFICATIONS);
+    }
+
+    /**
      * @return the timer creation view style.
      */
     public static String getTimerCreationViewStyle(@NonNull SharedPreferences prefs) {
