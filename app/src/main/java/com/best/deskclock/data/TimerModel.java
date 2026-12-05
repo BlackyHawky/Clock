@@ -933,22 +933,27 @@ public final class TimerModel {
         }
 
         final boolean inForeground = mNotificationModel.isApplicationInForeground();
-
         final Timer primaryTimer = getPrimaryTimer(inForeground);
+        final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
+        final boolean useMetric = SdkUtils.isAtLeastAndroid17() && SettingsDAO.areTimerMetricNotificationsEnabled(mPrefs);
+        final boolean useLiveUpdate = !useMetric
+            && SdkUtils.isAtLeastAndroid16()
+            && SettingsDAO.areTimerLiveUpdateNotificationsEnabled(mPrefs);
 
         for (Timer timer : getMutableTimers()) {
             int notificationId = mNotificationModel.getUnexpiredTimerNotificationId(timer.getId());
 
             // Notifications should be displayed if the app is not open and the timer is unexpired.
             if (!inForeground && (timer.isRunning() || timer.isPaused())) {
-                final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
+                final boolean isPrimary = (primaryTimer != null && timer.getId() == primaryTimer.getId());
                 final Notification notification;
 
-                if (SdkUtils.isAtLeastAndroid16() && SettingsDAO.areTimerLiveUpdateNotificationsEnabled(mPrefs)) {
-                    boolean isPrimary = (primaryTimer != null && timer.getId() == primaryTimer.getId());
-
-                    notification = mNotificationBuilder.buildLiveUpdateNotification(
-                        mContext, mNotificationModel, timer, languageCode, isPrimary);
+                if (useMetric) {
+                    notification =
+                        mNotificationBuilder.buildMetricNotification(mContext, mNotificationModel, timer, languageCode, isPrimary);
+                } else if (useLiveUpdate) {
+                    notification =
+                        mNotificationBuilder.buildLiveUpdateNotification(mContext, mNotificationModel, timer, languageCode, isPrimary);
                 } else {
                     notification = mNotificationBuilder.build(mContext, mNotificationModel, timer, languageCode);
                 }
@@ -1093,13 +1098,14 @@ public final class TimerModel {
      * @param timer the timer for which to schedule progress bar updates
      */
     private void updateNotificationProgressBar(@NonNull Timer timer) {
-        if (!SdkUtils.isAtLeastAndroid16() || !SettingsDAO.areTimerLiveUpdateNotificationsEnabled(mPrefs)) {
+        if (!SdkUtils.isAtLeastAndroid16()) {
             return;
         }
 
         cancelNotificationProgressBar(timer);
 
-        if (!timer.isRunning()) {
+        boolean useMetric = SdkUtils.isAtLeastAndroid17() && SettingsDAO.areTimerMetricNotificationsEnabled(mPrefs);
+        if (useMetric || !SettingsDAO.areTimerLiveUpdateNotificationsEnabled(mPrefs) || !timer.isRunning()) {
             return;
         }
 
@@ -1139,7 +1145,7 @@ public final class TimerModel {
      * @param timer the timer whose progress bar updates should be canceled
      */
     private void cancelNotificationProgressBar(@NonNull Timer timer) {
-        if (!SdkUtils.isAtLeastAndroid16() || !SettingsDAO.areTimerLiveUpdateNotificationsEnabled(mPrefs)) {
+        if (!SdkUtils.isAtLeastAndroid16()) {
             return;
         }
 

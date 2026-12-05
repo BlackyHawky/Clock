@@ -114,6 +114,7 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
     SwitchPreferenceCompat mTurnOnBackFlashForExpiredTimerPref;
     SwitchPreferenceCompat mTimerProximitySensorPref;
     SwitchPreferenceCompat mLiveUpdateNotificationsPref;
+    SwitchPreferenceCompat mMetricNotificationsPref;
     SwitchPreferenceCompat mDisplayLowAlarmVolumeWarningPref;
 
     private final ActivityResultLauncher<Intent> fontPickerLauncher =
@@ -218,6 +219,7 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
         mTurnOnBackFlashForExpiredTimerPref = findPreference(KEY_TURN_ON_BACK_FLASH_FOR_EXPIRED_TIMER);
         mTimerProximitySensorPref = findPreference(KEY_ENABLE_TIMER_PROXIMITY_SENSOR);
         mLiveUpdateNotificationsPref = findPreference(KEY_TIMER_LIVE_UPDATE_NOTIFICATIONS);
+        mMetricNotificationsPref = findPreference(KEY_TIMER_METRIC_NOTIFICATIONS);
         mDisplayLowAlarmVolumeWarningPref = findPreference(KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING);
 
         mIsAlarmTabHidden = !SettingsDAO.isAlarmTabVisible(getPrefs());
@@ -542,9 +544,24 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                 updateFeaturesSummaries(newSelectedSecondaryFeatures);
             }
 
+            case KEY_TIMER_LIVE_UPDATE_NOTIFICATIONS -> {
+                Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+
+                if ((boolean) newValue && mMetricNotificationsPref.isChecked()) {
+                    mMetricNotificationsPref.setChecked(false);
+                }
+            }
+
+            case KEY_TIMER_METRIC_NOTIFICATIONS -> {
+                Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+
+                if ((boolean) newValue && mLiveUpdateNotificationsPref.isChecked()) {
+                    mLiveUpdateNotificationsPref.setChecked(false);
+                }
+            }
+
             case KEY_TIMER_SHAKE_ACTION, KEY_TIMER_VOLUME_BUTTONS_ACTION, KEY_TIMER_POWER_BUTTON_ACTION, KEY_TIMER_HEADPHONES_BUTTON_ACTION,
-                 KEY_TIMER_FLIP_ACTION, KEY_ENABLE_TIMER_PROXIMITY_SENSOR, KEY_TIMER_LIVE_UPDATE_NOTIFICATIONS,
-                 KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING ->
+                 KEY_TIMER_FLIP_ACTION, KEY_ENABLE_TIMER_PROXIMITY_SENSOR, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
         }
 
@@ -633,6 +650,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_TIMER_LIVE_UPDATE_NOTIFICATIONS -> SdkUtils.isAtLeastAndroid16();
 
+            case KEY_TIMER_METRIC_NOTIFICATIONS -> SdkUtils.isAtLeastAndroid17();
+
             default -> super.isPreferenceVisible(pref, key);
         };
     }
@@ -713,6 +732,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
         mTimerProximitySensorPref.setOnPreferenceChangeListener(this);
 
         mLiveUpdateNotificationsPref.setOnPreferenceChangeListener(this);
+
+        mMetricNotificationsPref.setOnPreferenceChangeListener(this);
 
         mDisplayLowAlarmVolumeWarningPref.setOnPreferenceChangeListener(this);
 

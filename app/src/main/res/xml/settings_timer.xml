@@ -278,6 +278,14 @@
             app:singleLineTitle="false" />
 
         <SwitchPreferenceCompat
+            android:key="key_timer_metric_notifications"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/metric_notifications_title"
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
             android:key="key_display_low_alarm_volume_warning"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/display_low_alarm_volume_warning_title"
