@@ -1497,7 +1497,7 @@
 
     <!-- Public alarms API -->
     <string name="alarm_api_settings">Public alarms API</string>
-    <string name="alarm_api_settings_summary">Authorize installed apps to read the alarms list through a public API</string>
+    <string name="alarm_api_settings_summary">Authorize installed apps to access and manage alarms through a public API</string>
     <string name="alarm_api_access_title">Authorized apps (alarms API)</string>
     <string name="alarm_api_access_description">Only selected installed apps can read the alarms list. No app is authorized by default.</string>
     <!-- Category title for permissions -->
