@@ -1875,6 +1875,14 @@ public final class SettingsDAO {
         return pref.getBoolean(KEY_SW_LIVE_UPDATE_NOTIFICATIONS, DEFAULT_LIVE_UPDATE_NOTIFICATIONS);
     }
 
+    /**
+     * @return {@code true} if metric style notifications are enabled for the stopwatch. {@code false} otherwise.
+     */
+    public static boolean areStopwatchMetricNotificationsEnabled(@NonNull SharedPreferences pref) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return pref.getBoolean(KEY_SW_METRIC_NOTIFICATIONS, DEFAULT_METRIC_NOTIFICATIONS);
+    }
+
     public static boolean isKeepAndroidOpenDialogDisplayed(@NonNull SharedPreferences prefs) {
         return prefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true);
     }

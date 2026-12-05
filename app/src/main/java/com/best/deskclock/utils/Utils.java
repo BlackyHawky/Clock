@@ -177,10 +177,16 @@ public class Utils {
         controller.show(WindowInsetsCompat.Type.ime());
     }
 
+    /**
+     * @return milliseconds since boot, including time spent in sleep
+     */
     public static long now() {
         return DataModel.getDataModel().elapsedRealtime();
     }
 
+    /**
+     * @return the current time in milliseconds
+     */
     public static long wallClock() {
         return DataModel.getDataModel().currentTimeMillis();
     }

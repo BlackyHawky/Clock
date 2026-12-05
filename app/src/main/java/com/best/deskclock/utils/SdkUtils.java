@@ -123,4 +123,12 @@ public class SdkUtils {
         return isAtLeastVersion(Build.VERSION_CODES.BAKLAVA);
     }
 
+    /**
+     * @return {@code true} if the API version is greater than or equal to 37 (Cinnamon Bun).
+     * {@code false} otherwise.
+     */
+    public static boolean isAtLeastAndroid17() {
+        return isAtLeastVersion(Build.VERSION_CODES.CINNAMON_BUN);
+    }
+
 }
