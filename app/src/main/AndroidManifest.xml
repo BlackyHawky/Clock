@@ -133,6 +133,13 @@
             android:theme="@style/Theme.DeskClock" />
 
         <activity
+            android:name="com.best.deskclock.api.AlarmApiAccessActivity"
+            android:excludeFromRecents="true"
+            android:label="@string/alarm_api_access_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.DeskClock" />
+
+        <activity
             android:name="com.best.deskclock.controller.HandleShortcuts"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
@@ -228,6 +235,12 @@
             android:authorities="${applicationId}"
             android:directBootAware="true"
             android:exported="false" />
+
+        <!-- Public read-only alarms API (no raw DB access). Access is controlled by an in-app allowlist. -->
+        <provider
+            android:name="com.best.deskclock.api.AlarmsPublicApiProvider"
+            android:authorities="${applicationId}.alarms.api"
+            android:exported="true" />
 
         <receiver
             android:name="com.best.deskclock.alarms.AlarmInitReceiver"
