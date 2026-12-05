@@ -464,8 +464,11 @@ public final class AlarmStateManager extends BroadcastReceiver {
      */
     public static void setSnoozeState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance,
                                       boolean showToast) {
+        setSnoozeState(context, prefs, instance, showToast, instance.mSnoozeDuration);
+    }
 
-        final int snoozeMinutes = instance.mSnoozeDuration;
+    public static void setSnoozeState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance,
+                                      boolean showToast, int snoozeMinutes) {
         Calendar newAlarmTime = Calendar.getInstance(instance.getTimeZone());
         // If the "Snooze duration" setting has been set to "None" simply dismiss the alarm.
         if (snoozeMinutes == ALARM_SNOOZE_DURATION_DISABLED) {
