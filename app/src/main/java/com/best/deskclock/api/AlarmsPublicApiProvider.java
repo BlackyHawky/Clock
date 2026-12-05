@@ -8,6 +8,7 @@ import android.content.*;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.Binder;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.best.deskclock.alarms.AlarmStateManager;
@@ -48,9 +49,14 @@ public class AlarmsPublicApiProvider extends ContentProvider {
     @Nullable @Override public Cursor query(@NonNull Uri uri, String[] p, String s, String[] a, String o) {
         auth(); Context c = ctx(); MatrixCursor cur = new MatrixCursor(COLS);
         int m = mMatcher.match(uri);
-        if (m == ONE) { Alarm al = Alarm.getAlarm(c.getContentResolver(), ContentUris.parseId(uri)); if (al != null) row(cur, al); }
-        else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) row(cur, al); }
-        else throw new IllegalArgumentException("Unknown URI: " + uri);
+        final long token = Binder.clearCallingIdentity();
+        try {
+            if (m == ONE) { Alarm al = Alarm.getAlarm(c.getContentResolver(), ContentUris.parseId(uri)); if (al != null) row(cur, al); }
+            else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) row(cur, al); }
+            else throw new IllegalArgumentException("Unknown URI: " + uri);
+        } finally {
+            Binder.restoreCallingIdentity(token);
+        }
         return cur;
     }
 
@@ -62,28 +68,43 @@ public class AlarmsPublicApiProvider extends ContentProvider {
     @Nullable @Override public Uri insert(@NonNull Uri uri, @Nullable ContentValues v) {
         auth(); Context c = ctx();
         if (mMatcher.match(uri) != ALL || v == null) throw new IllegalArgumentException("Invalid insert");
-        Alarm al = new Alarm(); apply(al, v, true); al.addAlarm(c.getContentResolver()); schedule(c, al);
-        c.getContentResolver().notifyChange(uri, null);
-        return ContentUris.withAppendedId(uri, al.id);
+        final long token = Binder.clearCallingIdentity();
+        try {
+            Alarm al = new Alarm(); apply(al, v, true); al.addAlarm(c.getContentResolver()); schedule(c, al);
+            c.getContentResolver().notifyChange(uri, null);
+            return ContentUris.withAppendedId(uri, al.id);
+        } finally {
+            Binder.restoreCallingIdentity(token);
+        }
     }
 
     @Override public int delete(@NonNull Uri uri, String s, String[] a) {
         auth(); Context c = ctx(); int m = mMatcher.match(uri), n = 0;
-        if (m == ONE) n = del(c, ContentUris.parseId(uri)) ? 1 : 0;
-        else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) if (del(c, al.id)) n++; }
-        else throw new IllegalArgumentException("Unknown URI: " + uri);
-        if (n > 0) c.getContentResolver().notifyChange(uri, null);
-        return n;
+        final long token = Binder.clearCallingIdentity();
+        try {
+            if (m == ONE) n = del(c, ContentUris.parseId(uri)) ? 1 : 0;
+            else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) if (del(c, al.id)) n++; }
+            else throw new IllegalArgumentException("Unknown URI: " + uri);
+            if (n > 0) c.getContentResolver().notifyChange(uri, null);
+            return n;
+        } finally {
+            Binder.restoreCallingIdentity(token);
+        }
     }
 
     @Override public int update(@NonNull Uri uri, ContentValues v, String s, String[] a) {
         auth(); Context c = ctx(); if (v == null) throw new IllegalArgumentException("values required");
         int m = mMatcher.match(uri), n = 0;
-        if (m == ONE) n = upd(c, ContentUris.parseId(uri), v) ? 1 : 0;
-        else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) if (upd(c, al.id, v)) n++; }
-        else throw new IllegalArgumentException("Unknown URI: " + uri);
-        if (n > 0) c.getContentResolver().notifyChange(uri, null);
-        return n;
+        final long token = Binder.clearCallingIdentity();
+        try {
+            if (m == ONE) n = upd(c, ContentUris.parseId(uri), v) ? 1 : 0;
+            else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) if (upd(c, al.id, v)) n++; }
+            else throw new IllegalArgumentException("Unknown URI: " + uri);
+            if (n > 0) c.getContentResolver().notifyChange(uri, null);
+            return n;
+        } finally {
+            Binder.restoreCallingIdentity(token);
+        }
     }
 
     private boolean del(Context c, long id) {
