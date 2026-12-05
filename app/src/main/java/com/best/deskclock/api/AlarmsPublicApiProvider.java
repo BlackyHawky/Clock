@@ -9,6 +9,10 @@ import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
 import android.os.Binder;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.CountDownLatch;
+import android.os.Looper;
+import android.os.Handler;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.best.deskclock.alarms.AlarmStateManager;
@@ -35,6 +39,22 @@ public class AlarmsPublicApiProvider extends ContentProvider {
         return true;
     }
 
+
+    private static <T> T runOnMain(java.util.concurrent.Callable<T> task) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            try { return task.call(); } catch (RuntimeException e) { throw e; } catch (Exception e) { throw new RuntimeException(e); }
+        }
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        final java.util.concurrent.atomic.AtomicReference<T> out = new java.util.concurrent.atomic.AtomicReference<>();
+        final java.util.concurrent.atomic.AtomicReference<Throwable> err = new java.util.concurrent.atomic.AtomicReference<>();
+        new android.os.Handler(Looper.getMainLooper()).post(() -> {
+            try { out.set(task.call()); } catch (Throwable t) { err.set(t); } finally { latch.countDown(); }
+        });
+        try { latch.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new RuntimeException(e); }
+        if (err.get() instanceof RuntimeException) throw (RuntimeException) err.get();
+        if (err.get() != null) throw new RuntimeException(err.get());
+        return out.get();
+    }
     private Context ctx() { Context c = getContext(); if (c == null) throw new SecurityException("No context"); return c; }
     private void auth() {
         Context c = ctx();
@@ -51,9 +71,12 @@ public class AlarmsPublicApiProvider extends ContentProvider {
         int m = mMatcher.match(uri);
         final long token = Binder.clearCallingIdentity();
         try {
-            if (m == ONE) { Alarm al = Alarm.getAlarm(c.getContentResolver(), ContentUris.parseId(uri)); if (al != null) row(cur, al); }
-            else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) row(cur, al); }
-            else throw new IllegalArgumentException("Unknown URI: " + uri);
+            runOnMain(() -> {
+                if (m == ONE) { Alarm al = Alarm.getAlarm(c.getContentResolver(), ContentUris.parseId(uri)); if (al != null) row(cur, al); }
+                else if (m == ALL) { for (Alarm al : Alarm.getAlarms(c.getContentResolver(), s, a)) row(cur, al); }
+                else throw new IllegalArgumentException("Unknown URI: " + uri);
+                return null;
+            });
         } finally {
             Binder.restoreCallingIdentity(token);
         }
@@ -70,9 +93,12 @@ public class AlarmsPublicApiProvider extends ContentProvider {
         if (mMatcher.match(uri) != ALL || v == null) throw new IllegalArgumentException("Invalid insert");
         final long token = Binder.clearCallingIdentity();
         try {
-            Alarm al = new Alarm(); apply(al, v, true); al.addAlarm(c.getContentResolver()); schedule(c, al);
-            c.getContentResolver().notifyChange(uri, null);
-            return ContentUris.withAppendedId(uri, al.id);
+            Uri result = runOnMain(() -> {
+                Alarm al = new Alarm(); apply(al, v, true); al.addAlarm(c.getContentResolver()); schedule(c, al);
+                c.getContentResolver().notifyChange(uri, null);
+                return ContentUris.withAppendedId(uri, al.id);
+            });
+            return result;
         } finally {
             Binder.restoreCallingIdentity(token);
         }
@@ -108,16 +134,20 @@ public class AlarmsPublicApiProvider extends ContentProvider {
     }
 
     private boolean del(Context c, long id) {
-        AlarmStateManager.deleteAllInstances(c, getDefaultSharedPreferences(c), id);
-        return Alarm.deleteAlarm(c.getContentResolver(), id);
+        return runOnMain(() -> {
+            AlarmStateManager.deleteAllInstances(c, getDefaultSharedPreferences(c), id);
+            return Alarm.deleteAlarm(c.getContentResolver(), id);
+        });
     }
 
     private boolean upd(Context c, long id, ContentValues v) {
-        Alarm al = Alarm.getAlarm(c.getContentResolver(), id); if (al == null) return false;
-        apply(al, v, false); al.updateAlarm(c.getContentResolver());
-        AlarmStateManager.deleteAllInstances(c, getDefaultSharedPreferences(c), al.id);
-        if (al.enabled) schedule(c, al);
-        return true;
+        return runOnMain(() -> {
+            Alarm al = Alarm.getAlarm(c.getContentResolver(), id); if (al == null) return false;
+            apply(al, v, false); al.updateAlarm(c.getContentResolver());
+            AlarmStateManager.deleteAllInstances(c, getDefaultSharedPreferences(c), al.id);
+            if (al.enabled) schedule(c, al);
+            return true;
+        });
     }
 
     private void apply(Alarm al, ContentValues v, boolean create) {
