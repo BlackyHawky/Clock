@@ -269,6 +269,7 @@ public class PreferencesKeys {
     public static final String KEY_SW_VOLUME_DOWN_ACTION_AFTER_LONG_PRESS = "key_sw_volume_down_action_after_long_press";
     public static final String KEY_SW_MISCELLANEOUS_CATEGORY = "key_sw_miscellaneous_category";
     public static final String KEY_SW_LIVE_UPDATE_NOTIFICATIONS = "key_sw_live_update_notifications";
+    public static final String KEY_SW_METRIC_NOTIFICATIONS = "key_sw_metric_notifications";
 
     // *****************
     // ** SCREENSAVER **

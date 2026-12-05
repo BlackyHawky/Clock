@@ -3,15 +3,8 @@
 package com.best.deskclock.settings;
 
 import static android.app.Activity.RESULT_OK;
-import static com.best.deskclock.settings.PreferencesKeys.FILE_STOPWATCH_FONT;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_DISPLAY_MILLISECONDS;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_FONT;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_LIVE_UPDATE_NOTIFICATIONS;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_MISCELLANEOUS_CATEGORY;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_VOLUME_DOWN_ACTION;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_VOLUME_DOWN_ACTION_AFTER_LONG_PRESS;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_VOLUME_UP_ACTION;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SW_VOLUME_UP_ACTION_AFTER_LONG_PRESS;
+
+import static com.best.deskclock.settings.PreferencesKeys.*;
 
 import android.content.Context;
 import android.content.Intent;
@@ -49,6 +42,7 @@ public class StopwatchSettingsFragment extends BaseSettingsScreenFragment
     ListPreference mVolumeDownActionPref;
     ListPreference mVolumeDownActionAfterLongPressPref;
     SwitchPreferenceCompat mLiveUpdateNotificationsPref;
+    SwitchPreferenceCompat mMetricNotificationsPref;
 
     private final ActivityResultLauncher<Intent> fontPickerLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -130,6 +124,7 @@ public class StopwatchSettingsFragment extends BaseSettingsScreenFragment
         mVolumeDownActionPref = findPreference(KEY_SW_VOLUME_DOWN_ACTION);
         mVolumeDownActionAfterLongPressPref = findPreference(KEY_SW_VOLUME_DOWN_ACTION_AFTER_LONG_PRESS);
         mLiveUpdateNotificationsPref = findPreference(KEY_SW_LIVE_UPDATE_NOTIFICATIONS);
+        mMetricNotificationsPref = findPreference(KEY_SW_METRIC_NOTIFICATIONS);
 
         setupPreferences();
 
@@ -146,7 +141,7 @@ public class StopwatchSettingsFragment extends BaseSettingsScreenFragment
     @Override
     public boolean onPreferenceChange(@NonNull Preference pref, @NonNull Object newValue) {
         switch (pref.getKey()) {
-            case KEY_SW_DISPLAY_MILLISECONDS, KEY_SW_LIVE_UPDATE_NOTIFICATIONS ->
+            case KEY_SW_DISPLAY_MILLISECONDS ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             case KEY_SW_VOLUME_UP_ACTION, KEY_SW_VOLUME_UP_ACTION_AFTER_LONG_PRESS, KEY_SW_VOLUME_DOWN_ACTION,
@@ -154,6 +149,22 @@ public class StopwatchSettingsFragment extends BaseSettingsScreenFragment
                 final ListPreference preference = (ListPreference) pref;
                 final int index = preference.findIndexOfValue((String) newValue);
                 preference.setSummary(preference.getEntries()[index]);
+            }
+
+            case KEY_SW_LIVE_UPDATE_NOTIFICATIONS -> {
+                Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+
+                if ((boolean) newValue && mMetricNotificationsPref.isChecked()) {
+                    mMetricNotificationsPref.setChecked(false);
+                }
+            }
+
+            case KEY_SW_METRIC_NOTIFICATIONS -> {
+                Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+
+                if ((boolean) newValue && mLiveUpdateNotificationsPref.isChecked()) {
+                    mLiveUpdateNotificationsPref.setChecked(false);
+                }
             }
         }
 
@@ -184,6 +195,9 @@ public class StopwatchSettingsFragment extends BaseSettingsScreenFragment
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
         return switch (key) {
             case KEY_SW_MISCELLANEOUS_CATEGORY, KEY_SW_LIVE_UPDATE_NOTIFICATIONS -> SdkUtils.isAtLeastAndroid16();
+
+            case KEY_SW_METRIC_NOTIFICATIONS -> SdkUtils.isAtLeastAndroid17();
+
             default -> super.isPreferenceVisible(pref, key);
         };
     }
@@ -209,6 +223,8 @@ public class StopwatchSettingsFragment extends BaseSettingsScreenFragment
         mVolumeDownActionAfterLongPressPref.setSummary(mVolumeDownActionAfterLongPressPref.getEntry());
 
         mLiveUpdateNotificationsPref.setOnPreferenceChangeListener(this);
+
+        mMetricNotificationsPref.setOnPreferenceChangeListener(this);
     }
 
 }

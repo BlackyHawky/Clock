@@ -261,7 +261,9 @@ public final class StopwatchModel {
         final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
         final Notification notification;
 
-        if (SdkUtils.isAtLeastAndroid16() && SettingsDAO.areStopwatchLiveUpdateNotificationsEnabled(mPrefs)) {
+        if (SdkUtils.isAtLeastAndroid17() && SettingsDAO.areStopwatchMetricNotificationsEnabled(mPrefs)) {
+            notification = mNotificationBuilder.buildMetricNotification(mContext, stopwatch, languageCode);
+        } else if (SdkUtils.isAtLeastAndroid16() && SettingsDAO.areStopwatchLiveUpdateNotificationsEnabled(mPrefs)) {
             notification = mNotificationBuilder.buildLiveUpdateNotification(mContext, stopwatch, languageCode);
         } else {
             notification = mNotificationBuilder.build(mContext, stopwatch, languageCode);

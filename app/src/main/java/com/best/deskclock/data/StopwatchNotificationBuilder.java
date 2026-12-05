@@ -16,7 +16,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.text.format.DateUtils;
 import android.widget.RemoteViews;
 
@@ -32,6 +31,7 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.stopwatch.StopwatchReceiver;
 import com.best.deskclock.utils.Utils;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,13 +40,111 @@ import java.util.List;
  */
 public final class StopwatchNotificationBuilder {
 
-    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    public Notification buildLiveUpdateNotification(@NonNull Context context, @NonNull Stopwatch stopwatch, @NonNull String languageCode) {
-
-        @StringRes final int eventLabel = R.string.label_notification;
+    @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
+    public Notification buildMetricNotification(@NonNull Context context, @NonNull Stopwatch stopwatch, @NonNull String languageCode) {
         final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
         final boolean running = stopwatch.isRunning();
-        final long base = SystemClock.elapsedRealtime() - stopwatch.getTotalTime();
+        final long totalTime = stopwatch.getTotalTime();
+        final long now = Utils.now();
+        final long base = now - totalTime;
+        final int lapCount = DataModel.getDataModel().getLaps().size();
+
+        final NotificationCompat.Builder builder = createBasePromotedBuilder(context, localizedContext, stopwatch, base, running, false)
+            .setShowWhen(false)
+            .setUsesChronometer(false);
+
+        final NotificationCompat.MetricStyle metricStyle = new NotificationCompat.MetricStyle();
+
+        if (running) {
+            NotificationCompat.Metric.TimeDifference elapsed =
+                NotificationCompat.Metric.TimeDifference.forStopwatch(
+                    base,
+                    NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
+                );
+
+            metricStyle.addMetric(new NotificationCompat.Metric(elapsed, localizedContext.getString(R.string.sw_total_title)));
+        } else {
+            NotificationCompat.Metric.TimeDifference paused =
+                NotificationCompat.Metric.TimeDifference.forPausedStopwatch(
+                    Duration.ofMillis(totalTime),
+                    NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
+                );
+
+            metricStyle.addMetric(new NotificationCompat.Metric(paused, localizedContext.getString(R.string.swn_paused)));
+        }
+
+        if (lapCount > 0) {
+            final int lapNumber = lapCount + 1;
+            final long currentLapTime = DataModel.getDataModel().getCurrentLapTime(totalTime);
+
+            // Metric 2 : Lap number
+            metricStyle.addMetric(new NotificationCompat.Metric(
+                new NotificationCompat.Metric.FixedInt(lapNumber),
+                localizedContext.getString(R.string.sw_lap_button)
+            ));
+
+            // Metric 3: Current lap time
+            final NotificationCompat.Metric.TimeDifference lapDifference = running
+                ? NotificationCompat.Metric.TimeDifference.forStopwatch(
+                now - currentLapTime,
+                NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
+            )
+                : NotificationCompat.Metric.TimeDifference.forPausedStopwatch(
+                Duration.ofMillis(currentLapTime),
+                NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
+            );
+
+            metricStyle.addMetric(new NotificationCompat.Metric(
+                lapDifference,
+                localizedContext.getString(R.string.sw_split_title)
+            ));
+        }
+
+        builder.setStyle(metricStyle);
+
+        return builder.build();
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    public Notification buildLiveUpdateNotification(@NonNull Context context, @NonNull Stopwatch stopwatch, @NonNull String languageCode) {
+        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+        final boolean running = stopwatch.isRunning();
+        final long totalTime = stopwatch.getTotalTime();
+        final long base = Utils.now() - totalTime;
+
+        final NotificationCompat.Builder builder = createBasePromotedBuilder(context, localizedContext, stopwatch, base, running, true);
+
+        if (running) {
+            builder.setShowWhen(true);
+            builder.setWhen(Utils.wallClock() - totalTime);
+            builder.setUsesChronometer(true);
+            builder.setChronometerCountDown(false);
+
+            final int lapCount = DataModel.getDataModel().getLaps().size();
+
+            if (lapCount > 0) {
+                final int lapNumber = lapCount + 1;
+                builder.setContentText(localizedContext.getString(R.string.sw_notification_lap_number, lapNumber));
+            }
+        } else {
+            builder.setShowWhen(false);
+            builder.setUsesChronometer(false);
+            String pausedTimeString = DateUtils.formatElapsedTime(totalTime / 1000);
+            String stateText = localizedContext.getString(R.string.swn_paused);
+
+            builder.setContentText(stateText + " - " + pausedTimeString);
+            builder.setShortCriticalText(pausedTimeString);
+        }
+
+        return builder.build();
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    private NotificationCompat.Builder createBasePromotedBuilder(@NonNull Context context, @NonNull Context localizedContext,
+                                                                 @NonNull Stopwatch stopwatch, long base, boolean running,
+                                                                 boolean includeShowChronometer) {
+
+        @StringRes final int eventLabel = R.string.label_notification;
 
         // Intent to load the app when the notification is tapped.
         final Intent showApp = new Intent(context, DeskClock.class)
@@ -57,55 +155,32 @@ public final class StopwatchNotificationBuilder {
 
         final NotificationCompat.Builder builder = new NotificationCompat.Builder(context, STOPWATCH_NOTIFICATION_CHANNEL_ID)
             .setLocalOnly(true)
-            .setShowWhen(false)
             .setOngoing(true)
-            .setContentTitle(localizedContext.getString(R.string.stopwatch_channel))
+            .setContentTitle(localizedContext.getString(R.string.menu_stopwatch))
             .setContentIntent(pendingShowApp)
             .setAutoCancel(stopwatch.isPaused())
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setColor(ContextCompat.getColor(context, R.color.notificationColor))
-            .setRequestPromotedOngoing(true);
+            .setRequestPromotedOngoing(true)
+            .setSmallIcon(running ? R.drawable.ic_tab_stopwatch_static : R.drawable.ic_fab_pause);
 
         for (NotificationCompat.Action action : buildNotificationActions(context, localizedContext, stopwatch, eventLabel)) {
             builder.addAction(action);
         }
 
-        builder.addExtras(buildSharedExtras(context, stopwatch, base, running));
+        builder.addExtras(buildSharedExtras(context, stopwatch, base, running, includeShowChronometer));
 
-        if (running) {
-            long offset = System.currentTimeMillis() - SystemClock.elapsedRealtime();
-
-            builder.setWhen(base + offset);
-            builder.setUsesChronometer(true);
-            builder.setChronometerCountDown(false);
-            builder.setSmallIcon(R.drawable.ic_tab_stopwatch_static);
-
-            final int lapCount = DataModel.getDataModel().getLaps().size();
-
-            if (lapCount > 0) {
-                final int lapNumber = lapCount + 1;
-                builder.setContentText(localizedContext.getString(R.string.sw_notification_lap_number, lapNumber));
-            }
-        } else {
-            builder.setUsesChronometer(false);
-            String pausedTimeString = DateUtils.formatElapsedTime(stopwatch.getTotalTime() / 1000);
-            String stateText = localizedContext.getString(R.string.swn_paused);
-
-            builder.setContentText(stateText + " - " + pausedTimeString);
-            builder.setShortCriticalText(pausedTimeString);
-            builder.setSmallIcon(R.drawable.ic_fab_pause);
-        }
-
-        return builder.build();
+        return builder;
     }
 
     public Notification build(@NonNull Context context, @NonNull Stopwatch stopwatch, @NonNull String languageCode) {
         @StringRes final int eventLabel = R.string.label_notification;
         final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
         final boolean running = stopwatch.isRunning();
-        final long base = SystemClock.elapsedRealtime() - stopwatch.getTotalTime();
+        final long totalTime = stopwatch.getTotalTime();
+        final long base = Utils.now() - totalTime;
         final String fallbackText = running ? "" : localizedContext.getString(R.string.swn_paused);
 
         // Intent to load the app when the notification is tapped.
@@ -116,7 +191,7 @@ public final class StopwatchNotificationBuilder {
         final PendingIntent pendingShowApp = Utils.pendingActivityIntent(context, showApp);
 
         final RemoteViews content = new RemoteViews(context.getPackageName(), R.layout.chronometer_notif_content);
-        content.setTextViewText(R.id.title, localizedContext.getString(R.string.stopwatch_channel));
+        content.setTextViewText(R.id.title, localizedContext.getString(R.string.menu_stopwatch));
 
         if (running) {
             content.setChronometer(R.id.chronometer, base, null, true);
@@ -130,7 +205,7 @@ public final class StopwatchNotificationBuilder {
                 content.setViewVisibility(R.id.state, GONE);
             }
         } else {
-            String pausedTimeString = DateUtils.formatElapsedTime(stopwatch.getTotalTime() / 1000);
+            String pausedTimeString = DateUtils.formatElapsedTime(totalTime / 1000);
             content.setTextViewText(R.id.chronometer, pausedTimeString);
             content.setTextViewText(R.id.state, localizedContext.getString(R.string.swn_paused));
             content.setViewVisibility(R.id.state, VISIBLE);
@@ -140,7 +215,7 @@ public final class StopwatchNotificationBuilder {
             .setLocalOnly(true)
             .setShowWhen(false)
             .setOngoing(true)
-            .setContentTitle(localizedContext.getString(R.string.stopwatch_channel))
+            .setContentTitle(localizedContext.getString(R.string.menu_stopwatch))
             .setContentText(fallbackText)
             .setCustomContentView(content)
             .setContentIntent(pendingShowApp)
@@ -154,7 +229,7 @@ public final class StopwatchNotificationBuilder {
             .setColor(ContextCompat.getColor(context, R.color.notificationColor));
 
         if (running) {
-            long offset = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+            long offset = Utils.wallClock() - Utils.now();
 
             builder.setWhen(base + offset);
         }
@@ -163,7 +238,7 @@ public final class StopwatchNotificationBuilder {
             builder.addAction(action);
         }
 
-        builder.addExtras(buildSharedExtras(context, stopwatch, base, running));
+        builder.addExtras(buildSharedExtras(context, stopwatch, base, running, false));
 
         return builder.build();
     }
@@ -231,16 +306,16 @@ public final class StopwatchNotificationBuilder {
     /**
      * Creates the shared extras bundle for third-party apps to display stopwatch.
      */
-    private Bundle buildSharedExtras(@NonNull Context context, @NonNull Stopwatch stopwatch, long base, boolean running) {
+    private Bundle buildSharedExtras(@NonNull Context context, @NonNull Stopwatch stopwatch, long base, boolean running,
+                                     boolean includeShowChronometer) {
+
         Bundle extras = new Bundle();
         if (running) {
             extras.putLong("android.chronometerBase", base);
             extras.putBoolean("android.chronometerCountDown", false);
-            extras.putBoolean(Notification.EXTRA_SHOW_CHRONOMETER, true);
-        } else {
-            extras.putBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false);
         }
 
+        extras.putBoolean(Notification.EXTRA_SHOW_CHRONOMETER, running && includeShowChronometer);
         extras.putBoolean(context.getPackageName() + ".stopwatchIsRunning", running);
         extras.putLong(context.getPackageName() + ".stopwatchAccumulatedMs", stopwatch.getTotalTime());
 

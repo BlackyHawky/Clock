@@ -828,6 +828,8 @@
     <string name="vibration_pattern_tick_tock">Tick-Tock</string>
     <!-- Setting title to enable live update notifications -->
     <string name="live_update_notifications_title">Enable live update notifications</string>
+    <!-- Setting title to enable metric style notifications -->
+    <string name="metric_notifications_title">Enable metric style notifications</string>
     <!-- Setting title to lock the buttons if the proximity sensor is covered in the triggered alarm view or in the expired timer view -->
     <string name="proximity_sensor_title">Lock buttons when the screen is covered</string>
     <!-- Setting summary about locking buttons when the screen is covered. -->
