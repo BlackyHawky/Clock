@@ -35,7 +35,7 @@ android {
         }
     }
 
-    def commitNumber = 4
+    def commitNumber = 7
 
     def buildCommit = providers.exec {
         commandLine('git', 'rev-parse', '--short=7', 'HEAD')
