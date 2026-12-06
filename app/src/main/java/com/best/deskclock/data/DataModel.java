@@ -743,7 +743,7 @@ public final class DataModel {
     @NonNull
     public Calendar getCalendar() {
         final Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(System.currentTimeMillis());
+        calendar.setTimeInMillis(currentTimeMillis());
         return calendar;
     }
 

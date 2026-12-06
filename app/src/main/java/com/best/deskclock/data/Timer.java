@@ -15,14 +15,14 @@ import static com.best.deskclock.data.Timer.State.RUNNING;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_TIMER_BY_ASCENDING_DURATION;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_TIMER_BY_DESCENDING_DURATION;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_TIMER_BY_NAME;
-import static com.best.deskclock.utils.Utils.now;
-import static com.best.deskclock.utils.Utils.wallClock;
 
 import android.net.Uri;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.best.deskclock.utils.Utils;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -357,7 +357,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         // In practice, "now" can be any value due to device reboots. When the real-time clock
         // is reset, there is no more guarantee that "now" falls after the last start time. To
         // ensure the timer is monotonically decreasing, normalize negative time segments to 0,
-        final long timeSinceStart = now() - mLastStartTime;
+        final long timeSinceStart = Utils.elapsedRealtime() - mLastStartTime;
         return mRemainingTime - Math.max(0, timeSinceStart);
     }
 
@@ -406,12 +406,12 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
             // with the present time so that the expiration countdown starts from 0
             state = EXPIRED;
             remainingTime = 0;
-            lastStartTime = now();
-            lastWallClockTime = wallClock();
+            lastStartTime = Utils.elapsedRealtime();
+            lastWallClockTime = Utils.currentTimeMillis();
         } else if (remainingTime > 0 && (mState == EXPIRED || mState == MISSED)) {
             state = RUNNING;
-            lastStartTime = now();
-            lastWallClockTime = wallClock();
+            lastStartTime = Utils.elapsedRealtime();
+            lastWallClockTime = Utils.currentTimeMillis();
         } else {
             state = mState;
             lastStartTime = mLastStartTime;
@@ -478,8 +478,9 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
             return this;
         }
 
-        return new Timer(mId, RUNNING, mLength, mTotalLength, now(), wallClock(), mRemainingTime, mLabel, mButtonAddTime, mButtonRemoveTime,
-            mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse);
+        return new Timer(mId, RUNNING, mLength, mTotalLength, Utils.elapsedRealtime(), Utils.currentTimeMillis(), mRemainingTime, mLabel,
+            mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
+            mTurnOffMedia, mDeleteAfterUse);
     }
 
     /**
@@ -506,9 +507,9 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         }
 
         final long remainingTime = Math.min(0L, getRemainingTime());
-        return new Timer(mId, EXPIRED, mLength, 0L, now(), wallClock(), remainingTime, mLabel, mButtonAddTime,
-            mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
-            mDeleteAfterUse);
+        return new Timer(mId, EXPIRED, mLength, 0L, Utils.elapsedRealtime(), Utils.currentTimeMillis(), remainingTime, mLabel,
+            mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
+            mTurnOffMedia, mDeleteAfterUse);
     }
 
     /**
@@ -520,8 +521,9 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         }
 
         final long remainingTime = Math.min(0L, getRemainingTime());
-        return new Timer(mId, MISSED, mLength, 0L, now(), wallClock(), remainingTime, mLabel, mButtonAddTime, mButtonRemoveTime,
-            mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse);
+        return new Timer(mId, MISSED, mLength, 0L, Utils.elapsedRealtime(), Utils.currentTimeMillis(), remainingTime, mLabel,
+            mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
+            mTurnOffMedia, mDeleteAfterUse);
     }
 
     /**
@@ -544,8 +546,8 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
             return this;
         }
 
-        final long timeSinceBoot = now();
-        final long wallClockTime = wallClock();
+        final long timeSinceBoot = Utils.elapsedRealtime();
+        final long wallClockTime = Utils.currentTimeMillis();
         // Avoid negative time deltas. They can happen in practice, but they can't be used. Simply
         // update the recorded times and proceed with no change in accumulated time.
         final long delta = Math.max(0, wallClockTime - mLastStartWallClockTime);
@@ -564,8 +566,8 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
             return this;
         }
 
-        final long timeSinceBoot = now();
-        final long wallClockTime = wallClock();
+        final long timeSinceBoot = Utils.elapsedRealtime();
+        final long wallClockTime = Utils.currentTimeMillis();
         final long delta = timeSinceBoot - mLastStartTime;
         final long remainingTime = mRemainingTime - delta;
         if (delta < 0) {

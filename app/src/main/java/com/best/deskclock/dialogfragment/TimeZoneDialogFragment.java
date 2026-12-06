@@ -132,7 +132,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
 
         mBinding = TimeZoneDialogBinding.inflate(getLayoutInflater());
 
-        long currentTime = System.currentTimeMillis();
+        long currentTime = Utils.currentTimeMillis();
         TimeZones timeZones = SettingsDAO.getTimeZones(requireContext(), currentTime, isFlagEnabled);
         int paddingStart = (int) dpToPx(20, getResources().getDisplayMetrics());
         int minHeight = (int) dpToPx(48, getResources().getDisplayMetrics());

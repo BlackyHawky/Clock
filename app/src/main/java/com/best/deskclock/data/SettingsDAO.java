@@ -149,7 +149,7 @@ public final class SettingsDAO {
         // (By using UTC offset for this comparison the various DST rules are considered)
         final TimeZone defaultTZ = TimeZone.getDefault();
         final TimeZone homeTimeZone = SettingsDAO.getHomeTimeZone(context, prefs, defaultTZ);
-        final long now = System.currentTimeMillis();
+        final long now = Utils.currentTimeMillis();
         return homeTimeZone.getOffset(now) != defaultTZ.getOffset(now);
     }
 
@@ -160,7 +160,7 @@ public final class SettingsDAO {
         String timeZoneId = prefs.getString(KEY_HOME_TIME_ZONE, DEFAULT_HOME_TIME_ZONE);
 
         // If the recorded home timezone is legal, use it.
-        final TimeZones timeZones = getTimeZones(context, System.currentTimeMillis(), isCityFlagEnabled(prefs));
+        final TimeZones timeZones = getTimeZones(context, Utils.currentTimeMillis(), isCityFlagEnabled(prefs));
         if (timeZones.contains(timeZoneId)) {
             return TimeZone.getTimeZone(timeZoneId);
         }

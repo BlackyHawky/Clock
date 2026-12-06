@@ -57,6 +57,7 @@ import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.io.File;
 
@@ -122,13 +123,14 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
         initTimerBackground();
 
         // Creating a dummy timer
-        Timer fakeTimer = new Timer(
+        final long now = Utils.currentTimeMillis();
+        final Timer fakeTimer = new Timer(
             -1,
             Timer.State.EXPIRED,
             60_000L,
             60_000L,
-            System.currentTimeMillis(),
-            System.currentTimeMillis(),
+            now,
+            now,
             0L,
             "Timer preview",
             "60",

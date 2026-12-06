@@ -45,8 +45,8 @@ public final class StopwatchNotificationBuilder {
         final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
         final boolean running = stopwatch.isRunning();
         final long totalTime = stopwatch.getTotalTime();
-        final long now = Utils.now();
-        final long base = now - totalTime;
+        final long elapsedRealtime = Utils.elapsedRealtime();
+        final long base = elapsedRealtime - totalTime;
         final int lapCount = DataModel.getDataModel().getLaps().size();
 
         final NotificationCompat.Builder builder = createBasePromotedBuilder(context, localizedContext, stopwatch, base, running, false)
@@ -86,7 +86,7 @@ public final class StopwatchNotificationBuilder {
             // Metric 3: Current lap time
             final NotificationCompat.Metric.TimeDifference lapDifference = running
                 ? NotificationCompat.Metric.TimeDifference.forStopwatch(
-                now - currentLapTime,
+                elapsedRealtime - currentLapTime,
                 NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
             )
                 : NotificationCompat.Metric.TimeDifference.forPausedStopwatch(
@@ -110,13 +110,13 @@ public final class StopwatchNotificationBuilder {
         final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
         final boolean running = stopwatch.isRunning();
         final long totalTime = stopwatch.getTotalTime();
-        final long base = Utils.now() - totalTime;
+        final long base = Utils.elapsedRealtime() - totalTime;
 
         final NotificationCompat.Builder builder = createBasePromotedBuilder(context, localizedContext, stopwatch, base, running, true);
 
         if (running) {
             builder.setShowWhen(true);
-            builder.setWhen(Utils.wallClock() - totalTime);
+            builder.setWhen(Utils.currentTimeMillis() - totalTime);
             builder.setUsesChronometer(true);
             builder.setChronometerCountDown(false);
 
@@ -180,7 +180,7 @@ public final class StopwatchNotificationBuilder {
         final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
         final boolean running = stopwatch.isRunning();
         final long totalTime = stopwatch.getTotalTime();
-        final long base = Utils.now() - totalTime;
+        final long base = Utils.elapsedRealtime() - totalTime;
         final String fallbackText = running ? "" : localizedContext.getString(R.string.swn_paused);
 
         // Intent to load the app when the notification is tapped.
@@ -229,7 +229,7 @@ public final class StopwatchNotificationBuilder {
             .setColor(ContextCompat.getColor(context, R.color.notificationColor));
 
         if (running) {
-            long offset = Utils.wallClock() - Utils.now();
+            long offset = Utils.currentTimeMillis() - Utils.elapsedRealtime();
 
             builder.setWhen(base + offset);
         }

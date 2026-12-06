@@ -30,6 +30,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.Utils;
 
 /**
  * <p>Controls the playback of alarm ringtones with advanced audio routing and volume management.</p>
@@ -127,7 +128,7 @@ public final class RingtonePlayer {
                 if (RingtoneUtils.isInTelephoneCall(mAudioManager)) {
                     mExoPlayer.setVolume(IN_CALL_VOLUME);
                 } else if (mCrescendoDuration > 0) {
-                    mCrescendoStopTime = System.currentTimeMillis() + mCrescendoDuration;
+                    mCrescendoStopTime = Utils.currentTimeMillis() + mCrescendoDuration;
                     mExoPlayer.setVolume(0f);
                     mVolumeHandler.post(mVolumeAdjustmentRunnable);
                 } else {
@@ -296,7 +297,7 @@ public final class RingtonePlayer {
             return false;
         }
 
-        long currentTime = System.currentTimeMillis();
+        long currentTime = Utils.currentTimeMillis();
         if (currentTime > mCrescendoStopTime) {
             mExoPlayer.setVolume(1f);
             return false;

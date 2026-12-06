@@ -24,6 +24,7 @@ import androidx.annotation.RequiresApi;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.Utils;
 
 /**
  * Experimental. On some flip phones (e.g. Motorola Razr) SystemUI does not launch the full-screen intent
@@ -131,7 +132,7 @@ public final class CoverScreenAlarmLauncher {
 
             if (hinge == null) {
                 LogUtils.i("CoverScreen: no hinge angle sensor, checking display states");
-                pollDisplayStates(service, instance, pending, SystemClock.elapsedRealtime());
+                pollDisplayStates(service, instance, pending, Utils.elapsedRealtime());
             } else {
                 readHingeAngle(service, instance, pending, sensorManager, hinge);
             }
@@ -196,7 +197,7 @@ public final class CoverScreenAlarmLauncher {
             done[0] = true;
             sensorManager.unregisterListener(listener);
             LogUtils.i("CoverScreen: no hinge angle after %d ms, checking display states", HINGE_TIMEOUT_MS);
-            runSafely(() -> pollDisplayStates(service, instance, pending, SystemClock.elapsedRealtime()));
+            runSafely(() -> pollDisplayStates(service, instance, pending, Utils.elapsedRealtime()));
         }, HINGE_TIMEOUT_MS);
 
         pending.mSensorManager = sensorManager;
@@ -204,7 +205,7 @@ public final class CoverScreenAlarmLauncher {
         if (!sensorManager.registerListener(listener, hinge, SensorManager.SENSOR_DELAY_NORMAL, pending.mHandler)) {
             pending.mHandler.removeCallbacksAndMessages(pending.mToken);
             LogUtils.i("CoverScreen: hinge angle sensor registration failed, checking display states");
-            pollDisplayStates(service, instance, pending, SystemClock.elapsedRealtime());
+            pollDisplayStates(service, instance, pending, Utils.elapsedRealtime());
         }
     }
 
@@ -232,7 +233,7 @@ public final class CoverScreenAlarmLauncher {
             return;
         }
 
-        final long elapsed = SystemClock.elapsedRealtime() - startTime;
+        final long elapsed = Utils.elapsedRealtime() - startTime;
         if (elapsed >= POLL_TIMEOUT_MS) {
             pending.mDone = true;
             LogUtils.i("CoverScreen: skip, cover displayId=%d still %s after %d ms",

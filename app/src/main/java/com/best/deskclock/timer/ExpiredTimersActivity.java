@@ -35,7 +35,6 @@ import android.hardware.SensorManager;
 import android.media.session.MediaSession;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -67,6 +66,7 @@ import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.io.File;
 import java.util.List;
@@ -122,7 +122,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
                 if (intent.getAction().equals(Intent.ACTION_SCREEN_OFF)) {
                     // Ignore immediate screen-off events to prevent the proximity sensor from instantly dismissing
                     // the timer if the device wakes up in a pocket or face down.
-                    if (SystemClock.elapsedRealtime() - mActivityStartTime < POWER_BUTTON_ACTIVATION_DELAY) {
+                    if (Utils.elapsedRealtime() - mActivityStartTime < POWER_BUTTON_ACTIVATION_DELAY) {
                         LogUtils.v("Ignored ACTION_SCREEN_OFF due to grace period.");
                         return;
                     }
@@ -137,7 +137,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mActivityStartTime = SystemClock.elapsedRealtime();
+        mActivityStartTime = Utils.elapsedRealtime();
 
         mBinding = ExpiredTimersActivityBinding.inflate(getLayoutInflater());
 

@@ -178,7 +178,7 @@ public final class AlarmTimeClickHandler {
     public void onGlobeClicked(@NonNull Alarm alarm, @NonNull View view, @NonNull DisplayMetrics displayMetrics) {
         TimeZone timeZone = alarm.getTimeZone();
         TimeZone defaultTimeZone = TimeZone.getDefault();
-        long now = System.currentTimeMillis();
+        long now = Utils.currentTimeMillis();
 
         int alarmOffset = timeZone.getOffset(now);
         int defaultOffset = defaultTimeZone.getOffset(now);

@@ -178,16 +178,16 @@ public class Utils {
     }
 
     /**
-     * @return milliseconds since boot, including time spent in sleep
+     * @return milliseconds since boot, including time spent in sleep.
      */
-    public static long now() {
+    public static long elapsedRealtime() {
         return DataModel.getDataModel().elapsedRealtime();
     }
 
     /**
-     * @return the current time in milliseconds
+     * @return the current time in milliseconds.
      */
-    public static long wallClock() {
+    public static long currentTimeMillis() {
         return DataModel.getDataModel().currentTimeMillis();
     }
 

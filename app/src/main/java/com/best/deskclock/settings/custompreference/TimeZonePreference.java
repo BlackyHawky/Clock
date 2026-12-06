@@ -32,7 +32,7 @@ public class TimeZonePreference extends DialogPreference {
         String tzId = getTimeZone();
 
         boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(getDefaultSharedPreferences(getContext()));
-        long currentTime = System.currentTimeMillis();
+        long currentTime = Utils.currentTimeMillis();
 
         SettingsDAO.TimeZoneDescriptor descriptor = SettingsDAO.TimeZoneDescriptor.create(
             getContext(), Utils.getLocaleFromContext(getContext()), tzId, currentTime, isFlagEnabled);

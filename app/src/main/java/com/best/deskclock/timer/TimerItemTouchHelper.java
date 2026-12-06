@@ -2,7 +2,6 @@
 
 package com.best.deskclock.timer;
 
-import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -44,7 +43,7 @@ public class TimerItemTouchHelper extends ItemTouchHelper.Callback {
         recyclerView.addOnItemTouchListener(new RecyclerView.OnItemTouchListener() {
             @Override
             public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
-                if (SystemClock.elapsedRealtime() - TimerViewHolder.getLastClickTime() < Utils.MIN_CLICK_INTERVAL) {
+                if (Utils.elapsedRealtime() - TimerViewHolder.getLastClickTime() < Utils.MIN_CLICK_INTERVAL) {
                     if (rv.getParent() != null) {
                         rv.getParent().requestDisallowInterceptTouchEvent(true);
                     }

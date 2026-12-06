@@ -1,11 +1,10 @@
 package com.best.deskclock.alarms;
 
-import android.os.SystemClock;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.best.deskclock.provider.AlarmInstance;
+import com.best.deskclock.utils.Utils;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,7 +58,7 @@ public class AlarmVisualCache {
             return;
         }
 
-        sDismissedAlarms.put(alarmId, SystemClock.elapsedRealtime());
+        sDismissedAlarms.put(alarmId, Utils.elapsedRealtime());
         sSnoozedAlarms.remove(alarmId);
         sSnoozedTimestamps.remove(alarmId);
 
@@ -78,7 +77,7 @@ public class AlarmVisualCache {
      */
     public static void cacheSnoozedAlarm(long alarmId, @NonNull AlarmInstance snoozedInstance) {
         sSnoozedAlarms.put(alarmId, snoozedInstance);
-        sSnoozedTimestamps.put(alarmId, SystemClock.elapsedRealtime());
+        sSnoozedTimestamps.put(alarmId, Utils.elapsedRealtime());
     }
 
     /**
@@ -92,7 +91,7 @@ public class AlarmVisualCache {
         Long timestamp = sDismissedAlarms.get(alarmId);
 
         if (timestamp != null) {
-            if (SystemClock.elapsedRealtime() - timestamp < CACHE_EXPIRATION_MS) {
+            if (Utils.elapsedRealtime() - timestamp < CACHE_EXPIRATION_MS) {
                 return true;
             } else {
                 sDismissedAlarms.remove(alarmId);
@@ -132,7 +131,7 @@ public class AlarmVisualCache {
         Long timestamp = sSnoozedTimestamps.get(alarmId);
 
         if (timestamp != null) {
-            if (SystemClock.elapsedRealtime() - timestamp < CACHE_EXPIRATION_MS) {
+            if (Utils.elapsedRealtime() - timestamp < CACHE_EXPIRATION_MS) {
                 return sSnoozedAlarms.get(alarmId);
             } else {
                 // Expired: Clean up both maps

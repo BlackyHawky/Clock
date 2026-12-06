@@ -219,7 +219,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
             String safeTitle = FileUtils.toSafeFileName(
-                FILE_SPECIFIC_ALARM_BACKGROUND + "_" + mAlarm.id + "_" + System.currentTimeMillis()
+                FILE_SPECIFIC_ALARM_BACKGROUND + "_" + mAlarm.id + "_" + Utils.currentTimeMillis()
             );
             String oldImagePath = mAlarm.backgroundImage;
 
@@ -771,7 +771,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         if (TextUtils.isEmpty(mAlarm.timeZone)) {
             mBinding.timezoneValue.setText(getString(R.string.label_default));
         } else {
-            long currentTime = System.currentTimeMillis();
+            long currentTime = Utils.currentTimeMillis();
             boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(mPrefs);
 
             TimeZones timeZones = SettingsDAO.getTimeZones(requireContext(), currentTime, isFlagEnabled);
@@ -1805,7 +1805,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
                     if (sourceFile.exists()) {
                         String safeTitle = FileUtils.toSafeFileName(
-                            FILE_SPECIFIC_ALARM_BACKGROUND + "_dup_" + System.currentTimeMillis()
+                            FILE_SPECIFIC_ALARM_BACKGROUND + "_dup_" + Utils.currentTimeMillis()
                         );
                         Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(appContext, Uri.fromFile(sourceFile), safeTitle);
 

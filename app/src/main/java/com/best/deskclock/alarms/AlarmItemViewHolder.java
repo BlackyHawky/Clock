@@ -8,7 +8,6 @@ package com.best.deskclock.alarms;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
-
 import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_LOCK_ICON;
 import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_SYNC_ALARM_ICON;
 import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TIME_ZONE_ICON;
@@ -17,7 +16,6 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -72,20 +70,20 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         UiConfig.Haptics haptics = mAdapter.getHaptics();
 
         itemView.setOnClickListener(v -> {
-            long currentTime = SystemClock.elapsedRealtime();
+            long elapsedRealtime = Utils.elapsedRealtime();
 
-            if (currentTime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
-                mLastClickTime = currentTime;
+            if (elapsedRealtime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
+                mLastClickTime = elapsedRealtime;
                 mItemHolder.getAlarmTimeClickHandler().displayBottomSheetDialog(mItemHolder.item, false);
             }
         });
 
         // Clock handler
         mBinding.digitalClock.setOnClickListener(v -> {
-            long currentTime = SystemClock.elapsedRealtime();
+            long elapsedRealtime = Utils.elapsedRealtime();
 
-            if (currentTime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
-                mLastClickTime = currentTime;
+            if (elapsedRealtime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
+                mLastClickTime = elapsedRealtime;
                 mItemHolder.getAlarmTimeClickHandler().onClockClicked(mItemHolder.item);
             }
         });
@@ -255,7 +253,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         TimeZone alarmTimeZone = alarm.getTimeZone();
         TimeZone defaultTimeZone = TimeZone.getDefault();
 
-        long now = System.currentTimeMillis();
+        long now = Utils.currentTimeMillis();
         int alarmOffset = alarmTimeZone.getOffset(now);
         int defaultOffset = defaultTimeZone.getOffset(now);
 
@@ -286,7 +284,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
                 setSpecifiedDateDescription(alarm);
             } else {
                 mLocalCalendar.setTimeZone(alarm.getTimeZone());
-                mLocalCalendar.setTimeInMillis(System.currentTimeMillis());
+                mLocalCalendar.setTimeInMillis(Utils.currentTimeMillis());
                 if (alarm.isTomorrow(mLocalCalendar)) {
                     setDaysOfWeekText(mContext.getString(R.string.alarm_tomorrow));
                 } else {
@@ -320,7 +318,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         Calendar nextAlarmTime = alarm.getNextAlarmTimeCalendar(alarmInstance);
 
         mLocalCalendar.setTimeZone(alarm.getTimeZone());
-        mLocalCalendar.setTimeInMillis(System.currentTimeMillis());
+        mLocalCalendar.setTimeInMillis(Utils.currentTimeMillis());
 
         Calendar today = (Calendar) mLocalCalendar.clone();
         today.set(Calendar.HOUR_OF_DAY, 0);
@@ -459,7 +457,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
     private void setNonRepeatingDefaultDescription(@NonNull Alarm alarm) {
         mLocalCalendar.setTimeZone(alarm.getTimeZone());
-        mLocalCalendar.setTimeInMillis(System.currentTimeMillis());
+        mLocalCalendar.setTimeInMillis(Utils.currentTimeMillis());
 
         if (alarm.isTomorrow(mLocalCalendar)) {
             setDaysOfWeekText(mContext.getString(R.string.alarm_tomorrow));
@@ -470,7 +468,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
     private void setSpecifiedDateDescription(@NonNull Alarm alarm) {
         mLocalCalendar.setTimeZone(alarm.getTimeZone());
-        mLocalCalendar.setTimeInMillis(System.currentTimeMillis());
+        mLocalCalendar.setTimeInMillis(Utils.currentTimeMillis());
 
         if (alarm.isSpecifiedDateTomorrow()) {
             setDaysOfWeekText(mContext.getString(R.string.alarm_tomorrow));

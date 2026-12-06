@@ -32,6 +32,7 @@ import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.ClockUtils;
 import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.util.Calendar;
 import java.util.TimeZone;
@@ -152,7 +153,7 @@ public class CityViewHolder extends RecyclerView.ViewHolder {
         // Compare offset from UTC time on today's date (daylight savings time, etc.)
         final TimeZone currentTimeZone = TimeZone.getDefault();
         final TimeZone cityTimeZone = TimeZone.getTimeZone(cityTimeZoneId);
-        final long currentTimeMillis = System.currentTimeMillis();
+        final long currentTimeMillis = Utils.currentTimeMillis();
         final long currentUtcOffset = currentTimeZone.getOffset(currentTimeMillis);
         final long cityUtcOffset = cityTimeZone.getOffset(currentTimeMillis);
         final long offsetDelta = cityUtcOffset - currentUtcOffset;

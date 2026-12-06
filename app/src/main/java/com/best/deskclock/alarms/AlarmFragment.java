@@ -40,7 +40,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
@@ -215,7 +214,7 @@ public final class AlarmFragment extends DeskClockFragment
             }
 
             if (mNextAlarmTimeInMillis > 0) {
-                long currentTime = System.currentTimeMillis();
+                long currentTime = Utils.currentTimeMillis();
                 long delta = mNextAlarmTimeInMillis - currentTime;
 
                 if (delta > 0) {
@@ -789,7 +788,7 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         // Apply the final list to the adapter
-        setAdapterItems(itemHolders, SystemClock.elapsedRealtime());
+        setAdapterItems(itemHolders, Utils.elapsedRealtime());
     }
 
     @Override
