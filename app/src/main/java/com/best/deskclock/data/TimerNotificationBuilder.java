@@ -80,7 +80,7 @@ public final class TimerNotificationBuilder {
 
             // Add a 500ms buffer to absorb system rendering delays, ensuring the
             // Chronometer (which truncates downwards) displays the correct rounded second.
-            return Utils.now() + (displaySeconds * 1000) + 500;
+            return Utils.elapsedRealtime() + (displaySeconds * 1000) + 500;
         }
 
         // The in-app timer display rounds *up* to the next second for positive timer values. Mirror
@@ -88,7 +88,7 @@ public final class TimerNotificationBuilder {
         final long adjustedRemaining = remaining < 0 ? remaining : remaining + SECOND_IN_MILLIS;
 
         // Chronometer will/did reach 0:00 adjustedRemaining milliseconds from now.
-        return Utils.now() + adjustedRemaining;
+        return Utils.elapsedRealtime() + adjustedRemaining;
     }
 
     /**
@@ -156,14 +156,14 @@ public final class TimerNotificationBuilder {
             createBasePromotedBuilder(context, localizedContext, nm, timer, base, running, isPrimary, true);
 
         if (running) {
-            long offset = Utils.wallClock() - Utils.now();
+            long offset = Utils.currentTimeMillis() - Utils.elapsedRealtime();
 
             builder.setShowWhen(true);
             builder.setWhen(base + offset);
             builder.setUsesChronometer(true);
             builder.setChronometerCountDown(true);
         } else {
-            long remainingMillis = base - Utils.now();
+            long remainingMillis = base - Utils.elapsedRealtime();
             long remainingSeconds = remainingMillis / 1000;
             String pausedTimeString = DateUtils.formatElapsedTime(remainingSeconds);
             String stateText = localizedContext.getString(R.string.timer_paused);
@@ -271,7 +271,7 @@ public final class TimerNotificationBuilder {
             .setGroup(nm.getTimerNotificationGroupKey());
 
         if (running) {
-            long offset = Utils.wallClock() - Utils.now();
+            long offset = Utils.currentTimeMillis() - Utils.elapsedRealtime();
 
             builder.setWhen(base + offset);
         }
@@ -299,7 +299,7 @@ public final class TimerNotificationBuilder {
                     context, REQUEST_CODE_UPCOMING, updateNotification, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
                 final long nextMinuteChange = remainingTime % MINUTE_IN_MILLIS;
-                final long triggerTime = Utils.now() + nextMinuteChange;
+                final long triggerTime = Utils.elapsedRealtime() + nextMinuteChange;
                 TimerModel.schedulePendingIntent(am, triggerTime, pi);
             } else {
                 // Cancel the update notification callback.
@@ -653,7 +653,7 @@ public final class TimerNotificationBuilder {
             content.setChronometerCountDown(R.id.chronometer, true);
             content.setChronometer(R.id.chronometer, base, null, true);
         } else {
-            long remainingMillis = base - Utils.now();
+            long remainingMillis = base - Utils.elapsedRealtime();
             long remainingSeconds = remainingMillis / 1000;
             String pausedTimeString = DateUtils.formatElapsedTime(remainingSeconds);
 

@@ -9,10 +9,10 @@ package com.best.deskclock.data;
 import static com.best.deskclock.data.Stopwatch.State.PAUSED;
 import static com.best.deskclock.data.Stopwatch.State.RESET;
 import static com.best.deskclock.data.Stopwatch.State.RUNNING;
-import static com.best.deskclock.utils.Utils.now;
-import static com.best.deskclock.utils.Utils.wallClock;
 
 import androidx.annotation.NonNull;
+
+import com.best.deskclock.utils.Utils;
 
 /**
  * A read-only domain object representing a stopwatch.
@@ -65,7 +65,7 @@ public record Stopwatch(@NonNull State mState, long mLastStartTime, long mLastSt
         // In practice, "now" can be any value due to device reboots. When the real-time clock
         // is reset, there is no more guarantee that "now" falls after the last start time. To
         // ensure the stopwatch is monotonically increasing, normalize negative time segments to 0,
-        final long timeSinceStart = now() - mLastStartTime;
+        final long timeSinceStart = Utils.elapsedRealtime() - mLastStartTime;
         return mAccumulatedTime + Math.max(0, timeSinceStart);
     }
 
@@ -84,7 +84,7 @@ public record Stopwatch(@NonNull State mState, long mLastStartTime, long mLastSt
             return this;
         }
 
-        return new Stopwatch(RUNNING, now(), wallClock(), getTotalTime());
+        return new Stopwatch(RUNNING, Utils.elapsedRealtime(), Utils.currentTimeMillis(), getTotalTime());
     }
 
     /**
@@ -114,8 +114,8 @@ public record Stopwatch(@NonNull State mState, long mLastStartTime, long mLastSt
         if (mState != RUNNING) {
             return this;
         }
-        final long timeSinceBoot = now();
-        final long wallClockTime = wallClock();
+        final long timeSinceBoot = Utils.elapsedRealtime();
+        final long wallClockTime = Utils.currentTimeMillis();
         // Avoid negative time deltas. They can happen in practice, but they can't be used. Simply
         // update the recorded times and proceed with no change in accumulated time.
         final long delta = Math.max(0, wallClockTime - mLastStartWallClockTime);
@@ -131,8 +131,8 @@ public record Stopwatch(@NonNull State mState, long mLastStartTime, long mLastSt
         if (mState != RUNNING) {
             return this;
         }
-        final long timeSinceBoot = now();
-        final long wallClockTime = wallClock();
+        final long timeSinceBoot = Utils.elapsedRealtime();
+        final long wallClockTime = Utils.currentTimeMillis();
         final long delta = timeSinceBoot - mLastStartTime;
         if (delta < 0) {
             // Avoid negative time deltas. They typically happen following reboots when TIME_SET is

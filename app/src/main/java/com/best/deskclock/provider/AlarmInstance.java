@@ -31,6 +31,7 @@ import androidx.annotation.Nullable;
 import com.best.deskclock.R;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.util.Calendar;
 import java.util.LinkedList;
@@ -395,7 +396,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         final String[] args = {targetLabel};
         List<AlarmInstance> instances = getInstances(contentResolver, selection, args);
 
-        long now = System.currentTimeMillis();
+        long now = Utils.currentTimeMillis();
         AlarmInstance next = null;
 
         for (AlarmInstance instance : instances) {

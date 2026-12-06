@@ -214,7 +214,7 @@ public class HandleApiCalls extends Activity {
     private static boolean isAlarmWithin24Hours(@NonNull AlarmInstance alarmInstance) {
         final Calendar nextAlarmTime = alarmInstance.getAlarmTime();
         final long nextAlarmTimeMillis = nextAlarmTime.getTimeInMillis();
-        return nextAlarmTimeMillis - System.currentTimeMillis() <= DateUtils.DAY_IN_MILLIS;
+        return nextAlarmTimeMillis - Utils.currentTimeMillis() <= DateUtils.DAY_IN_MILLIS;
     }
 
     private record DismissAlarmAsync(@Nullable Activity mActivity, @NonNull Context mContext, @NonNull SharedPreferences mPrefs,

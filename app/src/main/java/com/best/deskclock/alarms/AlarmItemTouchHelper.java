@@ -11,7 +11,6 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.SystemClock;
 import android.text.TextPaint;
 import android.util.TypedValue;
 import android.view.MotionEvent;
@@ -120,7 +119,7 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
             @Override
             public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
                 // If the BottomSheet is opening, block the ViewPager from sliding.
-                if (SystemClock.elapsedRealtime() - AlarmItemViewHolder.getLastClickTime() < Utils.MIN_CLICK_INTERVAL) {
+                if (Utils.elapsedRealtime() - AlarmItemViewHolder.getLastClickTime() < Utils.MIN_CLICK_INTERVAL) {
                     if (rv.getParent() != null) {
                         rv.getParent().requestDisallowInterceptTouchEvent(true);
                     }

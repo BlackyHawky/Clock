@@ -41,7 +41,6 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -726,11 +725,11 @@ public class DeskClock extends BaseActivity implements FabContainer {
         // Configure the buttons shared by the tabs.
         mBinding.fab.setOnClickListener(view -> {
             final DeskClockFragment currentFragment = getSelectedDeskClockFragment();
-            long currentTime = SystemClock.elapsedRealtime();
+            long elapsedRealtime = Utils.elapsedRealtime();
             final boolean isStopwatch = currentFragment instanceof StopwatchFragment;
 
-            if (isStopwatch || (currentTime - mLastFabClickTime >= Utils.MIN_CLICK_INTERVAL)) {
-                mLastFabClickTime = currentTime;
+            if (isStopwatch || (elapsedRealtime - mLastFabClickTime >= Utils.MIN_CLICK_INTERVAL)) {
+                mLastFabClickTime = elapsedRealtime;
                 currentFragment.onFabClick();
             } else {
                 LogUtils.v("Rapid FAB click ignored for Alarm/Timer to prevent double actions.");

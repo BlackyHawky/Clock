@@ -370,7 +370,7 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
             return false;
         }
 
-        final long now = System.currentTimeMillis();
+        final long now = Utils.currentTimeMillis();
         final TimeZone homeTZ = TimeZone.getTimeZone(mHomeTimeZonePref.getTimeZone());
         return homeTZ.getOffset(now) != TimeZone.getDefault().getOffset(now);
     }

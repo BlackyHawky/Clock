@@ -808,7 +808,7 @@ public final class StopwatchFragment extends DeskClockFragment implements Runnab
                 return;
             }
 
-            final long startTime = Utils.now();
+            final long startTime = Utils.elapsedRealtime();
 
             updateTime();
 
@@ -843,7 +843,7 @@ public final class StopwatchFragment extends DeskClockFragment implements Runnab
                     period = mAreMillisecondsDisplayed ? REDRAW_PERIOD_RUNNING : REDRAW_PERIOD_RUNNING_WITHOUT_MS;
                 }
 
-                final long endTime = Utils.now();
+                final long endTime = Utils.elapsedRealtime();
                 final long delay = Math.max(0, startTime + period - endTime);
                 mBinding.stopwatchTimeLayout.stopwatchTimeText.postDelayed(this, delay);
             }

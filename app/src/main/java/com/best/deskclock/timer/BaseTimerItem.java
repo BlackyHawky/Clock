@@ -8,7 +8,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
@@ -27,6 +26,7 @@ import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.BaseProgressIndicator;
@@ -166,7 +166,7 @@ public abstract class BaseTimerItem extends ConstraintLayout {
      * Dynamically updates the {@link Timer} display based on its current state.
      */
     public void updateTimeDisplay(@NonNull Timer timer, boolean animateProgress) {
-        final boolean blinkOff = SystemClock.elapsedRealtime() % 1000 < 500;
+        final boolean blinkOff = Utils.elapsedRealtime() % 1000 < 500;
 
         mTimerTextController.setTimeString(timer.getRemainingTime());
 

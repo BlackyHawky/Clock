@@ -64,6 +64,7 @@ import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -765,7 +766,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
 
                 String name = file.getName();
                 if (name == null || name.trim().isEmpty()) {
-                    name = appContext.getString(R.string.unknown_ringtone_title) + "_" + System.currentTimeMillis();
+                    name = appContext.getString(R.string.unknown_ringtone_title) + "_" + Utils.currentTimeMillis();
                 } else if (name.contains(".")) {
                     name = name.substring(0, name.lastIndexOf("."));
                 }

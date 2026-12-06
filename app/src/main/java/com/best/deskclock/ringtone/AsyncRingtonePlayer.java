@@ -194,7 +194,7 @@ public final class AsyncRingtonePlayer {
                 mMediaPlayer.setVolume(IN_CALL_VOLUME, IN_CALL_VOLUME);
             } else if (crescendoDuration > 0) {
                 mMediaPlayer.setVolume(0f, 0f);
-                mCrescendoStopTime = Utils.now() + crescendoDuration;
+                mCrescendoStopTime = Utils.elapsedRealtime() + crescendoDuration;
             } else {
                 mMediaPlayer.setVolume(1f, 1f);
             }
@@ -227,7 +227,7 @@ public final class AsyncRingtonePlayer {
                 return false;
             }
 
-            long currentTime = Utils.now();
+            long currentTime = Utils.elapsedRealtime();
             if (currentTime > mCrescendoStopTime) {
                 mMediaPlayer.setVolume(1f, 1f);
                 return false;

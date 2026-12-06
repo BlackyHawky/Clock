@@ -30,6 +30,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.util.Calendar;
 import java.util.List;
@@ -182,7 +183,7 @@ final class PeriodicCallbackModel {
         }
 
         private void schedule() {
-            final long delay = getDelay(System.currentTimeMillis(), mPeriod, mOffset);
+            final long delay = getDelay(Utils.currentTimeMillis(), mPeriod, mOffset);
             getHandler().postDelayed(this, delay);
         }
 

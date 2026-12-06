@@ -261,7 +261,7 @@ public final class City {
     public static final class UtcOffsetIndexComparator implements Comparator<City> {
 
         public int compare(@NonNull City c1, @NonNull City c2) {
-            final long now = System.currentTimeMillis();
+            final long now = Utils.currentTimeMillis();
             final int utcOffset1 = c1.getTimeZone().getOffset(now);
             final int utcOffset2 = c2.getTimeZone().getOffset(now);
             return Integer.compare(utcOffset1, utcOffset2);

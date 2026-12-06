@@ -8,7 +8,6 @@ package com.best.deskclock.timer;
 
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.os.SystemClock;
 import android.view.View;
 import android.widget.TextView;
 
@@ -83,7 +82,7 @@ public class TimerViewHolder extends RecyclerView.ViewHolder {
         }
 
         itemView.setOnClickListener(v -> {
-            long currentTime = SystemClock.elapsedRealtime();
+            long currentTime = Utils.elapsedRealtime();
             if (currentTime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
                 mLastClickTime = currentTime;
                 timerClickHandler.displayBottomSheetDialog(getTimer());

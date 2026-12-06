@@ -141,7 +141,7 @@ public class CityAdapter extends BaseAdapter implements View.OnClickListener, Co
         mInflater = LayoutInflater.from(context);
 
         mCalendar = Calendar.getInstance();
-        mCalendar.setTimeInMillis(System.currentTimeMillis());
+        mCalendar.setTimeInMillis(Utils.currentTimeMillis());
     }
 
     @Override
@@ -242,7 +242,7 @@ public class CityAdapter extends BaseAdapter implements View.OnClickListener, Co
                             holder.binding().cityIndex.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
                         }
                         case UTC_OFFSET -> {
-                            final long now = System.currentTimeMillis();
+                            final long now = Utils.currentTimeMillis();
                             holder.binding().cityIndex.setText(getGMTHourOffset(timeZone, false, now));
                             holder.binding().cityIndex.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                         }
@@ -305,7 +305,7 @@ public class CityAdapter extends BaseAdapter implements View.OnClickListener, Co
                 positions.add(0);
             }
 
-            final long now = System.currentTimeMillis();
+            final long now = Utils.currentTimeMillis();
 
             for (int position = 0; position < getCount(); position++) {
                 // Add a section if this position should show the section index.

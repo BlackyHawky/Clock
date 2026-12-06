@@ -614,13 +614,13 @@ public class AlarmUtils {
     }
 
     public static void popAlarmSetToast(@NonNull Context context, int accentStyle, @Nullable Typeface font, long alarmTime) {
-        final long alarmTimeDelta = alarmTime - System.currentTimeMillis();
+        final long alarmTimeDelta = alarmTime - Utils.currentTimeMillis();
         final String text = formatElapsedTimeUntilAlarm(context, alarmTimeDelta);
         CustomToast.showLongWithManager(context, accentStyle, font, text);
     }
 
     public static void popAlarmSetSnackbar(@NonNull View snackbarAnchor, @NonNull Typeface font,  long alarmTime) {
-        final long alarmTimeDelta = alarmTime - System.currentTimeMillis();
+        final long alarmTimeDelta = alarmTime - Utils.currentTimeMillis();
         final String text = formatElapsedTimeUntilAlarm(snackbarAnchor.getContext(), alarmTimeDelta);
         SnackbarManager.show(Snackbar.make(snackbarAnchor, text, Snackbar.LENGTH_SHORT), font);
         ViewCompat.setStateDescription(snackbarAnchor, text);

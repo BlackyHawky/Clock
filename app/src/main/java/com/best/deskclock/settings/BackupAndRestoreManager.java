@@ -483,7 +483,7 @@ public class BackupAndRestoreManager {
 
         AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
 
-        long id = alarmObject.optLong("id", System.currentTimeMillis());
+        long id = alarmObject.optLong("id", Utils.currentTimeMillis());
         boolean enabled = alarmObject.optBoolean("enabled", true);
         int hour = alarmObject.optInt("hour", 8);
         int minutes = alarmObject.optInt("minutes", 30);

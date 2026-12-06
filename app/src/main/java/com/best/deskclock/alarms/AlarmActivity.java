@@ -54,7 +54,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Display;
@@ -99,6 +98,7 @@ import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 import com.google.android.material.button.MaterialButton;
 
 import java.io.File;
@@ -232,7 +232,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                 // Ignore immediate screen-off events to prevent the proximity sensor from instantly dismissing
                 // the alarm if the device wakes up in a pocket or face down.
-                if (SystemClock.elapsedRealtime() - mActivityStartTime < POWER_BUTTON_ACTIVATION_DELAY) {
+                if (Utils.elapsedRealtime() - mActivityStartTime < POWER_BUTTON_ACTIVATION_DELAY) {
                     LOGGER.v("Ignored ACTION_SCREEN_OFF due to grace period.");
                     return;
                 }
@@ -270,7 +270,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         LOGGER.i("Showing instance %d on displayId=%d", instanceId, displayId);
 
-        mActivityStartTime = SystemClock.elapsedRealtime();
+        mActivityStartTime = Utils.elapsedRealtime();
 
         mBinding = AlarmActivityBinding.inflate(getLayoutInflater());
 

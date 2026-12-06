@@ -33,7 +33,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.os.SystemClock;
 import android.service.quicksettings.TileService;
 import android.util.ArraySet;
 
@@ -56,6 +55,7 @@ import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -1122,7 +1122,7 @@ public final class TimerModel {
 
             if (targetElapsedTime > currentElapsedTime) {
                 long timeUntilTrigger = targetElapsedTime - currentElapsedTime;
-                long triggerTime = SystemClock.elapsedRealtime() + timeUntilTrigger;
+                long triggerTime = Utils.elapsedRealtime() + timeUntilTrigger;
 
                 Intent intent = TimerService.createUpdateNotificationIntent(mContext);
                 intent.setClass(mContext, TimerAlertReceiver.class);

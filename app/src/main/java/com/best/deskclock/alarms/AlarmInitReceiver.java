@@ -32,6 +32,7 @@ import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.Utils;
 
 import java.util.Calendar;
 import java.util.List;
@@ -136,7 +137,7 @@ public class AlarmInitReceiver extends BroadcastReceiver {
                         AlarmStateManager.setDismissState(appContext, prefs, alarmInstance);
                     } else if (alarmStatus == SNOOZE_STATUS) {
                         long snoozeTime = intent.getLongExtra(SNOOZE_TIME, 0L);
-                        if (snoozeTime > System.currentTimeMillis()) {
+                        if (snoozeTime > Utils.currentTimeMillis()) {
                             AlarmNotifications.clearNotification(appContext, alarmInstance);
                             Calendar calendar = Calendar.getInstance(alarmInstance.getTimeZone());
                             calendar.setTimeInMillis(snoozeTime);
