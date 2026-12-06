@@ -19,18 +19,21 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.database.ContentObserver;
 import android.database.Cursor;
+import android.media.MediaMetadataRetriever;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.ArrayMap;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.best.deskclock.R;
+import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
@@ -259,7 +262,11 @@ public final class RingtoneModel {
         if (title == null) {
             title = uri.getQueryParameter("title");
 
-            if (title == null || title.trim().isEmpty()) {
+            if (TextUtils.isEmpty(title) && ContentResolver.SCHEME_FILE.equals(uri.getScheme())) {
+                title = getFileRingtoneTitle(uri);
+            }
+
+            if (TextUtils.isEmpty(title)) {
                 // This is slow because a media player is created during Ringtone object creation.
                 final Ringtone ringtone = RingtoneManager.getRingtone(mContext, uri);
                 if (ringtone == null) {
@@ -271,12 +278,43 @@ public final class RingtoneModel {
                 title = ringtone.getTitle(mContext);
             }
 
-            if (DeviceUtils.isUserUnlocked(mContext)) {
+            if (!TextUtils.isEmpty(title) && DeviceUtils.isUserUnlocked(mContext)) {
                 mRingtoneTitles.put(uri, title);
             }
         }
 
-        return title != null ? title : localizedContext.getString(R.string.unknown_ringtone_title);
+        return !TextUtils.isEmpty(title) ? title : localizedContext.getString(R.string.unknown_ringtone_title);
+    }
+
+    @Nullable
+    private String getFileRingtoneTitle(@NonNull Uri uri) {
+        final String path = uri.getPath();
+        if (TextUtils.isEmpty(path)) {
+            return null;
+        }
+
+        try (MediaMetadataRetriever retriever = new MediaMetadataRetriever()) {
+            retriever.setDataSource(path);
+
+            final String metadataTitle = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE);
+            if (!TextUtils.isEmpty(metadataTitle)) {
+                return metadataTitle.trim();
+            }
+        } catch (Exception e) {
+            LogUtils.e("Error reading metadata for ringtone: %s", uri, e);
+        }
+
+        String name = new File(path).getName();
+        if (name.startsWith(PreferencesKeys.FILE_SYSTEM_RINGTONE)) {
+            name = name.substring(PreferencesKeys.FILE_SYSTEM_RINGTONE.length());
+        }
+
+        int dotIndex = name.lastIndexOf('.');
+        if (dotIndex > 0) {
+            name = name.substring(0, dotIndex);
+        }
+
+        return name.trim();
     }
 
     private List<CustomRingtone> getMutableCustomRingtones() {
