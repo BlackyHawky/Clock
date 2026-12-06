@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Vibrator;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
@@ -33,6 +34,7 @@ public final class TimerKlaxon {
 
     private static TimerKlaxon sInstance;
 
+    private volatile Uri mCurrentRingtoneUri;
     private boolean mStarted = false;
     private AsyncRingtonePlayer mAsyncRingtonePlayer;
     private RingtonePlayer mRingtonePlayer;
@@ -104,6 +106,8 @@ public final class TimerKlaxon {
             }
         }
 
+        instance.mCurrentRingtoneUri = uri;
+
         if (timer.isVibrate()) {
             final Vibrator vibrator = appContext.getSystemService(Vibrator.class);
 
@@ -123,6 +127,11 @@ public final class TimerKlaxon {
         }
     }
 
+    @Nullable
+    public static Uri getCurrentRingtoneUri() {
+        return getInstance().mCurrentRingtoneUri;
+    }
+
     public static synchronized void releaseResources() {
         if (sInstance != null) {
             if (sInstance.mAsyncRingtonePlayer != null) {
@@ -134,6 +143,8 @@ public final class TimerKlaxon {
                 sInstance.mRingtonePlayer.stop();
                 sInstance.mRingtonePlayer = null;
             }
+
+            sInstance.mCurrentRingtoneUri = null;
         }
     }
 

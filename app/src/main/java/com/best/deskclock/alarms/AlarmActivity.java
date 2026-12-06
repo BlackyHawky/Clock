@@ -1774,9 +1774,10 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
      * Display ringtone title if enabled in <i>"Customize alarm display"</i> settings.
      */
     private void displayRingtoneTitle() {
-        final boolean silent = RingtoneUtils.RINGTONE_SILENT.equals(mAlarm.alert);
-        final String title = getDataModel().getRingtoneTitle(mAlarm.alert);
-        final Drawable musicIcon = silent
+        final Uri ringtoneUri = mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert;
+        final String title = getDataModel().getRingtoneTitle(ringtoneUri);
+
+        final Drawable musicIcon = RingtoneUtils.RINGTONE_SILENT.equals(ringtoneUri)
             ? AppCompatResources.getDrawable(this, R.drawable.ic_ringtone_silent)
             : AppCompatResources.getDrawable(this, R.drawable.ic_music_note);
         int ringtoneIconSize = (int) dpToPx(24, getDisplayMetrics());

@@ -407,10 +407,11 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
         // If the alarm ringtone is set to "Random", assign a random ringtone uri to the alarm.
         Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
-        if (alarm != null) {
-            if (RingtoneUtils.isRandomRingtone(alarm.alert)) {
+        Uri alertUri = alarm != null ? alarm.alert : instance.mRingtone;
+        if (alertUri != null) {
+            if (RingtoneUtils.isRandomRingtone(alertUri)) {
                 instance.mRingtone = RingtoneUtils.getRandomRingtoneUri();
-            } else if (RingtoneUtils.isRandomCustomRingtone(alarm.alert)) {
+            } else if (RingtoneUtils.isRandomCustomRingtone(alertUri)) {
                 instance.mRingtone = RingtoneUtils.getRandomCustomRingtoneUri();
             }
         }

@@ -33,6 +33,7 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.media.session.MediaSession;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -208,7 +209,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
         }
 
         if (SettingsDAO.isTimerRingtoneTitleDisplayed(getPrefs())) {
-            displayRingtoneTitle();
+            displayRingtoneTitle(expiredTimers);
             mBinding.ringtoneLayout.setVisibility(VISIBLE);
         }
 
@@ -418,12 +419,26 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
     /**
      * Display ringtone title if enabled in Timer settings.
      */
-    private void displayRingtoneTitle() {
-        final boolean silent = RingtoneUtils.RINGTONE_SILENT.equals(getDataModel().getTimerRingtoneUri());
-        final Drawable iconRingtone = silent
+    private void displayRingtoneTitle(@NonNull List<Timer> expiredTimers) {
+        Uri ringtoneUri = TimerKlaxon.getCurrentRingtoneUri();
+
+        if (ringtoneUri == null && !expiredTimers.isEmpty()) {
+            ringtoneUri = expiredTimers.get(expiredTimers.size() - 1).getRingtoneUri();
+        }
+
+        if (ringtoneUri == null) {
+            ringtoneUri = getDataModel().getTimerRingtoneUri();
+        }
+
+        final String title = getDataModel().getDefaultTimerRingtoneUri().equals(ringtoneUri)
+            ? getString(R.string.default_timer_ringtone_title)
+            : getDataModel().getRingtoneTitle(ringtoneUri);
+
+        final Drawable iconRingtone = RingtoneUtils.RINGTONE_SILENT.equals(ringtoneUri)
             ? AppCompatResources.getDrawable(this, R.drawable.ic_ringtone_silent)
             : AppCompatResources.getDrawable(this, R.drawable.ic_music_note);
         int iconRingtoneSize = (int) dpToPx(24, getDisplayMetrics());
+
         final int ringtoneTitleColor = SettingsDAO.getTimerRingtoneTitleColor(getPrefs());
         final int shadowOffset = SettingsDAO.getTimerShadowOffset(getPrefs());
         final float shadowRadius = shadowOffset * 0.5f;
@@ -466,7 +481,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
             }
         }
 
-        mBinding.ringtoneTitle.setText(getDataModel().getTimerRingtoneTitle());
+        mBinding.ringtoneTitle.setText(title);
         mBinding.ringtoneTitle.setTypeface(getGeneralBoldTypeface());
         mBinding.ringtoneTitle.setTextColor(ringtoneTitleColor);
         // Allow text scrolling (all other attributes are indicated in the "expired_timers_activity.xml" file)
@@ -729,6 +744,10 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
         public void timerAdded(@NonNull Timer timer) {
             if (timer.isExpired()) {
                 addTimer(timer);
+
+                if (SettingsDAO.isTimerRingtoneTitleDisplayed(getPrefs())) {
+                    displayRingtoneTitle(getExpiredTimers());
+                }
             }
         }
 
@@ -736,6 +755,10 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
         public void timerUpdated(@NonNull Timer before, @NonNull Timer after) {
             if (!before.isExpired() && after.isExpired()) {
                 addTimer(after);
+
+                if (SettingsDAO.isTimerRingtoneTitleDisplayed(getPrefs())) {
+                    displayRingtoneTitle(getExpiredTimers());
+                }
             } else if (before.isExpired() && !after.isExpired()) {
                 removeTimer(before);
             }

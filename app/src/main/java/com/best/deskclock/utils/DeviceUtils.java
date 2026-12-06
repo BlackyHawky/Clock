@@ -48,7 +48,12 @@ public class DeviceUtils {
             return true;
         }
 
-        return userManager.isUserUnlocked();
+        try {
+            return userManager.isUserUnlocked();
+        } catch (RuntimeException e) {
+            LogUtils.e("Error checking user unlocked state", e);
+            return true;
+        }
     }
 
     /**
@@ -131,7 +136,7 @@ public class DeviceUtils {
                 }
             }
         } catch (CameraAccessException e) {
-            LogUtils.e("AlarmUtils - Failed to access the flash unit", e);
+            LogUtils.e("Failed to access the flash unit", e);
         }
         return false;
     }
