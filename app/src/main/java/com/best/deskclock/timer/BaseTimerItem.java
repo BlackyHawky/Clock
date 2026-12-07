@@ -176,16 +176,21 @@ public abstract class BaseTimerItem extends ConstraintLayout {
                 ? (blinkOff ? 0f : 1f)
                 : 1f;
 
-            // Apply circle blinking
-            if (getProgressIndicator().getAlpha() != targetAlpha) {
-                getProgressIndicator().animate()
-                    .alpha(targetAlpha)
-                    .setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION)
-                    .start();
+            if (animateProgress) {
+                // Apply circle blinking
+                if (getProgressIndicator().getAlpha() != targetAlpha) {
+                    getProgressIndicator().animate()
+                        .alpha(targetAlpha)
+                        .setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION)
+                        .start();
+                }
+            } else {
+                getProgressIndicator().animate().cancel();
+                getProgressIndicator().setAlpha(1f);
             }
 
             // Update circle only if visible
-            if (!isBlinking || !blinkOff) {
+            if (!animateProgress || !isBlinking || !blinkOff) {
                 long totalLength = timer.getTotalLength();
 
                 if (totalLength > 0) {
