@@ -750,5 +750,18 @@
     <string name="dnd_permission_title">勿扰模式</string>
     <string name="dnd_dialog_title">勿扰模式</string>
     <string name="dnd_dialog_text">此权限允许应用在闹钟响起时自动关闭勿扰模式。\n\n我们建议启用此功能，以免您醒来后错过重要来电或消息。</string>
-    <string name="slide_zone_height_title">滑坡区高度</string>
+    <string name="slide_zone_height_title">滑动区高度</string>
+    <string name="autoplay_ringtone_title">选中时自动播放</string>
+    <string name="display_date_and_next_alarm_uppercase_title">以大写字母显示日期和下次闹钟</string>
+    <string name="display_date_uppercase_title">以大写字母显示日期</string>
+    <string name="date_size_title">日期大小</string>
+    <string name="date_and_next_alarm_size_title">日期和下次闹钟大小</string>
+    <string name="city_name_size_title">城市名称大小</string>
+    <string name="city_difference_time_size_title">城市时差大小</string>
+    <string name="city_note_size_title">城市备注大小</string>
+    <string name="city_digital_clock_size_title">城市数字时钟大小</string>
+    <string name="city_analog_clock_size_title">城市指针时钟大小</string>
+    <string name="cover_screen_permission_title">在外屏上显示闹钟</string>
+    <string name="cover_screen_dialog_title">在外屏上显示闹钟</string>
+    <string name="cover_screen_dialog_text">在部分翻盖手机上，当手机合上时，闹钟界面可能不会显示在外屏上，而只会收到通知。\n\n“显示在其他应用的上层”权限允许应用在手机合上时打开外屏上的闹钟界面，这样您无需打开手机即可执行暂停或关闭闹钟的操作。\n\n点击此卡片打开系统设置，然后在列表中找到本应用以允许或撤销该权限。</string>
 </resources>
