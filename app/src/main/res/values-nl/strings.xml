@@ -212,7 +212,7 @@
     <string name="dismiss_alarm" msgid="7204593078688533541">"Wekker sluiten"</string>
     <string name="pick_alarm_to_dismiss" msgid="5408769235866082896">"Kiezen welke wekker je wilt sluiten"</string>
     <string name="no_firing_alarms" msgid="4986161963178722289">"Geen actieve wekkers"</string>
-    <string name="alarm_is_snoozed" msgid="7044644119744928846"><xliff:g example="14:20" id="alarm_time">%s</xliff:g> wekker tien minuten gesluimerd</string>
+    <string name="alarm_is_snoozed" msgid="7044644119744928846"><xliff:g example="14:20" id="alarm_time">%s</xliff:g> wekker voor 10 minuten gesluimerd</string>
     <string name="flip_action_title">Actie bij apparaat omdraaien</string>
     <string name="shake_action_title">Actie bij apparaat schudden</string>
     <string name="title_theme">Thema</string>
@@ -714,7 +714,7 @@
     <string name="live_update_notifications_title">Levende meldingen inschakelen</string>
     <string name="display_locked_alarms_first_title">Vergrendelde wekkers eerst weergeven</string>
     <string name="default_time_to_remove_to_timer_title">Standaardtijd om van kookwekker af te trekken</string>
-    <string name="display_compact_timers_summary">Bespaart schermruimte, maar toont maximaal 3 knoppen.\n\nAls de start-/pauzeknop verborgen is om aangepaste tijdknoppen weer te geven, tik op de aftelling op te pauzeren</string>
+    <string name="display_compact_timers_summary">Bespaart schermruimte, maar toont maximaal 3 knoppen.\n\nTik op de aftelling om te pauzeren als de start-/pauzeknop verborgen is om aangepaste tijdknoppen weer te geven</string>
     <string name="display_timer_delete_button_title">Verwijderknop weergeven</string>
     <string name="snooze_warning_message">Als je een wekker voor meerdere dagen sluimert, worden alle ingeroosterde activiteiten gedurende deze periode overgeslagen.\n\nBijvoorbeeld: Als je een dagelijkse wekker voor 3 dagen sluimert, zal hij morgen of overmorgen niet afgaan. De wekker gaat alleen af aan het eind van die 3 dagen.</string>
     <plurals name="days_short">
@@ -754,9 +754,9 @@
     <string name="turn_on_back_flash_for_expired_timer_dialog_message">Zaklamp wordt uitgeschakeld voor alle kookwekkers.%s</string>
     <string name="next_alarm_time_1">Minder dan 1 minuut</string>
     <string name="next_alarm_time_4"><xliff:g example="2 dagen" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 uur" id="HOURS">%2$s</xliff:g></string>
-    <string name="next_alarm_time_6" tools:ignore="StringFormatCount"><xliff:g example="2 dagen" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 minuten" id="MINUTES">%3$s</xliff:g></string>
-    <string name="next_alarm_time_7" tools:ignore="StringFormatCount"><xliff:g example="2 uur" id="HOURS">%2$s</xliff:g> and <xliff:g example="2 minuten" id="MINUTES">%3$s</xliff:g></string>
-    <string name="next_alarm_time_8"><xliff:g example="2 dagen" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 uur" id="HOURS">%2$s</xliff:g>, and <xliff:g example="2 minuten" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_6" tools:ignore="StringFormatCount"><xliff:g example="2 dagen" id="DAYS">%1$s</xliff:g> en <xliff:g example="2 minuten" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_7" tools:ignore="StringFormatCount"><xliff:g example="2 uur" id="HOURS">%2$s</xliff:g> en <xliff:g example="2 minuten" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_8"><xliff:g example="2 dagen" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 uur" id="HOURS">%2$s</xliff:g>, en <xliff:g example="2 minuten" id="MINUTES">%3$s</xliff:g></string>
     <string name="display_time_remaining_until_next_alarm_title">Resterende tijd tot volgende wekker weergeven</string>
     <string name="previous_category_description">Vorige categorie</string>
     <string name="next_category_description">Volgende categorie</string>
