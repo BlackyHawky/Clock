@@ -61,6 +61,8 @@ import com.best.deskclock.databinding.ExpiredTimersActivityBinding;
 import com.best.deskclock.databinding.TimerItemBinding;
 import com.best.deskclock.databinding.TimerItemCompactBinding;
 import com.best.deskclock.uidata.UiConfig;
+import com.best.deskclock.utils.AnimatorUtils;
+import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
@@ -77,8 +79,6 @@ import java.util.List;
  * with a button in the user interface. All other timer operations are disabled in this activity.
  */
 public class ExpiredTimersActivity extends BaseActivity implements SensorEventListener {
-
-    private static final long POWER_BUTTON_ACTIVATION_DELAY = 1500;
 
     private ExpiredTimersActivityBinding mBinding;
 
@@ -122,7 +122,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
                 if (intent.getAction().equals(Intent.ACTION_SCREEN_OFF)) {
                     // Ignore immediate screen-off events to prevent the proximity sensor from instantly dismissing
                     // the timer if the device wakes up in a pocket or face down.
-                    if (Utils.elapsedRealtime() - mActivityStartTime < POWER_BUTTON_ACTIVATION_DELAY) {
+                    if (Utils.elapsedRealtime() - mActivityStartTime < DeviceUtils.POWER_BUTTON_ACTIVATION_DELAY) {
                         LogUtils.v("Ignored ACTION_SCREEN_OFF due to grace period.");
                         return;
                     }
@@ -732,7 +732,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
             }
 
             // Try to maintain a consistent period of time between redraws.
-            mBinding.expiredTimersList.postDelayed(this, 500);
+            mBinding.expiredTimersList.postDelayed(this, AnimatorUtils.BLINK_INTERVAL_MS);
         }
     }
 

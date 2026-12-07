@@ -93,6 +93,7 @@ import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.ClockUtils;
+import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
@@ -109,15 +110,6 @@ import java.util.Set;
 public class AlarmActivity extends BaseActivity implements View.OnClickListener, View.OnTouchListener, SensorEventListener {
 
     private static final LogUtils.Logger LOGGER = new LogUtils.Logger("AlarmActivity");
-
-    private static final long POWER_BUTTON_ACTIVATION_DELAY = 1500;
-    private static final float TEXT_FADE_START_THRESHOLD = 0.5f;
-    private static final int TRANSLATION_DURATION_START_DELAY = 1000;
-    private static final int TRANSLATION_DURATION_DELAY = 1000;
-    private static final int TRANSLATION_DURATION_MILLIS = 1000;
-    private static final int ALPHA_DURATION_MILLIS = 400;
-    private static final int ALERT_REVEAL_DURATION_MILLIS = 500;
-    private static final int ALERT_DISMISS_DELAY_MILLIS = 2500;
 
     public static final int MISSION_ACTION_SNOOZE = 1;
     public static final int MISSION_ACTION_DISMISS = 2;
@@ -232,7 +224,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                 // Ignore immediate screen-off events to prevent the proximity sensor from instantly dismissing
                 // the alarm if the device wakes up in a pocket or face down.
-                if (Utils.elapsedRealtime() - mActivityStartTime < POWER_BUTTON_ACTIVATION_DELAY) {
+                if (Utils.elapsedRealtime() - mActivityStartTime < DeviceUtils.POWER_BUTTON_ACTIVATION_DELAY) {
                     LOGGER.v("Ignored ACTION_SCREEN_OFF due to grace period.");
                     return;
                 }
@@ -1185,12 +1177,12 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             toLeftAnimator.playTogether(translationAnimator(mBinding.pill, pillStretchWidth,
                 mBinding.pill.getPillCenterX() - pillStretchWidth / 2), alphaAnimator(mBinding.pill, originalFillColor)
             );
-            toLeftAnimator.setStartDelay(TRANSLATION_DURATION_START_DELAY);
-            toLeftAnimator.setDuration(TRANSLATION_DURATION_MILLIS);
+            toLeftAnimator.setStartDelay(AnimatorUtils.PILL_TRANSLATION_DURATION_START_DELAY);
+            toLeftAnimator.setDuration(AnimatorUtils.PILL_TRANSLATION_DURATION);
 
             // Apply alpha
             Animator alphaLeft = alphaAnimator(mBinding.pill, ColorUtils.setAlphaComponent(originalFillColor, 0));
-            alphaLeft.setDuration(ALPHA_DURATION_MILLIS);
+            alphaLeft.setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION);
 
             // Reset position and alpha
             AnimatorSet resetAndRestoreLeft = new AnimatorSet();
@@ -1202,12 +1194,12 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             // Move to right
             Animator toRightAnimator = translationAnimator(
                 mBinding.pill, pillStretchWidth, mBinding.pill.getPillCenterX() + pillStretchWidth / 2);
-            toRightAnimator.setStartDelay(TRANSLATION_DURATION_DELAY);
-            toRightAnimator.setDuration(TRANSLATION_DURATION_MILLIS);
+            toRightAnimator.setStartDelay(AnimatorUtils.PILL_TRANSLATION_DURATION_DEFAULT_DELAY);
+            toRightAnimator.setDuration(AnimatorUtils.PILL_TRANSLATION_DURATION);
 
             // Apply alpha
             Animator alphaRight = alphaAnimator(mBinding.pill, ColorUtils.setAlphaComponent(originalFillColor, 0));
-            alphaRight.setDuration(ALPHA_DURATION_MILLIS);
+            alphaRight.setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION);
 
             // Reset position and alpha
             AnimatorSet resetAndRestoreRight = new AnimatorSet();
@@ -1537,7 +1529,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         float maxDeltaX = parentWidth - mBinding.alarmButton.getWidth();
         maxDeltaX /= 2f; // since the displacement is centered
 
-        float threshold = TEXT_FADE_START_THRESHOLD * maxDeltaX;
+        float threshold = AnimatorUtils.ALARM_TEXT_FADE_START_THRESHOLD * maxDeltaX;
         float absDeltaX = Math.abs(deltaX);
 
         if (absDeltaX <= threshold) {
@@ -1869,7 +1861,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         mBinding.actionMessageView.setAlpha(0f);
         mBinding.actionMessageView.animate()
             .alpha(1f)
-            .setDuration(ALERT_REVEAL_DURATION_MILLIS)
+            .setDuration(AnimatorUtils.ALARM_ALERT_REVEAL_DURATION_MILLIS)
             .withEndAction(() -> {
                 ViewCompat.setStateDescription(mBinding.actionMessageView, accessibilityText);
                 mHandler.postDelayed(() -> {
@@ -1878,7 +1870,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
                     }
 
                     finish();
-                }, ALERT_DISMISS_DELAY_MILLIS);
+                }, AnimatorUtils.ALARM_ALERT_DISMISS_DELAY_MILLIS);
             })
             .start();
     }

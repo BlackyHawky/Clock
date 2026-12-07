@@ -371,7 +371,7 @@ public class AlarmUtils {
             targetMidnight.set(Calendar.MILLISECOND, 0);
 
             long diffInMillis = targetMidnight.getTimeInMillis() - todayMidnight.getTimeInMillis();
-            long diffInDays = Math.round((double) diffInMillis / (24 * 60 * 60 * 1000));
+            long diffInDays = Math.round((double) diffInMillis / DateUtils.DAY_IN_MILLIS);
 
             if (diffInDays >= 6) {
                 final boolean isDifferentYear = now.get(Calendar.YEAR) != alarmTime.get(Calendar.YEAR);
@@ -434,8 +434,8 @@ public class AlarmUtils {
         }
 
         int absoluteOffset = Math.abs(alarmOffset);
-        long hour = absoluteOffset / (1000 * 60 * 60);
-        long minute = (absoluteOffset / (1000 * 60)) % 60;
+        long hour = absoluteOffset / DateUtils.HOUR_IN_MILLIS;
+        long minute = (absoluteOffset / DateUtils.MINUTE_IN_MILLIS) % 60;
         char sign = alarmOffset < 0 ? '-' : '+';
 
         Locale locale = Utils.getLocaleFromContext(context);
@@ -556,13 +556,13 @@ public class AlarmUtils {
         final long remainder = delta % DateUtils.MINUTE_IN_MILLIS;
         delta += remainder == 0 ? 0 : (DateUtils.MINUTE_IN_MILLIS - remainder);
 
-        long days = delta / (1000 * 60 * 60 * 24);
-        long remainingMillis = delta % (1000 * 60 * 60 * 24);
+        long days = delta / DateUtils.DAY_IN_MILLIS;
+        long remainingMillis = delta % DateUtils.DAY_IN_MILLIS;
 
-        long hours = remainingMillis / (1000 * 60 * 60);
-        remainingMillis %= (1000 * 60 * 60);
+        long hours = remainingMillis / DateUtils.HOUR_IN_MILLIS;
+        remainingMillis %= DateUtils.HOUR_IN_MILLIS;
 
-        long minutes = remainingMillis / (1000 * 60);
+        long minutes = remainingMillis / DateUtils.MINUTE_IN_MILLIS;
 
         String daySeq = FormattedTextUtils.getNumberFormattedQuantityString(context, R.plurals.days, (int) days);
         String hourSeq = FormattedTextUtils.getNumberFormattedQuantityString(context, R.plurals.hours, (int) hours);

@@ -307,7 +307,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.timerTimeText.setBackground(ThemeUtils.pillRippleDrawable(requireContext(), mDisplayMetrics, Color.TRANSPARENT));
 
-        String formattedTime = DateUtils.formatElapsedTime(mTimerTimeText / 1000);
+        String formattedTime = DateUtils.formatElapsedTime(mTimerTimeText / DateUtils.SECOND_IN_MILLIS);
         mBinding.timerTimeText.setText(formattedTime);
         mBinding.timerTimeText.setTypeface(mTimerBoldTypeface);
 

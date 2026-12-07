@@ -129,7 +129,7 @@ public final class StopwatchNotificationBuilder {
         } else {
             builder.setShowWhen(false);
             builder.setUsesChronometer(false);
-            String pausedTimeString = DateUtils.formatElapsedTime(totalTime / 1000);
+            String pausedTimeString = DateUtils.formatElapsedTime(totalTime / DateUtils.SECOND_IN_MILLIS);
             String stateText = localizedContext.getString(R.string.swn_paused);
 
             builder.setContentText(stateText + " - " + pausedTimeString);
@@ -205,7 +205,7 @@ public final class StopwatchNotificationBuilder {
                 content.setViewVisibility(R.id.state, GONE);
             }
         } else {
-            String pausedTimeString = DateUtils.formatElapsedTime(totalTime / 1000);
+            String pausedTimeString = DateUtils.formatElapsedTime(totalTime / DateUtils.SECOND_IN_MILLIS);
             content.setTextViewText(R.id.chronometer, pausedTimeString);
             content.setTextViewText(R.id.state, localizedContext.getString(R.string.swn_paused));
             content.setViewVisibility(R.id.state, VISIBLE);

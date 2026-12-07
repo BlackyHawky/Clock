@@ -16,6 +16,7 @@ import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.text.format.DateFormat;
+import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -410,7 +411,7 @@ public class AnalogClock extends FrameLayout {
             mTime.set(Calendar.MINUTE, mStaticMinute);
 
             long elapsedMillisSinceStart = Utils.currentTimeMillis() - mStaticStartTimeMillis;
-            int elapsedSeconds = (int) ((elapsedMillisSinceStart / 1000) % 60);
+            int elapsedSeconds = (int) ((elapsedMillisSinceStart / DateUtils.SECOND_IN_MILLIS) % 60);
 
             mTime.set(Calendar.SECOND, elapsedSeconds);
         }

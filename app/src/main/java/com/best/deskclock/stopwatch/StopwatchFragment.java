@@ -88,11 +88,6 @@ public final class StopwatchFragment extends DeskClockFragment implements Runnab
     private static final int REDRAW_PERIOD_RUNNING_WITHOUT_MS = 100;
 
     /**
-     * Milliseconds between redraws while paused.
-     */
-    private static final int REDRAW_PERIOD_PAUSED = 500;
-
-    /**
      * Scheduled to update the stopwatch time and current lap time while stopwatch is running.
      */
     private final Runnable mTimeUpdateRunnable = new TimeUpdateRunnable();
@@ -816,7 +811,7 @@ public final class StopwatchFragment extends DeskClockFragment implements Runnab
             final View touchTarget = mBinding.stopwatchCircle;
             final Stopwatch stopwatch = getStopwatch();
             final boolean blink = stopwatch.isPaused()
-                && startTime % 1000 < 500
+                && AnimatorUtils.isBlinkOff(startTime)
                 && !touchTarget.isPressed();
             final float textTargetAlpha = blink ? 0f : 1f;
 
@@ -838,7 +833,7 @@ public final class StopwatchFragment extends DeskClockFragment implements Runnab
                 final long period;
 
                 if (stopwatch.isPaused()) {
-                    period = REDRAW_PERIOD_PAUSED;
+                    period = AnimatorUtils.BLINK_INTERVAL_MS;
                 } else {
                     period = mAreMillisecondsDisplayed ? REDRAW_PERIOD_RUNNING : REDRAW_PERIOD_RUNNING_WITHOUT_MS;
                 }

@@ -54,6 +54,7 @@ import com.best.deskclock.utils.Utils;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * This service is in charge of starting/stopping the alarm. It will bring up and manage the
@@ -705,7 +706,7 @@ public class AlarmService extends Service {
                 DeviceUtils.toggleFlash(mCameraManager, mCameraId, mFlashState);
 
                 // Repeat action after 500ms
-                mHandler.postDelayed(this, 500);
+                mHandler.postDelayed(this, DeviceUtils.FLASH_TOGGLE_INTERVAL_MS);
             }
         };
 
@@ -928,7 +929,7 @@ public class AlarmService extends Service {
             mShakeListener.reset();
             mSensorManager.registerListener(mShakeListener,
                 mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER),
-                SensorManager.SENSOR_DELAY_GAME, 50 * 1000); // Batch every 50 milliseconds
+                SensorManager.SENSOR_DELAY_GAME, (int) TimeUnit.MILLISECONDS.toMicros(50)); // Batch every 50 milliseconds
         }
     }
 

@@ -40,6 +40,7 @@ import com.best.deskclock.utils.SdkUtils;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * <p>This service exists solely to allow {@link android.app.AlarmManager} and timer notifications
@@ -190,7 +191,7 @@ public final class TimerService extends Service {
                 toggleFlash(mFlashState);
 
                 // Repeat action after 500ms
-                mHandler.postDelayed(this, 500);
+                mHandler.postDelayed(this, DeviceUtils.FLASH_TOGGLE_INTERVAL_MS);
             }
         };
     }
@@ -494,7 +495,7 @@ public final class TimerService extends Service {
             mShakeListener.reset();
             mSensorManager.registerListener(mShakeListener,
                 mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER),
-                SensorManager.SENSOR_DELAY_GAME, 50 * 1000); // Batch every 50 milliseconds
+                SensorManager.SENSOR_DELAY_GAME, (int) TimeUnit.MILLISECONDS.toMicros(50)); // Batch every 50 milliseconds
         }
     }
 

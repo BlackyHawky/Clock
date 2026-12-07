@@ -16,6 +16,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.format.DateUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +30,7 @@ import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
+import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
@@ -45,7 +47,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
     public static final float CLOCK_ENABLED_ALPHA = 1f;
     public static final float CLOCK_DISABLED_ALPHA = 0.6f;
-    public static final int ALPHA_ANIMATION_DURATION = 300;
     private static long mLastClickTime = 0;
 
 
@@ -333,7 +334,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         targetDay.set(Calendar.MILLISECOND, 0);
 
         long diffInMillis = targetDay.getTimeInMillis() - today.getTimeInMillis();
-        long diffInDays = Math.round((double) diffInMillis / (24 * 60 * 60 * 1000));
+        long diffInDays = Math.round((double) diffInMillis / DateUtils.DAY_IN_MILLIS);
 
         if (diffInDays < 6) {
             mBinding.upcomingDate.setVisibility(GONE);
@@ -391,9 +392,9 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             return;
         }
 
-        mBinding.alarmLabel.animate().alpha(targetAlpha).setDuration(ALPHA_ANIMATION_DURATION).start();
-        mBinding.digitalClock.animate().alpha(targetAlpha).setDuration(ALPHA_ANIMATION_DURATION).start();
-        mBinding.daysOfWeek.animate().alpha(targetAlpha).setDuration(ALPHA_ANIMATION_DURATION).start();
+        mBinding.alarmLabel.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
+        mBinding.digitalClock.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
+        mBinding.daysOfWeek.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
     }
 
     // ********************

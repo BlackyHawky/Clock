@@ -287,7 +287,7 @@ public class BaseActivity extends AppCompatActivity {
                     if (!isFinishing() && !isDestroyed()) {
                         recreate();
                     }
-                }, 300);
+                }, Utils.UI_SETTLE_DEFAULT_DELAY_MS);
             }
         };
 

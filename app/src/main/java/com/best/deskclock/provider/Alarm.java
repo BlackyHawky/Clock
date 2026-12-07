@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
+import android.text.format.DateUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -1125,7 +1126,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             } else {
                 // Apply a 12-hour safety net to filter out obsolete instances when the timeout is set to never.
                 long timeDiff = now.getTimeInMillis() - instance.getAlarmTime().getTimeInMillis();
-                if (timeDiff < 12 * 60 * 60 * 1000) {
+                if (timeDiff < 12 * DateUtils.HOUR_IN_MILLIS) {
                     return instance.getAlarmTime();
                 }
             }
