@@ -788,4 +788,9 @@
     <string name="display_date_uppercase_title">Afficher la date en majuscules</string>
     <string name="date_and_next_alarm_size_title">Taille de la date et de la prochaine alarme</string>
     <string name="slide_zone_height_title">Hauteur de la zone de glissement</string>
+    <string name="description_lock_icon">Verrouillé</string>
+    <string name="description_sync_alarm_icon">Synchronisé</string>
+    <string name="description_time_zone_icon">Fuseau horaire</string>
+    <string name="metric_notifications_title">Activer les notifications de style métrique</string>
+    <string name="status_icons_to_display_title">Icônes d\'état à afficher sur les cartes des alarmes</string>
 </resources>
