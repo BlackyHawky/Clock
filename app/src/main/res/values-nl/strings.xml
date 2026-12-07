@@ -775,4 +775,9 @@
     <string name="city_analog_clock_size_title">Grootte analoge stadsklok</string>
     <string name="date_size_title">Grootte datum</string>
     <string name="slide_zone_height_title">Hoogte van het veeggebied</string>
+    <string name="description_lock_icon">Vergrendeld</string>
+    <string name="description_sync_alarm_icon">Gesynchroniseerd</string>
+    <string name="description_time_zone_icon">Tijdzone</string>
+    <string name="metric_notifications_title">Meldingen in metrische stijl inschakelen</string>
+    <string name="status_icons_to_display_title">Statusiconen weergeven op wekkers</string>
 </resources>
