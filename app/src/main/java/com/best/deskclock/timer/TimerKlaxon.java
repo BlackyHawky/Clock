@@ -9,6 +9,7 @@ package com.best.deskclock.timer;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Vibrator;
+import android.text.format.DateUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -97,7 +98,7 @@ public final class TimerKlaxon {
             }
 
             // Crescendo duration always in milliseconds
-            final int crescendoDuration = timer.getVolumeCrescendoDuration() * 1000;
+            final int crescendoDuration = (int) (timer.getVolumeCrescendoDuration() * DateUtils.SECOND_IN_MILLIS);
 
             if (config.isAdvancedAudioPlaybackEnabled()) {
                 instance.getRingtonePlayer(config.ringtonePlayerConfig()).play(uri, crescendoDuration);

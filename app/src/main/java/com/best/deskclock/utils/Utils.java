@@ -67,6 +67,12 @@ public class Utils {
     public static final long UI_SETTLE_SHORT_DELAY_MS = 200;
 
     /**
+     * A default delay (in milliseconds) used to let the UI settle before executing certain actions,
+     * such as showing the soft keyboard or requesting focus.
+     */
+    public static final long UI_SETTLE_DEFAULT_DELAY_MS = 300;
+
+    /**
      * A medium delay (in milliseconds) used to let the UI settle before executing certain actions,
      * such as showing the soft keyboard or requesting focus.
      */
@@ -83,6 +89,13 @@ public class Utils {
      * Prevents unintended double actions, such as opening multiple dialogs or triggering conflicting touch events.
      */
     public static final long MIN_CLICK_INTERVAL = 500;
+
+    /**
+     * A small safety margin (in milliseconds) added to the vibration start delay in case the
+     * vibration pattern begins with 0 ms, preventing unwanted vibration if the alarm stops
+     * right at the delay limit.
+     */
+    public static final long VIBRATION_DELAY_SAFETY_MARGIN_MS = 300;
 
     /**
      * Ensures that the current code is running on the main (UI) thread.

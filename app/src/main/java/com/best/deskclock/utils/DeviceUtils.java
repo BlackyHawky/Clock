@@ -22,6 +22,12 @@ import java.util.Set;
 
 public class DeviceUtils {
 
+    /** Delay (in milliseconds) before the power button action becomes active after an alarm starts. */
+    public static final long POWER_BUTTON_ACTIVATION_DELAY = 1500;
+
+    /** Interval (in milliseconds) between camera flash toggles when flashing for an alert. */
+    public static final long FLASH_TOGGLE_INTERVAL_MS = 500;
+
     /**
      * Checks whether the current user is unlocked on the device.
      *

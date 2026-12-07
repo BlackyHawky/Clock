@@ -166,7 +166,7 @@ public abstract class BaseTimerItem extends ConstraintLayout {
      * Dynamically updates the {@link Timer} display based on its current state.
      */
     public void updateTimeDisplay(@NonNull Timer timer, boolean animateProgress) {
-        final boolean blinkOff = Utils.elapsedRealtime() % 1000 < 500;
+        final boolean blinkOff = AnimatorUtils.isBlinkOff(Utils.elapsedRealtime());
 
         mTimerTextController.setTimeString(timer.getRemainingTime());
 
@@ -181,7 +181,7 @@ public abstract class BaseTimerItem extends ConstraintLayout {
                 if (getProgressIndicator().getAlpha() != targetAlpha) {
                     getProgressIndicator().animate()
                         .alpha(targetAlpha)
-                        .setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION)
+                        .setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION)
                         .start();
                 }
             } else {
@@ -191,12 +191,13 @@ public abstract class BaseTimerItem extends ConstraintLayout {
 
             // Update circle only if visible
             if (!animateProgress || !isBlinking || !blinkOff) {
+                final int maxProgress = getProgressIndicator().getMax();
                 long totalLength = timer.getTotalLength();
 
                 if (totalLength > 0) {
-                    int progress = (int) ((timer.getRemainingTime() * 1000) / totalLength);
+                    int progress = (int) ((timer.getRemainingTime() * maxProgress) / totalLength);
 
-                    progress = Math.max(0, Math.min(1000, progress));
+                    progress = Math.max(0, Math.min(maxProgress, progress));
 
                     if (getProgressIndicator().getProgress() != progress) {
                         if (SdkUtils.isAtLeastAndroid7()) {

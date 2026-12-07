@@ -76,11 +76,11 @@ public final class TimerNotificationBuilder {
         // If the timer is paused, align the notification's Chronometer with the in-app
         // display's rounded-up value. This prevents render delay desynchronization.
         if (timer.isPaused() && remaining > 0) {
-            long displaySeconds = (long) Math.ceil(remaining / 1000.0);
+            long displaySeconds = (long) Math.ceil(remaining / (double) DateUtils.SECOND_IN_MILLIS);
 
             // Add a 500ms buffer to absorb system rendering delays, ensuring the
             // Chronometer (which truncates downwards) displays the correct rounded second.
-            return Utils.elapsedRealtime() + (displaySeconds * 1000) + 500;
+            return Utils.elapsedRealtime() + (displaySeconds * DateUtils.SECOND_IN_MILLIS) + (DateUtils.SECOND_IN_MILLIS / 2);
         }
 
         // The in-app timer display rounds *up* to the next second for positive timer values. Mirror
@@ -122,7 +122,8 @@ public final class TimerNotificationBuilder {
             ));
         } else {
             // Round up to the next second to match the in-app timer display.
-            long pausedMillis = (long) Math.ceil(Math.max(0, timer.getRemainingTime()) / 1000.0) * 1000L;
+            long pausedMillis =
+                (long) Math.ceil(Math.max(0, timer.getRemainingTime()) / (double) DateUtils.SECOND_IN_MILLIS) * DateUtils.SECOND_IN_MILLIS;
 
             NotificationCompat.Metric.TimeDifference paused =
                 NotificationCompat.Metric.TimeDifference.forPausedTimer(
@@ -164,7 +165,7 @@ public final class TimerNotificationBuilder {
             builder.setChronometerCountDown(true);
         } else {
             long remainingMillis = base - Utils.elapsedRealtime();
-            long remainingSeconds = remainingMillis / 1000;
+            long remainingSeconds = remainingMillis / DateUtils.SECOND_IN_MILLIS;
             String pausedTimeString = DateUtils.formatElapsedTime(remainingSeconds);
             String stateText = localizedContext.getString(R.string.timer_paused);
 
@@ -654,7 +655,7 @@ public final class TimerNotificationBuilder {
             content.setChronometer(R.id.chronometer, base, null, true);
         } else {
             long remainingMillis = base - Utils.elapsedRealtime();
-            long remainingSeconds = remainingMillis / 1000;
+            long remainingSeconds = remainingMillis / DateUtils.SECOND_IN_MILLIS;
             String pausedTimeString = DateUtils.formatElapsedTime(remainingSeconds);
 
             if (remainingMillis < 0) {

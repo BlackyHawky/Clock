@@ -7,6 +7,7 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
+import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
@@ -91,7 +92,7 @@ public class CustomTimerSpinnerSetupView extends LinearLayout {
 
     public record DurationObject(int hour, int minute, int second) {
         public long toMillis() {
-            return (((hour * 60L) + minute) * 60 + second) * 1000;
+            return (((hour * 60L) + minute) * 60 + second) * DateUtils.SECOND_IN_MILLIS;
         }
     }
 

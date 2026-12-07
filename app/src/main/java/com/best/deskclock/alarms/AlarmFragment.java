@@ -71,7 +71,6 @@ import androidx.core.view.MenuProvider;
 import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.loader.app.LoaderManager;
@@ -109,6 +108,7 @@ import com.best.deskclock.uicomponents.toast.SnackbarManager;
 import com.best.deskclock.uicomponents.toast.ToastManager;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
+import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
@@ -252,7 +252,7 @@ public final class AlarmFragment extends DeskClockFragment
         public void onReceive(@NonNull Context context, @NonNull Intent intent) {
             if (RingtoneUtils.VOLUME_CHANGED_ACTION.equals(intent.getAction())) {
                 mVolumeHandler.removeCallbacks(mVolumeRunnable);
-                mVolumeHandler.postDelayed(mVolumeRunnable, 200);
+                mVolumeHandler.postDelayed(mVolumeRunnable, RingtoneUtils.VOLUME_UPDATE_DELAY_MS);
             }
         }
     };
@@ -274,7 +274,7 @@ public final class AlarmFragment extends DeskClockFragment
                         mBinding.alarmRecyclerView.animate().cancel();
                         mBinding.alarmRecyclerView.animate()
                             .alpha(0f)
-                            .setDuration(300)
+                            .setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION)
                             .withEndAction(() -> {
                                 if (isAdded()) {
                                     mCursorLoader = LoaderManager.getInstance(AlarmFragment.this).restartLoader(0, null, AlarmFragment.this);
@@ -1061,7 +1061,7 @@ public final class AlarmFragment extends DeskClockFragment
                     if (noAlarms && mBinding.alarmRecyclerView.getAlpha() == 0f) {
                         Fade emptyFadeIn = new Fade(Fade.IN);
                         emptyFadeIn.addTarget(mBinding.alarmEmptyView);
-                        emptyFadeIn.setDuration(200);
+                        emptyFadeIn.setDuration(AnimatorUtils.SHORT_ANIMATION_DURATION);
                         combinedTransition.addTransition(emptyFadeIn);
                     } else {
                         combinedTransition.addTransition(mEmptyViewController.getTransition());
@@ -1841,8 +1841,8 @@ public final class AlarmFragment extends DeskClockFragment
                             mBinding.alarmRecyclerView.animate().cancel();
                             mBinding.alarmRecyclerView.animate()
                                 .alpha(1f)
-                                .setDuration(300)
-                                .setInterpolator(new FastOutSlowInInterpolator())
+                                .setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION)
+                                .setInterpolator(AnimatorUtils.INTERPOLATOR_FAST_OUT_SLOW_IN)
                                 .start();
                         });
                     } else {

@@ -52,6 +52,11 @@ public class RingtoneUtils {
     public static final long ALARM_PREVIEW_DURATION_MS = 5000;
 
     /**
+     * Delay (in milliseconds) before applying or scheduling a volume update.
+     */
+    public static final long VOLUME_UPDATE_DELAY_MS = 200;
+
+    /**
      * Broadcast intent action when the volume for a particular stream type changes.
      *
      * <p>Note: We define this constant manually because {@code AudioManager.VOLUME_CHANGED_ACTION}

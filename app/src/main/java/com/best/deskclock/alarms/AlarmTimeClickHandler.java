@@ -10,6 +10,7 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.SPINNER_TIME_
 
 import android.content.Context;
 import android.content.Intent;
+import android.text.format.DateUtils;
 import android.util.DisplayMetrics;
 import android.view.View;
 
@@ -188,8 +189,8 @@ public final class AlarmTimeClickHandler {
         }
 
         int absoluteOffset = Math.abs(alarmOffset);
-        long hour = absoluteOffset / (1000 * 60 * 60);
-        long minute = (absoluteOffset / (1000 * 60)) % 60;
+        long hour = absoluteOffset / DateUtils.HOUR_IN_MILLIS;
+        long minute = (absoluteOffset / DateUtils.MINUTE_IN_MILLIS) % 60;
         char sign = alarmOffset < 0 ? '-' : '+';
 
         final Locale locale = Utils.getLocaleFromContext(mContext);

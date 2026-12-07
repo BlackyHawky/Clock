@@ -12,6 +12,7 @@ import static android.view.View.VISIBLE;
 import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.settings.PreferencesDefaultValues.ALARM_SNOOZE_DURATION_DISABLED;
 import static com.best.deskclock.settings.PreferencesDefaultValues.AMOLED_DARK_MODE;
+import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ALARM_SNOOZE_DURATION;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_MATH_HARDNESS_LEVEL;
 import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_MATH_HARDNESS_LEVEL;
@@ -86,15 +87,6 @@ import java.io.File;
 import java.util.Random;
 
 public class AlarmDisplayPreviewActivity extends BaseActivity implements View.OnClickListener, View.OnTouchListener {
-
-    private static final int DEFAULT_SNOOZE_VALUE = 10;
-    private static final float TEXT_FADE_START_THRESHOLD = 0.5f;
-    private static final int TRANSLATION_DURATION_START_DELAY = 1000;
-    private static final int TRANSLATION_DURATION_DELAY = 400;
-    private static final int TRANSLATION_DURATION_MILLIS = 1000;
-    private static final int ALPHA_DURATION_MILLIS = 400;
-    private static final int ALERT_REVEAL_DURATION_MILLIS = 500;
-    private static final int ALERT_DISMISS_DELAY_MILLIS = 2500;
 
     private AlarmActivityBinding mBinding;
 
@@ -249,7 +241,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
                 public void run() {
                     mFlashState = !mFlashState;
                     DeviceUtils.toggleFlash(mCameraManager, mCameraId, mFlashState);
-                    mHandler.postDelayed(this, 500);
+                    mHandler.postDelayed(this, DeviceUtils.FLASH_TOGGLE_INTERVAL_MS);
                 }
             };
         }
@@ -493,7 +485,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     }
 
     private void initDefaultSnoozeValue() {
-        mDefaultSnoozeMinutes = getIntent().getIntExtra(AlarmUtils.EXTRA_PREVIEW_SNOOZE_LENGTH, DEFAULT_SNOOZE_VALUE);
+        mDefaultSnoozeMinutes = getIntent().getIntExtra(AlarmUtils.EXTRA_PREVIEW_SNOOZE_LENGTH, DEFAULT_ALARM_SNOOZE_DURATION);
         mCurrentSnoozeMinutes = mDefaultSnoozeMinutes;
     }
 
@@ -742,12 +734,12 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             toLeftAnimator.playTogether(translationAnimator(mBinding.pill, pillStretchWidth,
                 mBinding.pill.getPillCenterX() - pillStretchWidth / 2), alphaAnimator(mBinding.pill, originalFillColor)
             );
-            toLeftAnimator.setStartDelay(TRANSLATION_DURATION_START_DELAY);
-            toLeftAnimator.setDuration(TRANSLATION_DURATION_MILLIS);
+            toLeftAnimator.setStartDelay(AnimatorUtils.PILL_TRANSLATION_DURATION_START_DELAY);
+            toLeftAnimator.setDuration(AnimatorUtils.PILL_TRANSLATION_DURATION);
 
             // Apply alpha
             Animator alphaLeft = alphaAnimator(mBinding.pill, ColorUtils.setAlphaComponent(originalFillColor, 0));
-            alphaLeft.setDuration(ALPHA_DURATION_MILLIS);
+            alphaLeft.setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION);
 
             // Reset position and alpha
             AnimatorSet resetAndRestoreLeft = new AnimatorSet();
@@ -759,12 +751,12 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             // Move to right
             Animator toRightAnimator = translationAnimator(mBinding.pill, pillStretchWidth,
                 mBinding.pill.getPillCenterX() + pillStretchWidth / 2);
-            toRightAnimator.setStartDelay(TRANSLATION_DURATION_DELAY);
-            toRightAnimator.setDuration(TRANSLATION_DURATION_MILLIS);
+            toRightAnimator.setStartDelay(AnimatorUtils.PILL_TRANSLATION_DURATION_DEFAULT_DELAY);
+            toRightAnimator.setDuration(AnimatorUtils.PILL_TRANSLATION_DURATION);
 
             // Apply alpha
             Animator alphaRight = alphaAnimator(mBinding.pill, ColorUtils.setAlphaComponent(originalFillColor, 0));
-            alphaRight.setDuration(ALPHA_DURATION_MILLIS);
+            alphaRight.setDuration(AnimatorUtils.MEDIUM_ANIMATION_DURATION);
 
             // Reset position and alpha
             AnimatorSet resetAndRestoreRight = new AnimatorSet();
@@ -1097,7 +1089,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         float maxDeltaX = parentWidth - mBinding.alarmButton.getWidth();
         maxDeltaX /= 2f; // since the displacement is centered
 
-        float threshold = TEXT_FADE_START_THRESHOLD * maxDeltaX;
+        float threshold = AnimatorUtils.ALARM_TEXT_FADE_START_THRESHOLD * maxDeltaX;
         float absDeltaX = Math.abs(deltaX);
 
         if (absDeltaX <= threshold) {
@@ -1364,8 +1356,8 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         mBinding.actionMessageView.setAlpha(0f);
         mBinding.actionMessageView.animate()
             .alpha(1f)
-            .setDuration(ALERT_REVEAL_DURATION_MILLIS)
-            .withEndAction(() -> mHandler.postDelayed(this::finishActivity, ALERT_DISMISS_DELAY_MILLIS))
+            .setDuration(AnimatorUtils.ALARM_ALERT_REVEAL_DURATION_MILLIS)
+            .withEndAction(() -> mHandler.postDelayed(this::finishActivity, AnimatorUtils.ALARM_ALERT_DISMISS_DELAY_MILLIS))
             .start();
     }
 

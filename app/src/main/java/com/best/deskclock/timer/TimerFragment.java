@@ -149,7 +149,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         public void onReceive(@NonNull Context context, @NonNull Intent intent) {
             if (RingtoneUtils.VOLUME_CHANGED_ACTION.equals(intent.getAction())) {
                 mVolumeHandler.removeCallbacks(mVolumeRunnable);
-                mVolumeHandler.postDelayed(mVolumeRunnable, 200);
+                mVolumeHandler.postDelayed(mVolumeRunnable, RingtoneUtils.VOLUME_UPDATE_DELAY_MS);
             }
         }
     };
@@ -579,8 +579,6 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         // Avoid double-taps by enabling/disabling the set of buttons active on the new view.
         updateFab(BUTTONS_DISABLE);
 
-        final long animationDuration = 600;
-
         final ViewTreeObserver viewTreeObserver = toView.getViewTreeObserver();
         viewTreeObserver.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
@@ -605,11 +603,11 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
                 final Animator translateNew = ObjectAnimator.ofFloat(toView, TRANSLATION_Y, 0f);
                 final AnimatorSet translationAnimatorSet = new AnimatorSet();
                 translationAnimatorSet.playTogether(translateCurrent, translateNew);
-                translationAnimatorSet.setDuration(animationDuration);
+                translationAnimatorSet.setDuration(AnimatorUtils.LONG_ANIMATION_DURATION);
                 translationAnimatorSet.setInterpolator(AnimatorUtils.INTERPOLATOR_FAST_OUT_SLOW_IN);
 
                 final Animator fadeOutAnimator = ObjectAnimator.ofFloat(mCurrentView, ALPHA, 0f);
-                fadeOutAnimator.setDuration(animationDuration / 2);
+                fadeOutAnimator.setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION);
                 fadeOutAnimator.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationStart(@NonNull Animator animation) {
@@ -646,8 +644,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
                 });
 
                 final Animator fadeInAnimator = ObjectAnimator.ofFloat(toView, ALPHA, 1f);
-                fadeInAnimator.setDuration(animationDuration / 2);
-                fadeInAnimator.setStartDelay(animationDuration / 2);
+                fadeInAnimator.setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION);
+                fadeInAnimator.setStartDelay(AnimatorUtils.DEFAULT_ANIMATION_DURATION);
 
                 final AnimatorSet animatorSet = new AnimatorSet();
                 animatorSet.playTogether(fadeOutAnimator, fadeInAnimator, translationAnimatorSet);
