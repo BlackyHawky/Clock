@@ -112,6 +112,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         Preference mScreensaverSettings;
         Preference mWidgetsSettings;
         Preference mPermissionsManagement;
+        Preference mAlarmApiSettings;
         Preference mPermissionMessage;
         Preference mBackupRestorePref;
 
@@ -234,6 +235,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mScreensaverSettings = findPreference(KEY_SCREENSAVER_SETTINGS);
             mWidgetsSettings = findPreference(KEY_WIDGETS_SETTINGS);
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
+            mAlarmApiSettings = findPreference(KEY_ALARM_API_SETTINGS);
             mPermissionMessage = findPreference(KEY_PERMISSION_MESSAGE);
             mBackupRestorePref = findPreference(KEY_BACKUP_RESTORE_PREFERENCES);
 
@@ -295,6 +297,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_PERMISSION_MESSAGE, KEY_PERMISSIONS_MANAGEMENT -> animateAndShowFragment(
                     new PermissionsManagementActivity.PermissionsManagementFragment()
                 );
+                case KEY_ALARM_API_SETTINGS -> startActivity(new Intent(requireContext(), com.best.deskclock.api.AlarmApiAccessActivity.class));
                 case KEY_BACKUP_RESTORE_PREFERENCES -> showBackupRestoreDialog();
             }
 
@@ -334,6 +337,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mWidgetsSettings.setOnPreferenceClickListener(this);
 
             mPermissionsManagement.setOnPreferenceClickListener(this);
+            mAlarmApiSettings.setOnPreferenceClickListener(this);
 
             mBackupRestorePref.setOnPreferenceClickListener(this);
 

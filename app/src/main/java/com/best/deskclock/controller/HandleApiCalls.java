@@ -125,7 +125,7 @@ public class HandleApiCalls extends Activity {
                 }
                 case AlarmClock.ACTION_SNOOZE_ALARM -> {
                     ensureTabIsVisible(VISIBLE_TAB_ALARM);
-                    handleSnoozeAlarm();
+                    handleSnoozeAlarm(intent);
                 }
                 case AlarmClock.ACTION_DISMISS_TIMER -> {
                     ensureTabIsVisible(VISIBLE_TAB_TIMER);
@@ -284,8 +284,9 @@ public class HandleApiCalls extends Activity {
         }
     }
 
-    private void handleSnoozeAlarm() {
+    private void handleSnoozeAlarm(@NonNull Intent intent) {
         final ContentResolver cr = mAppContext.getContentResolver();
+        final int snoozeMinutes = intent.getIntExtra(AlarmClock.EXTRA_ALARM_SNOOZE_DURATION, -1);
 
         AppExecutors.getDiskIO().execute(() -> {
             final List<AlarmInstance> alarmInstances = AlarmInstance.getInstancesByState(cr, FIRED_STATE);
@@ -297,12 +298,12 @@ public class HandleApiCalls extends Activity {
             }
 
             for (AlarmInstance firingAlarmInstance : alarmInstances) {
-                snoozeAlarm(this, mPrefs, firingAlarmInstance);
+                snoozeAlarm(this, mPrefs, firingAlarmInstance, snoozeMinutes);
             }
         });
     }
 
-    private static void snoozeAlarm(@NonNull Activity activity, @NonNull SharedPreferences prefs, @NonNull AlarmInstance alarmInstance) {
+    private static void snoozeAlarm(@NonNull Activity activity, @NonNull SharedPreferences prefs, @NonNull AlarmInstance alarmInstance, int snoozeMinutes) {
         Utils.enforceNotMainLooper();
 
         java.text.DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(activity);
@@ -310,7 +311,11 @@ public class HandleApiCalls extends Activity {
 
         final String time = timeFormat.format(alarmInstance.getAlarmTime().getTime());
         final String reason = activity.getString(R.string.alarm_is_snoozed, time);
-        AlarmStateManager.setSnoozeState(activity, prefs, alarmInstance, true);
+        if (snoozeMinutes > 0) {
+            AlarmStateManager.setSnoozeState(activity, prefs, alarmInstance, true, snoozeMinutes);
+        } else {
+            AlarmStateManager.setSnoozeState(activity, prefs, alarmInstance, true);
+        }
 
         Controller.getController().notifyVoiceSuccess(activity, reason);
         LOGGER.i("Alarm snoozed: " + alarmInstance);
@@ -392,6 +397,10 @@ public class HandleApiCalls extends Activity {
             alarm = new Alarm();
             updateAlarmFromIntent(alarm, intent);
             applyAlarmSettings(mAppContext, mPrefs, alarm);
+            // Per AlarmClock spec: skip UI + one-shot alarm => remove after dismissal.
+            if (skipUi && !alarm.daysOfWeek.isRepeating()) {
+                alarm.deleteAfterUse = true;
+            }
 
             // Save the new alarm.
             alarm.addAlarm(cr);
@@ -553,7 +562,7 @@ public class HandleApiCalls extends Activity {
                 isVibrate,
                 vibrationPattern,
                 isFlashOn,
-                false,
+                skipUi,
                 skipUi
             );
 
