@@ -360,6 +360,16 @@ public final class StopwatchFragment extends DeskClockFragment implements Runnab
                 right.setOnClickListener(v -> doShare());
             }
         }
+
+        left.setOnLongClickListener(v -> {
+            CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), left.getContentDescription().toString(), true);
+            return true;
+        });
+
+        right.setOnLongClickListener(v -> {
+            CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), right.getContentDescription().toString(), true);
+            return true;
+        });
     }
 
     @Override

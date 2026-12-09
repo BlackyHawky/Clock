@@ -28,11 +28,13 @@ import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
+import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
+import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.DialogMultiListPreferenceCustomBinding;
-import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.checkbox.MaterialCheckBox;
@@ -43,42 +45,46 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * DialogFragment to choose an alarm category.
+ * DialogFragment to select one or more categories for an alarm or a timer.
  */
-public class AlarmCategoryDialogFragment extends DialogFragment {
+public class CategorySelectionDialogFragment extends DialogFragment {
 
     /**
-     * The tag that identifies instances of {@link AlarmCategoryDialogFragment} in the fragment manager.
+     * The tag that identifies instances of {@link CategorySelectionDialogFragment} in the fragment manager.
      */
-    public static final String TAG = "alarm_category_dialog";
+    public static final String TAG = "category_selection_dialog";
 
-    public static final String REQUEST_KEY = "request_alarm_category";
+    public static final String REQUEST_KEY = "request_category_selection";
     public static final String RESULT_CATEGORY_IDS = "result_category_ids";
 
     private static final String ARG_SELECTED_CATEGORIES = "arg_selected_categories";
+    private static final String ARG_IS_TIMER = "arg_is_timer";
 
     private DialogMultiListPreferenceCustomBinding mBinding;
 
     private long[] mSelectedCategoryIds;
+    private boolean mIsTimer;
     private Button mNeutralButton;
 
     /**
      * @param categoryIds Array of current alarm category IDs.
+     * @param isTimer     {@code true} for timer categories, {@code false} for alarm categories.
      */
     @NonNull
-    public static AlarmCategoryDialogFragment newInstance(long[] categoryIds) {
+    public static CategorySelectionDialogFragment newInstance(long[] categoryIds, boolean isTimer) {
         final Bundle args = new Bundle();
         args.putLongArray(ARG_SELECTED_CATEGORIES, categoryIds);
+        args.putBoolean(ARG_IS_TIMER, isTimer);
 
-        final AlarmCategoryDialogFragment fragment = new AlarmCategoryDialogFragment();
+        final CategorySelectionDialogFragment fragment = new CategorySelectionDialogFragment();
         fragment.setArguments(args);
         return fragment;
     }
 
     /**
-     * Displays {@link AlarmCategoryDialogFragment}.
+     * Displays {@link CategorySelectionDialogFragment}.
      */
-    public static void show(@NonNull FragmentManager manager, @NonNull AlarmCategoryDialogFragment fragment) {
+    public static void show(@NonNull FragmentManager manager, @NonNull CategorySelectionDialogFragment fragment) {
         Utils.showDialogFragment(manager, fragment, TAG);
     }
 
@@ -95,9 +101,11 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
         SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
-        mSelectedCategoryIds = requireArguments().getLongArray(ARG_SELECTED_CATEGORIES);
-        if (mSelectedCategoryIds == null) {
-            mSelectedCategoryIds = new long[]{Alarm.DEFAULT_CATEGORY_ID};
+        final Bundle args = requireArguments();
+        mIsTimer = args.getBoolean(ARG_IS_TIMER, false);
+        mSelectedCategoryIds = args.getLongArray(ARG_SELECTED_CATEGORIES);
+        if (mSelectedCategoryIds == null || mSelectedCategoryIds.length == 0) {
+            mSelectedCategoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
         }
 
         if (savedInstanceState != null) {
@@ -146,6 +154,22 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
     }
 
     private void loadCategoriesAndPopulate(@NonNull Typeface typeface) {
+        if (mIsTimer) {
+            List<Long> ids = new ArrayList<>();
+            List<String> names = new ArrayList<>();
+
+            ids.add(CategoryUtils.DEFAULT_CATEGORY_ID);
+            names.add(requireContext().getString(R.string.label_default));
+
+            for (TimerCategory category : DataModel.getDataModel().getTimerCategories()) {
+                ids.add(category.id());
+                names.add(category.name());
+            }
+
+            populateCheckBoxes(ids, names, typeface);
+            return;
+        }
+
         Context appContext = requireContext().getApplicationContext();
         ContentResolver cr = appContext.getContentResolver();
 
@@ -153,7 +177,7 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
             List<Long> ids = new ArrayList<>();
             List<String> names = new ArrayList<>();
 
-            ids.add(Alarm.DEFAULT_CATEGORY_ID);
+            ids.add(CategoryUtils.DEFAULT_CATEGORY_ID);
             names.add(appContext.getString(R.string.label_default));
 
             try (Cursor cursor = cr.query(
@@ -243,8 +267,10 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
     }
 
     private long[] getSelectedCategoryIds() {
-        if (mBinding == null) {
-            return new long[]{Alarm.DEFAULT_CATEGORY_ID};
+        if (mBinding == null || mBinding.multiSelectionListOptions.getChildCount() == 0) {
+            return (mSelectedCategoryIds != null && mSelectedCategoryIds.length > 0)
+                ? mSelectedCategoryIds
+                : new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
         }
 
         List<Long> checkedIds = new ArrayList<>();
@@ -260,7 +286,7 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
         }
 
         if (checkedIds.isEmpty()) {
-            return new long[]{Alarm.DEFAULT_CATEGORY_ID};
+            return new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
         }
 
         long[] result = new long[checkedIds.size()];
@@ -289,7 +315,7 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
             View child = mBinding.multiSelectionListOptions.getChildAt(i);
             if (child instanceof MaterialCheckBox checkBox) {
                 if (allChecked) {
-                    boolean isDefault = (checkBox.getTag() instanceof Long tag) && (tag == Alarm.DEFAULT_CATEGORY_ID);
+                    boolean isDefault = (checkBox.getTag() instanceof Long tag) && (tag == CategoryUtils.DEFAULT_CATEGORY_ID);
                     checkBox.setChecked(isDefault);
                 } else {
                     checkBox.setChecked(true);
@@ -326,10 +352,9 @@ public class AlarmCategoryDialogFragment extends DialogFragment {
     }
 
     private void updateNeutralButtonState() {
-        if (mBinding == null || mNeutralButton == null) {
+        if (mBinding == null || mBinding.multiSelectionListOptions.getChildCount() == 0 || mNeutralButton == null) {
             return;
         }
-
 
         boolean allChecked = true;
         for (int i = 0; i < mBinding.multiSelectionListOptions.getChildCount(); i++) {

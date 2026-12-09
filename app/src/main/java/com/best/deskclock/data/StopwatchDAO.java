@@ -7,6 +7,12 @@
 package com.best.deskclock.data;
 
 import static com.best.deskclock.data.Stopwatch.State.RESET;
+import static com.best.deskclock.settings.PreferencesKeys.SW_ACCUMULATED_TIME;
+import static com.best.deskclock.settings.PreferencesKeys.SW_LAP_ACCUMULATED_TIME;
+import static com.best.deskclock.settings.PreferencesKeys.SW_LAP_COUNT;
+import static com.best.deskclock.settings.PreferencesKeys.SW_LAST_START_TIME;
+import static com.best.deskclock.settings.PreferencesKeys.SW_LAST_WALL_CLOCK_TIME;
+import static com.best.deskclock.settings.PreferencesKeys.SW_STATE;
 
 import android.content.SharedPreferences;
 
@@ -24,36 +30,6 @@ import java.util.List;
  */
 final class StopwatchDAO {
 
-    /**
-     * Key to a preference that stores the state of the stopwatch.
-     */
-    private static final String STATE = "sw_state";
-
-    /**
-     * Key to a preference that stores the last start time of the stopwatch.
-     */
-    private static final String LAST_START_TIME = "sw_start_time";
-
-    /**
-     * Key to a preference that stores the epoch time when the stopwatch last started.
-     */
-    private static final String LAST_WALL_CLOCK_TIME = "sw_wall_clock_time";
-
-    /**
-     * Key to a preference that stores the accumulated elapsed time of the stopwatch.
-     */
-    private static final String ACCUMULATED_TIME = "sw_accum_time";
-
-    /**
-     * Prefix for a key to a preference that stores the number of recorded laps.
-     */
-    private static final String LAP_COUNT = "sw_lap_num";
-
-    /**
-     * Prefix for a key to a preference that stores accumulated time at the end of a lap.
-     */
-    private static final String LAP_ACCUMULATED_TIME = "sw_lap_time_";
-
     private StopwatchDAO() {
     }
 
@@ -61,11 +37,11 @@ final class StopwatchDAO {
      * @return the stopwatch from permanent storage or a reset stopwatch if none exists
      */
     static Stopwatch getStopwatch(@NonNull SharedPreferences prefs) {
-        final int stateIndex = prefs.getInt(STATE, RESET.ordinal());
+        final int stateIndex = prefs.getInt(SW_STATE, RESET.ordinal());
         final State state = State.values()[stateIndex];
-        final long lastStartTime = prefs.getLong(LAST_START_TIME, Stopwatch.UNUSED);
-        final long lastWallClockTime = prefs.getLong(LAST_WALL_CLOCK_TIME, Stopwatch.UNUSED);
-        final long accumulatedTime = prefs.getLong(ACCUMULATED_TIME, 0);
+        final long lastStartTime = prefs.getLong(SW_LAST_START_TIME, Stopwatch.UNUSED);
+        final long lastWallClockTime = prefs.getLong(SW_LAST_WALL_CLOCK_TIME, Stopwatch.UNUSED);
+        final long accumulatedTime = prefs.getLong(SW_ACCUMULATED_TIME, 0);
         Stopwatch s = new Stopwatch(state, lastStartTime, lastWallClockTime, accumulatedTime);
 
         // If the stopwatch reports an illegal (negative) amount of time, remove the bad data.
@@ -83,15 +59,15 @@ final class StopwatchDAO {
         final SharedPreferences.Editor editor = prefs.edit();
 
         if (stopwatch.isReset()) {
-            editor.remove(STATE)
-                .remove(LAST_START_TIME)
-                .remove(LAST_WALL_CLOCK_TIME)
-                .remove(ACCUMULATED_TIME);
+            editor.remove(SW_STATE)
+                .remove(SW_LAST_START_TIME)
+                .remove(SW_LAST_WALL_CLOCK_TIME)
+                .remove(SW_ACCUMULATED_TIME);
         } else {
-            editor.putInt(STATE, stopwatch.getState().ordinal())
-                .putLong(LAST_START_TIME, stopwatch.getLastStartTime())
-                .putLong(LAST_WALL_CLOCK_TIME, stopwatch.getLastWallClockTime())
-                .putLong(ACCUMULATED_TIME, stopwatch.getAccumulatedTime());
+            editor.putInt(SW_STATE, stopwatch.getState().ordinal())
+                .putLong(SW_LAST_START_TIME, stopwatch.getLastStartTime())
+                .putLong(SW_LAST_WALL_CLOCK_TIME, stopwatch.getLastWallClockTime())
+                .putLong(SW_ACCUMULATED_TIME, stopwatch.getAccumulatedTime());
         }
 
         editor.apply();
@@ -103,7 +79,7 @@ final class StopwatchDAO {
     @NonNull
     static List<Lap> getLaps(@NonNull SharedPreferences prefs) {
         // Prepare the container to be filled with laps.
-        final int lapCount = prefs.getInt(LAP_COUNT, 0);
+        final int lapCount = prefs.getInt(SW_LAP_COUNT, 0);
         final List<Lap> laps = new ArrayList<>(lapCount);
 
         long prevAccumulatedTime = 0;
@@ -111,7 +87,7 @@ final class StopwatchDAO {
         // Lap numbers are 1-based, and so they are corresponding shared preference keys.
         for (int lapNumber = 1; lapNumber <= lapCount; lapNumber++) {
             // Look up the accumulated time for the lap.
-            final String lapAccumulatedTimeKey = LAP_ACCUMULATED_TIME + lapNumber;
+            final String lapAccumulatedTimeKey = SW_LAP_ACCUMULATED_TIME + lapNumber;
             final long accumulatedTime = prefs.getLong(lapAccumulatedTimeKey, 0);
 
             // Lap time is the delta between accumulated time of this lap and prior lap.
@@ -136,8 +112,8 @@ final class StopwatchDAO {
      */
     static void addLap(@NonNull SharedPreferences prefs, int newLapCount, long accumulatedTime) {
         prefs.edit()
-            .putInt(LAP_COUNT, newLapCount)
-            .putLong(LAP_ACCUMULATED_TIME + newLapCount, accumulatedTime)
+            .putInt(SW_LAP_COUNT, newLapCount)
+            .putLong(SW_LAP_ACCUMULATED_TIME + newLapCount, accumulatedTime)
             .apply();
     }
 
@@ -147,11 +123,11 @@ final class StopwatchDAO {
     static void clearLaps(@NonNull SharedPreferences prefs) {
         final SharedPreferences.Editor editor = prefs.edit();
 
-        final int lapCount = prefs.getInt(LAP_COUNT, 0);
+        final int lapCount = prefs.getInt(SW_LAP_COUNT, 0);
         for (int lapNumber = 1; lapNumber <= lapCount; lapNumber++) {
-            editor.remove(LAP_ACCUMULATED_TIME + lapNumber);
+            editor.remove(SW_LAP_ACCUMULATED_TIME + lapNumber);
         }
-        editor.remove(LAP_COUNT);
+        editor.remove(SW_LAP_COUNT);
 
         editor.apply();
     }

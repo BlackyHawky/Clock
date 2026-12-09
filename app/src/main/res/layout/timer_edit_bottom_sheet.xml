@@ -78,6 +78,44 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <LinearLayout
+                    android:id="@+id/timer_category_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="10dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/timer_label">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/category_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:drawableStart="@drawable/ic_folder"
+                        android:paddingStart="@null"
+                        android:paddingEnd="10dp"
+                        android:drawablePadding="10dp"
+                        android:gravity="center_vertical"
+                        android:focusable="true"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/label_category" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/category_value"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="end|center_vertical"
+                        android:focusable="true"
+                        android:maxLines="3"
+                        tools:text="Work" />
+
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/add_time_button_layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -86,7 +124,7 @@
                     android:minHeight="48dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/timer_label">
+                    app:layout_constraintTop_toBottomOf="@+id/timer_category_layout">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/add_time_button_title"

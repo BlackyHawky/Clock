@@ -63,7 +63,7 @@ import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.databinding.AlarmEditBottomSheetBinding;
 import com.best.deskclock.databinding.DeskClockBinding;
-import com.best.deskclock.dialogfragment.AlarmCategoryDialogFragment;
+import com.best.deskclock.dialogfragment.CategorySelectionDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmDelayPickerDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmMathHardnessLevelDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmMissedRepeatLimitDialogFragment;
@@ -92,6 +92,7 @@ import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.AlarmUtils;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.ClockUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
@@ -855,8 +856,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mBinding.alarmCategoryLayout.setOnClickListener(v -> {
                         Events.sendAlarmEvent(R.string.action_set_category, R.string.label_deskclock);
 
-                        final AlarmCategoryDialogFragment fragment = AlarmCategoryDialogFragment.newInstance(mAlarm.categoryIds);
-                        AlarmCategoryDialogFragment.show(getChildFragmentManager(), fragment);
+                        final CategorySelectionDialogFragment fragment =
+                            CategorySelectionDialogFragment.newInstance(mAlarm.categoryIds, false);
+                        CategorySelectionDialogFragment.show(getChildFragmentManager(), fragment);
                     });
 
                     mBinding.alarmCategoryLayout.setVisibility(VISIBLE);
@@ -864,7 +866,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mBinding.alarmCategoryLayout.setVisibility(GONE);
                     mBinding.alarmCategoryLayout.setOnClickListener(null);
 
-                    mAlarm.categoryIds = new long[]{Alarm.DEFAULT_CATEGORY_ID};
+                    mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
                 }
             });
         });
@@ -1457,9 +1459,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 applyDate(year, month, day);
             });
 
-        childFragmentManager.setFragmentResultListener(
-            AlarmCategoryDialogFragment.REQUEST_KEY, this, (requestKey, result) -> {
-              mAlarm.categoryIds = result.getLongArray(AlarmCategoryDialogFragment.RESULT_CATEGORY_IDS);
+        childFragmentManager.setFragmentResultListener(CategorySelectionDialogFragment.REQUEST_KEY, this,
+            (requestKey, result) -> {
+              mAlarm.categoryIds = result.getLongArray(CategorySelectionDialogFragment.RESULT_CATEGORY_IDS);
 
                 bindCategory();
             });
@@ -1720,7 +1722,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void updateCategoryText(@NonNull Context appContext, @NonNull ContentResolver contentResolver, long[] categoryIds) {
         if (categoryIds == null || categoryIds.length == 0) {
             mBinding.categoryValue.setText(R.string.label_default);
-            mAlarm.categoryIds = new long[]{Alarm.DEFAULT_CATEGORY_ID};
+            mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
             return;
         }
 
@@ -1731,7 +1733,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
             // Separate the "0" (Default) ID from the actual IDs stored in the database.
             for (long id : categoryIds) {
-                if (id == Alarm.DEFAULT_CATEGORY_ID) {
+                if (id == CategoryUtils.DEFAULT_CATEGORY_ID) {
                     hasDefault = true;
                 } else {
                     queryIds.add(String.valueOf(id));
@@ -1775,7 +1777,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 if (mBinding != null && isAdded()) {
                     if (names.isEmpty()) {
                         mBinding.categoryValue.setText(R.string.label_default);
-                        mAlarm.categoryIds = new long[]{Alarm.DEFAULT_CATEGORY_ID};
+                        mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
                     } else {
                         mBinding.categoryValue.setText(finalNames);
                     }

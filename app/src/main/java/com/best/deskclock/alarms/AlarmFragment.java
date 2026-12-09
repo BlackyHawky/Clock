@@ -11,7 +11,6 @@ import static android.view.View.GONE;
 import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 import static androidx.core.util.TypedValueCompat.dpToPx;
-import static com.best.deskclock.settings.PreferencesDefaultValues.AMOLED_DARK_MODE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ALARM_BACKGROUND_IMAGE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_ALARM_BY_NAME;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_ALARM_BY_NEXT_ALARM_TIME;
@@ -62,7 +61,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.SearchView;
-import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.os.BundleCompat;
@@ -109,12 +107,12 @@ import com.best.deskclock.uicomponents.toast.ToastManager;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.AnimatorUtils;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
@@ -155,7 +153,6 @@ public final class AlarmFragment extends DeskClockFragment
 
     private AlarmFragmentBinding mBinding;
 
-    private UiConfig.CardStyle mCardStyle;
     private String mAlarmFontPath;
     private Typeface mAlarmTypeface;
     private Drawable mToolbarSearchIcon;
@@ -259,8 +256,8 @@ public final class AlarmFragment extends DeskClockFragment
 
     private final TabLayout.OnTabSelectedListener mAlarmTabListener = new TabLayout.OnTabSelectedListener() {
         @Override
-        public void onTabSelected(TabLayout.Tab tab) {
-            updateTabTypeface(tab, true);
+        public void onTabSelected(@NonNull TabLayout.Tab tab) {
+            CategoryUtils.updateTabTypeface(tab, getGeneralBoldTypeface(), getGeneralTypeface(), true);
 
             Object tag = tab.getTag();
             if (tag instanceof Long) {
@@ -288,18 +285,18 @@ public final class AlarmFragment extends DeskClockFragment
             }
         }
 
-        @Override public void onTabUnselected(TabLayout.Tab tab) {
-            updateTabTypeface(tab, false);
+        @Override public void onTabUnselected(@NonNull TabLayout.Tab tab) {
+            CategoryUtils.updateTabTypeface(tab, getGeneralBoldTypeface(), getGeneralTypeface(), false);
         }
 
-        @Override public void onTabReselected(TabLayout.Tab tab) {
+        @Override public void onTabReselected(@NonNull TabLayout.Tab tab) {
             Object tag = tab.getTag();
             if (tag instanceof Long) {
                 long categoryId = (Long) tag;
 
-                if (categoryId != Alarm.DEFAULT_CATEGORY_ID) {
+                if (categoryId != CategoryUtils.DEFAULT_CATEGORY_ID) {
                     String categoryName = tab.getText() != null ? tab.getText().toString() : "";
-                    CategoryDialogFragment dialog = CategoryDialogFragment.newInstance(categoryId, categoryName);
+                    CategoryDialogFragment dialog = CategoryDialogFragment.newInstance(categoryId, categoryName, false);
                     CategoryDialogFragment.show(getParentFragmentManager(), dialog);
                 }
             }
@@ -327,7 +324,7 @@ public final class AlarmFragment extends DeskClockFragment
 
         if (savedInstanceState != null) {
             mSideButtonsVisible = savedInstanceState.getBoolean(KEY_SIDE_BUTTONS_VISIBLE, false);
-            mCurrentCategoryId = savedInstanceState.getLong(SAVE_STATE_CATEGORY_ID, Alarm.DEFAULT_CATEGORY_ID);
+            mCurrentCategoryId = savedInstanceState.getLong(SAVE_STATE_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID);
         } else {
             mCurrentCategoryId = SettingsDAO.getDefaultAlarmCategory(getPrefs());
         }
@@ -561,7 +558,7 @@ public final class AlarmFragment extends DeskClockFragment
 
                                 setSmoothScrollStableId(alarmId);
 
-                                if (mAreSortedByCategory && isCategoryMissing(mCurrentCategoryId, targetAlarm.categoryIds)) {
+                                if (mAreSortedByCategory && CategoryUtils.isCategoryMissing(mCurrentCategoryId, targetAlarm.categoryIds)) {
                                     selectAlarmTab(targetAlarm.categoryIds[0], false);
                                 } else if (mCursorLoader != null && mCursorLoader.isStarted()) {
                                     // We need to force a reload here to make sure we have the latest view
@@ -700,6 +697,8 @@ public final class AlarmFragment extends DeskClockFragment
 
         mBinding.alarmRecyclerView.setAdapter(null);
         mBinding.alarmCategoryTabs.clearOnTabSelectedListeners();
+
+        mDefaultTabIndicator = null;
 
         mBinding = null;
         mEmptyViewController = null;
@@ -845,6 +844,10 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onUpdateFabButtons(@NonNull ImageView left, @NonNull ImageView right) {
+        if (mBinding == null) {
+            return;
+        }
+
         if (mIsSearchMode) {
             left.setVisibility(INVISIBLE);
             right.setVisibility(INVISIBLE);
@@ -883,27 +886,9 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         if (mAreSortedByCategory && mAreCategoryNavigationButtonsDisplayed) {
-            left.setVisibility(VISIBLE);
-            right.setVisibility(VISIBLE);
-
-            left.setClickable(true);
-            left.setImageDrawable(AppCompatResources.getDrawable(requireContext(), R.drawable.ic_arrow_left));
-            left.setContentDescription(getString(R.string.previous_category_description));
-            left.setOnClickListener(v -> navigateCategory(false));
-            left.setOnLongClickListener(v -> {
-                CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), left.getContentDescription().toString(), true);
-                return true;
-            });
-
-            right.setClickable(true);
-            right.setImageDrawable(AppCompatResources.getDrawable(requireContext(), R.drawable.ic_arrow_right));
-            right.setContentDescription(getString(R.string.next_category_description));
-            right.setOnClickListener(v -> navigateCategory(true));
-            right.setOnLongClickListener(v -> {
-                CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), right.getContentDescription().toString(), true);
-                return true;
-            });
-
+            CategoryUtils.configureCategoryNavigationButtons(
+                requireContext(), left, right, mBinding.alarmCategoryTabs, getGeneralTypeface(), getDisplayMetrics()
+            );
             return;
         }
 
@@ -1031,6 +1016,13 @@ public final class AlarmFragment extends DeskClockFragment
         int targetNextAlarmVisibility = shouldShowNextAlarm ? VISIBLE : GONE;
         boolean nextAlarmWillChange = mBinding.nextAlarmTimeLayout.getVisibility() != targetNextAlarmVisibility;
 
+        // Determine the target visibility for the header container
+        int currentBannerVisibility = mBinding.alarmVolumeWarningBanner.volumeWarningBanner.getVisibility();
+        int effectiveBannerVisibility = bannerWillChange ? targetBannerVisibility : currentBannerVisibility;
+        boolean shouldShowHeader = (effectiveBannerVisibility == VISIBLE) || (targetNextAlarmVisibility == VISIBLE);
+        int targetHeaderVisibility = shouldShowHeader ? VISIBLE : GONE;
+        boolean headerWillChange = mBinding.alarmHeader.getVisibility() != targetHeaderVisibility;
+
         // Determine the target visibility for the tabs
         boolean shouldShowTabs = !mIsSearchMode && mAreSortedByCategory;
         int targetTabsVisibility = shouldShowTabs ? VISIBLE : GONE;
@@ -1047,7 +1039,7 @@ public final class AlarmFragment extends DeskClockFragment
 
         Transition transitionToTrack = null;
 
-        if (bannerWillChange || nextAlarmWillChange || tabsWillChange || emptyStateWillChange) {
+        if (bannerWillChange || nextAlarmWillChange || headerWillChange || tabsWillChange || emptyStateWillChange) {
             if (canAnimate) {
                 // Exclude children to prevent TransitionManager from interfering with
                 // internal updates like RecyclerView item resizing (Switch toggles)
@@ -1080,7 +1072,7 @@ public final class AlarmFragment extends DeskClockFragment
                     fade.addTarget(mBinding.addCategoryButton);
                 }
 
-                if (bannerWillChange || nextAlarmWillChange || tabsWillChange) {
+                if (bannerWillChange || nextAlarmWillChange || headerWillChange || tabsWillChange) {
                     combinedTransition.addTransition(fade);
                     combinedTransition.addTransition(new ChangeBounds());
                 }
@@ -1095,6 +1087,9 @@ public final class AlarmFragment extends DeskClockFragment
             }
             if (nextAlarmWillChange) {
                 mBinding.nextAlarmTimeLayout.setVisibility(targetNextAlarmVisibility);
+            }
+            if (headerWillChange) {
+                mBinding.alarmHeader.setVisibility(targetHeaderVisibility);
             }
             if (tabsWillChange) {
                 mBinding.alarmCategoryTabsContainer.setVisibility(targetTabsVisibility);
@@ -1124,6 +1119,27 @@ public final class AlarmFragment extends DeskClockFragment
                     mIsUiTransitioning = false;
                 }
             });
+        }
+
+        updateRecyclerViewTopPadding(shouldShowTabs || shouldShowHeader);
+    }
+
+    private void updateRecyclerViewTopPadding(boolean hasTopContent) {
+        if (mBinding == null) {
+            return;
+        }
+
+        int targetTopPadding = hasTopContent
+            ? (int) dpToPx(10, getScreenConfig().metrics())
+            : 0;
+
+        if (mBinding.alarmRecyclerView.getPaddingTop() != targetTopPadding) {
+            mBinding.alarmRecyclerView.setPadding(
+                mBinding.alarmRecyclerView.getPaddingLeft(),
+                targetTopPadding,
+                mBinding.alarmRecyclerView.getPaddingRight(),
+                mBinding.alarmRecyclerView.getPaddingBottom()
+            );
         }
     }
 
@@ -1358,7 +1374,9 @@ public final class AlarmFragment extends DeskClockFragment
                         // If the deleted category was the default one, reset to "Default".
                         long defaultStartupCategoryId = SettingsDAO.getDefaultAlarmCategory(getPrefs());
                         if (defaultStartupCategoryId == categoryId) {
-                            getPrefs().edit().putString(KEY_DEFAULT_ALARM_CATEGORY, String.valueOf(Alarm.DEFAULT_CATEGORY_ID)).apply();
+                            getPrefs().edit()
+                                .putString(KEY_DEFAULT_ALARM_CATEGORY, String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID))
+                                .apply();
                         }
 
                         List<Alarm> alarmsToUpdate = Alarm.getAlarmsByCategory(appContext.getContentResolver(), categoryId);
@@ -1386,7 +1404,7 @@ public final class AlarmFragment extends DeskClockFragment
                         }
 
                         // Return to the "Default" category
-                        mCurrentCategoryId = Alarm.DEFAULT_CATEGORY_ID;
+                        mCurrentCategoryId = CategoryUtils.DEFAULT_CATEGORY_ID;
                     }
 
                     // Refresh the interface
@@ -1407,40 +1425,15 @@ public final class AlarmFragment extends DeskClockFragment
 
     private void reloadAlarmCategoryTabs() {
         if (!mAreSortedByCategory) {
-            mBinding.addCategoryButton.setVisibility(GONE);
-            mBinding.alarmCategoryTabsContainer.setVisibility(GONE);
-            mBinding.alarmCategoryTabs.clearOnTabSelectedListeners();
-
-            mBinding.alarmRecyclerView.setPadding(
-                mBinding.alarmRecyclerView.getPaddingLeft(),
-                0,
-                mBinding.alarmRecyclerView.getPaddingRight(),
-                mBinding.alarmRecyclerView.getPaddingBottom()
+            CategoryUtils.hideCategoryTabs(
+                mBinding.addCategoryButton, mBinding.alarmCategoryTabsContainer, mBinding.alarmCategoryTabs, mBinding.alarmRecyclerView
             );
-
-            mBinding.alarmRecyclerView.scrollToPosition(0);
-
             return;
         }
 
-        mBinding.alarmCategoryTabsContainer.setVisibility(VISIBLE);
-
-        mBinding.addCategoryButton.setVisibility(VISIBLE);
-        mBinding.addCategoryButton.setOnClickListener(v -> showCreateAlarmCategoryDialog());
-        mBinding.addCategoryButton.setOnLongClickListener(v -> {
-            CustomTooltip.showAbove(
-                v, getGeneralTypeface(), getDisplayMetrics(), getString(R.string.add_category_description), false);
-            return true;
-        });
-
-        mBinding.alarmRecyclerView.setPadding(
-            mBinding.alarmRecyclerView.getPaddingLeft(),
-            (int) dpToPx(10, getDisplayMetrics()),
-            mBinding.alarmRecyclerView.getPaddingRight(),
-            mBinding.alarmRecyclerView.getPaddingBottom()
+        CategoryUtils.prepareCategoryTabsHeader(requireContext(), getParentFragmentManager(), mBinding.addCategoryButton,
+            mBinding.alarmCategoryTabsContainer, mBinding.alarmRecyclerView, getGeneralTypeface(), getDisplayMetrics(), false
         );
-
-        mBinding.alarmRecyclerView.scrollToPosition(0);
 
         Context appContext = requireContext().getApplicationContext();
         ContentResolver cr = appContext.getContentResolver();
@@ -1453,162 +1446,13 @@ public final class AlarmFragment extends DeskClockFragment
                     return;
                 }
 
-                // Set margin for the "Add category" button
-                boolean isLandscapePhone = isLandscape() && !isTablet();
-                int margin = (int) dpToPx(10, getDisplayMetrics());
-                int endMargin = isLandscapePhone ? getFabClearancePx() + margin : margin;
-
-                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mBinding.addCategoryButton.getLayoutParams();
-                params.setMarginEnd(endMargin);
-                mBinding.addCategoryButton.setLayoutParams(params);
-
-                configureTabContainer();
-
-                mBinding.alarmCategoryTabs.clearOnTabSelectedListeners();
-                mBinding.alarmCategoryTabs.removeAllTabs();
-
-                // Add "Default" tab
-                TabLayout.Tab defaultTab = mBinding.alarmCategoryTabs.newTab()
-                    .setText(getString(R.string.label_default))
-                    .setTag(Alarm.DEFAULT_CATEGORY_ID);
-
-                configureTabBackground(defaultTab);
-
-                boolean isDefaultSelected = (mCurrentCategoryId == Alarm.DEFAULT_CATEGORY_ID);
-
-                mBinding.alarmCategoryTabs.addTab(defaultTab, isDefaultSelected);
-
-                updateTabTypeface(defaultTab, isDefaultSelected);
-
-                setCustomTabTooltip(defaultTab);
-
-                // Add tabs created by the user
-                for (Map.Entry<Long, String> entry : categories.entrySet()) {
-                    long id = entry.getKey();
-                    String name = entry.getValue();
-
-                    TabLayout.Tab tab = mBinding.alarmCategoryTabs.newTab().setText(name).setTag(id);
-                    boolean isSelected = (mCurrentCategoryId == id);
-
-                    configureTabBackground(tab);
-                    mBinding.alarmCategoryTabs.addTab(tab, isSelected);
-                    updateTabTypeface(tab, isSelected);
-                    setCustomTabTooltip(tab);
-                }
-
-                mBinding.alarmCategoryTabs.addOnTabSelectedListener(mAlarmTabListener);
-
-                mBinding.alarmCategoryTabs.post(() -> {
-                    int selectedPos = mBinding.alarmCategoryTabs.getSelectedTabPosition();
-
-                    if (selectedPos > 0) {
-                        mBinding.alarmCategoryTabs.setScrollPosition(selectedPos, 0f, true);
-                    }
-                });
+                CategoryUtils.populateCategoryTabs(requireContext(), mBinding.alarmCategoryTabs, mDefaultTabIndicator,
+                    mBinding.alarmCategoryTabsContainer, mBinding.addCategoryButton, categories, mCurrentCategoryId, getCardStyleConfig(),
+                    getGeneralBoldTypeface(), getGeneralTypeface(), getDisplayMetrics(), isLandscape() && !isTablet(),
+                    getFabClearancePx(), mAlarmTabListener
+                );
             });
         });
-    }
-
-    private void configureTabContainer() {
-        if (mDefaultTabIndicator == null) {
-            mDefaultTabIndicator = mBinding.alarmCategoryTabs.getTabSelectedIndicator();
-        }
-
-        if (!mCardStyle.isBackgroundDisplayed() && !mCardStyle.isBorderDisplayed()) {
-            mBinding.alarmCategoryTabsContainer.setStrokeWidth(0);
-            mBinding.alarmCategoryTabsContainer.setRadius(0);
-            mBinding.alarmCategoryTabs.setSelectedTabIndicator(mDefaultTabIndicator);
-        } else {
-            mBinding.alarmCategoryTabsContainer.setStrokeWidth((int) dpToPx(1, getDisplayMetrics()));
-            mBinding.alarmCategoryTabsContainer.setRadius(dpToPx(200, getDisplayMetrics()));
-            mBinding.alarmCategoryTabs.setSelectedTabIndicator(null);
-        }
-    }
-
-    private void configureTabBackground(TabLayout.Tab tab) {
-        if (mCardStyle.isBackgroundDisplayed()) {
-            if (mCardStyle.isBorderDisplayed()) {
-                tab.view.setBackgroundResource(R.drawable.bg_tab_fill_outline);
-            } else {
-                tab.view.setBackgroundResource(R.drawable.bg_tab_fill);
-            }
-        } else {
-            if (mCardStyle.isBorderDisplayed()) {
-                tab.view.setBackgroundResource(R.drawable.bg_tab_outline);
-            } else {
-                tab.view.setBackgroundResource(R.drawable.bg_tab_transparent);
-            }
-        }
-    }
-
-    private void updateTabTypeface(TabLayout.Tab tab, boolean isSelected) {
-        if (tab == null) {
-            return;
-        }
-
-        Typeface typeface = isSelected ? getGeneralBoldTypeface() : getGeneralTypeface();
-
-        for (int i = 0; i < tab.view.getChildCount(); i++) {
-            View child = tab.view.getChildAt(i);
-            if (child instanceof TextView textView) {
-                textView.setTypeface(typeface);
-                break;
-            }
-        }
-    }
-
-    private void setCustomTabTooltip(TabLayout.Tab tab) {
-        if (tab == null) {
-            return;
-        }
-
-        CharSequence nativeText = tab.getContentDescription();
-        if (TextUtils.isEmpty(nativeText)) {
-            nativeText = tab.getText();
-        }
-
-        final String tooltipText = nativeText != null ? nativeText.toString() : "";
-
-        TooltipCompat.setTooltipText(tab.view, null);
-
-        tab.view.setOnLongClickListener(v -> {
-            if (!tooltipText.isEmpty()) {
-                CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), tooltipText, false);
-            }
-
-            return true;
-        });
-    }
-
-    private void showCreateAlarmCategoryDialog() {
-        CategoryDialogFragment dialog = CategoryDialogFragment.newInstance();
-        CategoryDialogFragment.show(getParentFragmentManager(), dialog);
-    }
-
-    private void navigateCategory(boolean forward) {
-        if (mBinding == null) {
-            return;
-        }
-
-        int tabCount = mBinding.alarmCategoryTabs.getTabCount();
-        if (tabCount <= 1) {
-            return;
-        }
-
-        int currentPos = mBinding.alarmCategoryTabs.getSelectedTabPosition();
-        int targetPos = forward ? (currentPos + 1) : (currentPos - 1);
-
-        // Infinite loop
-        if (targetPos >= tabCount) {
-            targetPos = 0;
-        } else if (targetPos < 0) {
-            targetPos = tabCount - 1;
-        }
-
-        TabLayout.Tab targetTab = mBinding.alarmCategoryTabs.getTabAt(targetPos);
-        if (targetTab != null) {
-            targetTab.select();
-        }
     }
 
     private void selectAlarmTab(long targetCategoryId) {
@@ -1626,47 +1470,11 @@ public final class AlarmFragment extends DeskClockFragment
             mBinding.alarmRecyclerView.setAlpha(1f);
         }
 
-        for (int i = 0; i < mBinding.alarmCategoryTabs.getTabCount(); i++) {
-            TabLayout.Tab tab = mBinding.alarmCategoryTabs.getTabAt(i);
-
-            if (tab != null) {
-                Object tag = tab.getTag();
-                if (tag instanceof Long && (Long) tag == targetCategoryId) {
-                    if (!tab.isSelected()) {
-                        tab.select();
-                    } else {
-                        updateTabTypeface(tab, true);
-                    }
-
-                    if (!animate) {
-                        final int selectedPos = i;
-                        mBinding.alarmCategoryTabs.post(() -> {
-                            if (mBinding != null) {
-                                mBinding.alarmCategoryTabs.setScrollPosition(selectedPos, 0f, true);
-                            }
-                        });
-                    }
-                    break;
-                }
-            }
-        }
+        CategoryUtils.selectTab(mBinding.alarmCategoryTabs, targetCategoryId, getGeneralBoldTypeface(), getGeneralTypeface(), !animate);
 
         if (!animate) {
             mCursorLoader = LoaderManager.getInstance(this).restartLoader(0, null, this);
         }
-    }
-
-    private boolean isCategoryMissing(long categoryId, long[] alarmCategoryIds) {
-        if (alarmCategoryIds == null) {
-            return true;
-        }
-
-        for (long id : alarmCategoryIds) {
-            if (id == categoryId)
-                return false;
-        }
-
-        return true;
     }
 
     /**
@@ -1882,47 +1690,16 @@ public final class AlarmFragment extends DeskClockFragment
     }
 
     private void updateCategoryBadges(@Nullable Map<Long, Integer> activeAlarmsCount) {
-        int tabPadding = (int) dpToPx(16, getDisplayMetrics());
-
-        if (!mIsEnabledAlarmBadgeDisplayed) {
-            if (mBinding != null) {
-                for (int i = 0; i < mBinding.alarmCategoryTabs.getTabCount(); i++) {
-                    TabLayout.Tab tab = mBinding.alarmCategoryTabs.getTabAt(i);
-                    if (tab != null) {
-                        tab.removeBadge();
-                        tab.view.setPaddingRelative(tabPadding, 0, tabPadding, 0);
-                    }
-                }
-            }
-
+        if (mBinding == null || !isAdded() || !mAreSortedByCategory) {
             return;
         }
 
-        for (int i = 0; i < mBinding.alarmCategoryTabs.getTabCount(); i++) {
-            TabLayout.Tab tab = mBinding.alarmCategoryTabs.getTabAt(i);
-            int paddingEnd = (int) dpToPx(30, getDisplayMetrics());
-
-            if (tab != null && tab.getTag() instanceof Long) {
-                long categoryId = (Long) tab.getTag();
-
-                if (activeAlarmsCount != null) {
-                    Integer count = activeAlarmsCount.get(categoryId);
-
-                    if (count != null && count > 0) {
-                        tab.view.setPaddingRelative(tabPadding, 0, paddingEnd, 0);
-
-                        BadgeDrawable badge = tab.getOrCreateBadge();
-                        badge.setNumber(count);
-
-                        int horizontalOffset = (int) dpToPx(4, getDisplayMetrics());
-                        badge.setHorizontalOffset(-horizontalOffset);
-                    } else {
-                        tab.removeBadge();
-                        tab.view.setPaddingRelative(tabPadding, 0, tabPadding, 0);
-                    }
-                }
-            }
-        }
+        CategoryUtils.updateCategoryBadges(
+            mBinding.alarmCategoryTabs,
+            getDisplayMetrics(),
+            activeAlarmsCount,
+            mIsEnabledAlarmBadgeDisplayed
+        );
     }
 
     /**
@@ -2047,7 +1824,7 @@ public final class AlarmFragment extends DeskClockFragment
      * <p>It handles potential race conditions between the database Loader and the async callback.</p>
      */
     public void setPendingAlarmToEdit(@NonNull Alarm newAlarm) {
-        if (isCategoryMissing(mCurrentCategoryId, newAlarm.categoryIds)) {
+        if (CategoryUtils.isCategoryMissing(mCurrentCategoryId, newAlarm.categoryIds)) {
             selectAlarmTab(newAlarm.categoryIds[0]);
         }
 
@@ -2166,12 +1943,6 @@ public final class AlarmFragment extends DeskClockFragment
     }
 
     private void refreshSettings() {
-        mCardStyle = new UiConfig.CardStyle(
-            SettingsDAO.isCardBackgroundDisplayed(getPrefs()),
-            SettingsDAO.isCardBorderDisplayed(getPrefs()),
-            SettingsDAO.getDarkMode(getPrefs()).equals(AMOLED_DARK_MODE)
-        );
-
         String newFontPath = SettingsDAO.getAlarmFont(getPrefs());
 
         if (!Objects.equals(mAlarmFontPath, newFontPath)) {
