@@ -10,9 +10,6 @@ import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_IDS;
 import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_TITLE;
 import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_URI;
 import static com.best.deskclock.data.SettingsDAO.KEY_SELECTED_ALARM_RINGTONE_URI;
-import static com.best.deskclock.data.TimerDAO.STATE;
-import static com.best.deskclock.data.TimerDAO.TIMER_IDS;
-import static com.best.deskclock.data.TimerDAO.TIMER_RINGTONE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ALARM_BACKGROUND_IMAGE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_MATH_HARDNESS_LEVEL;
@@ -43,6 +40,7 @@ import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.utils.AlarmUtils;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.Utils;
@@ -91,6 +89,7 @@ public class BackupAndRestoreManager {
         Map<String, Integer> ints = new HashMap<>();
         Map<String, Long> longs = new HashMap<>();
         Set<String> timerIds = prefs.getStringSet(TIMER_IDS, Collections.emptySet());
+        Set<String> timerCategoryIds = prefs.getStringSet(TIMER_CATEGORY_IDS, Collections.emptySet());
         Set<String> visibleTabs = SettingsDAO.getVisibleTabs(prefs);
 
         for (Map.Entry<String, ?> entry : settings.entrySet()) {
@@ -178,6 +177,9 @@ public class BackupAndRestoreManager {
         // Convert the Map of timers IDs to a JSONArray
         jsonObject.put("Timers IDs", new JSONArray(timerIds));
 
+        // Convert the Map of timers category IDs to a JSONArray
+        jsonObject.put("Timers category IDs", new JSONArray(timerCategoryIds));
+
         // Convert the alarms to a JSONArray
         JSONArray alarmsArray = new JSONArray();
         JSONArray alarmsWithDateArray = new JSONArray();
@@ -241,7 +243,7 @@ public class BackupAndRestoreManager {
                     categoryIdsArray.put(id);
                 }
             } else {
-                categoryIdsArray.put(Alarm.DEFAULT_CATEGORY_ID);
+                categoryIdsArray.put(CategoryUtils.DEFAULT_CATEGORY_ID);
             }
             alarmObject.put("categoryIds", categoryIdsArray);
 
@@ -398,6 +400,37 @@ public class BackupAndRestoreManager {
             editor.putStringSet(TIMER_IDS, timerIds);
         }
 
+        if (jsonObject.has("Timers category IDs")) {
+            JSONArray timerCategoryIdsArray = jsonObject.getJSONArray("Timers category IDs");
+            Set<String> timerCategoryIds = new HashSet<>();
+            long maxCategoryId = CategoryUtils.DEFAULT_CATEGORY_ID;
+
+            for (int i = 0; i < timerCategoryIdsArray.length(); i++) {
+                String idStr = timerCategoryIdsArray.getString(i);
+                timerCategoryIds.add(idStr);
+                try {
+                    long id = Long.parseLong(idStr);
+                    if (id > maxCategoryId) {
+                        maxCategoryId = id;
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+
+            if (timerCategoryIds.isEmpty()) {
+                editor.remove(TIMER_CATEGORY_IDS);
+            } else {
+                editor.putStringSet(TIMER_CATEGORY_IDS, timerCategoryIds);
+
+                // Ensure the auto-increment counter never collides with an imported ID
+                long currentNextId = longs.optLong(NEXT_TIMER_CATEGORY_ID, 1L);
+                if (currentNextId <= maxCategoryId) {
+                    editor.putLong(NEXT_TIMER_CATEGORY_ID, maxCategoryId + 1L);
+                }
+            }
+        } else {
+            editor.remove(TIMER_CATEGORY_IDS);
+        }
+
         editor.commit();
 
         final ContentResolver contentResolver = context.getContentResolver();
@@ -409,7 +442,7 @@ public class BackupAndRestoreManager {
         }
 
         Map<Long, Long> categoryIdMapping = new HashMap<>();
-        categoryIdMapping.put(Alarm.DEFAULT_CATEGORY_ID, Alarm.DEFAULT_CATEGORY_ID);
+        categoryIdMapping.put(CategoryUtils.DEFAULT_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID);
 
         if (jsonObject.has("Alarm categories")) {
             JSONArray categoriesArray = jsonObject.getJSONArray("Alarm categories");
@@ -509,7 +542,7 @@ public class BackupAndRestoreManager {
         String mathHardnessLevel = alarmObject.optString("mathHardnessLevel", DEFAULT_MATH_HARDNESS_LEVEL);
         boolean lock = alarmObject.optBoolean("lock", false);
         String timeZone = alarmObject.optString("timeZone", "");
-        long[] categoryIds = new long[]{Alarm.DEFAULT_CATEGORY_ID};
+        long[] categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
         JSONArray catIdsArray = alarmObject.optJSONArray("categoryIds");
         String taskName = alarmObject.optString("taskName", "");
         String taskUrl = alarmObject.optString("taskUrl", "");
@@ -521,12 +554,12 @@ public class BackupAndRestoreManager {
             List<Long> mappedIds = new ArrayList<>();
 
             for (int i = 0; i < catIdsArray.length(); i++) {
-                long oldId = catIdsArray.optLong(i, Alarm.DEFAULT_CATEGORY_ID);
+                long oldId = catIdsArray.optLong(i, CategoryUtils.DEFAULT_CATEGORY_ID);
 
                 if (categoryIdMapping.containsKey(oldId)) {
                     mappedIds.add(categoryIdMapping.get(oldId));
                 } else {
-                    mappedIds.add(Alarm.DEFAULT_CATEGORY_ID);
+                    mappedIds.add(CategoryUtils.DEFAULT_CATEGORY_ID);
                 }
             }
 

@@ -33,6 +33,21 @@ public class TimerSettings {
     /** True if the visual state indicator (showing whether the timer is running/paused) is visible. */
     public boolean isIndicatorStateDisplay;
 
+    /** True if the timers are sorted by categories. */
+    public boolean areTimersSortedByCategory;
+
+    /** True if the view should automatically switch to a newly created timer category. */
+    public boolean shouldSwitchToNewTimerCategory;
+
+    /** True if a badge showing the number of active timers is displayed on category tabs. */
+    public boolean isActiveTimerBadgeDisplayed;
+
+    /** True if timers belonging to a category are deleted when that category is removed. */
+    public boolean areTimersDeletedWithCategory;
+
+    /** True if left and right navigation buttons are displayed to cycle through category tabs. */
+    public boolean areCategoryNavigationButtonsDisplayed;
+
     // --- Indicator colors ---
 
     /** The color representing a paused timer. */

@@ -132,11 +132,6 @@ public class PreferencesDefaultValues {
     public static final String SORT_ALARM_MANUALLY = "5";
     public static final boolean DEFAULT_DISPLAY_ENABLED_ALARMS_FIRST = false;
     public static final boolean DEFAULT_DISPLAY_LOCKED_ALARMS_FIRST = false;
-    public static final boolean DEFAULT_ENABLE_ALARM_SORTING_BY_CATEGORY = false;
-    public static final boolean DEFAULT_SWITCH_TO_NEW_CATEGORY = true;
-    public static final boolean DEFAULT_DISPLAY_ENABLED_ALARM_BADGE = false;
-    public static final boolean DEFAULT_DELETE_ALARMS_WITH_CATEGORY = false;
-    public static final boolean DEFAULT_DISPLAY_CATEGORY_NAVIGATION_BUTTONS = true;
     public static final String VISIBLE_SCHEDULE_ALARM = "schedule_alarm";
     public static final String VISIBLE_PAUSE_ALARM = "pause_alarm";
     public static final String VISIBLE_TIME_ZONE = "time_zone";
@@ -316,6 +311,11 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_PROXIMITY_SENSOR = false;
     public static final boolean DEFAULT_LIVE_UPDATE_NOTIFICATIONS = false;
     public static final boolean DEFAULT_METRIC_NOTIFICATIONS = false;
+    public static final boolean DEFAULT_ENABLE_SORTING_BY_CATEGORY = false;
+    public static final boolean DEFAULT_SWITCH_TO_NEW_CATEGORY = true;
+    public static final boolean DEFAULT_DISPLAY_ITEM_BADGE = false;
+    public static final boolean DEFAULT_DELETE_ITEMS_WITH_CATEGORY = false;
+    public static final boolean DEFAULT_DISPLAY_CATEGORY_NAVIGATION_BUTTONS = true;
 
     // Permission management
     public static final boolean DEFAULT_ENABLE_FOREGROUND_SERVICE = false;

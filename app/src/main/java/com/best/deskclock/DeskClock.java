@@ -736,18 +736,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             }
         });
 
-        mBinding.leftButton.setOnLongClickListener(v -> {
-            CustomTooltip.showAbove(
-                v, mGeneralTypeface, getDisplayMetrics(), mBinding.leftButton.getContentDescription().toString(), true);
-            return true;
-        });
-
-        mBinding.rightButton.setOnLongClickListener(v -> {
-            CustomTooltip.showAbove(
-                v, mGeneralTypeface, getDisplayMetrics(), mBinding.rightButton.getContentDescription().toString(), true);
-            return true;
-        });
-
         final long duration = AnimatorUtils.SHORT_ANIMATION_DURATION;
 
         final ValueAnimator hideFabAnimation = getScaleAnimator(mBinding.fab, 1f, 0f);

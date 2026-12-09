@@ -28,11 +28,13 @@ import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
+import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
+import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.DialogEditTextBinding;
-import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
@@ -41,16 +43,15 @@ import com.google.android.material.color.MaterialColors;
 import java.util.Objects;
 
 /**
- * DialogFragment to edit, rename or delete the category where the alarm is stored.
+ * DialogFragment to edit, rename or delete a category for alarms and timers.
  */
 public class CategoryDialogFragment extends DialogFragment {
 
-    /**
-     * The tag that identifies instances of {@link CategoryDialogFragment} in the fragment manager.
-     */
     public static final String TAG = "category_dialog";
 
+
     public static final String REQUEST_KEY = "category_request_key";
+    public static final String REQUEST_KEY_TIMER = "timer_category_request_key";
     public static final String RESULT_CATEGORY_ID = "result_category_id";
     public static final String RESULT_CATEGORY_NAME = "result_category_name";
     public static final String RESULT_ACTION = "result_action";
@@ -60,9 +61,11 @@ public class CategoryDialogFragment extends DialogFragment {
 
     private static final String ARG_CATEGORY_ID = "arg_category_id";
     private static final String ARG_CATEGORY_NAME = "arg_category_name";
+    private static final String ARG_IS_TIMER = "arg_is_timer";
 
     private DialogEditTextBinding mBinding;
 
+    private boolean mIsTimer;
     private long mCategoryId;
     private String mOriginalCategoryName = "";
     private Button mPositiveButton;
@@ -73,18 +76,19 @@ public class CategoryDialogFragment extends DialogFragment {
      * Creates a new instance to create a new category.
      */
     @NonNull
-    public static CategoryDialogFragment newInstance() {
-        return newInstance(-1, "");
+    public static CategoryDialogFragment newInstance(boolean isTimer) {
+        return newInstance(-1, "", isTimer);
     }
 
     /**
      * Creates a new instance to rename or delete an existing category.
      */
     @NonNull
-    public static CategoryDialogFragment newInstance(long categoryId, @NonNull String categoryName) {
+    public static CategoryDialogFragment newInstance(long categoryId, @NonNull String categoryName, boolean isTimer) {
         final Bundle args = new Bundle();
         args.putLong(ARG_CATEGORY_ID, categoryId);
         args.putString(ARG_CATEGORY_NAME, categoryName);
+        args.putBoolean(ARG_IS_TIMER, isTimer);
 
         final CategoryDialogFragment frag = new CategoryDialogFragment();
         frag.setArguments(args);
@@ -113,13 +117,14 @@ public class CategoryDialogFragment extends DialogFragment {
         final Bundle args = requireArguments();
         mCategoryId = args.getLong(ARG_CATEGORY_ID, -1);
         mOriginalCategoryName = args.getString(ARG_CATEGORY_NAME, "");
+        mIsTimer = args.getBoolean(ARG_IS_TIMER, false);
 
         String currentName = mOriginalCategoryName;
         if (savedInstanceState != null) {
             currentName = savedInstanceState.getString(ARG_CATEGORY_NAME, currentName);
         }
 
-        final boolean isEditing = mCategoryId > Alarm.DEFAULT_CATEGORY_ID;
+        final boolean isEditing = mCategoryId > CategoryUtils.DEFAULT_CATEGORY_ID;
         final CharSequence title = getString(isEditing ? R.string.rename_category : R.string.create_category);
 
         mBinding = DialogEditTextBinding.inflate(getLayoutInflater());
@@ -205,17 +210,21 @@ public class CategoryDialogFragment extends DialogFragment {
         result.putLong(RESULT_CATEGORY_ID, mCategoryId);
         result.putString(RESULT_CATEGORY_NAME, name);
         result.putInt(RESULT_ACTION, ACTION_SAVE);
-        getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+        getParentFragmentManager().setFragmentResult(getRequestKey(), result);
     }
 
     private void deleteCategory() {
         Bundle result = new Bundle();
         result.putLong(RESULT_CATEGORY_ID, mCategoryId);
         result.putInt(RESULT_ACTION, ACTION_DELETE);
-        getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+        getParentFragmentManager().setFragmentResult(getRequestKey(), result);
     }
 
-    private void checkInputState(String name) {
+    private String getRequestKey() {
+        return mIsTimer ? REQUEST_KEY_TIMER : REQUEST_KEY;
+    }
+
+    private void checkInputState(@NonNull String name) {
         String trimmedName = name.trim();
 
         if (trimmedName.isEmpty()) {
@@ -233,6 +242,16 @@ public class CategoryDialogFragment extends DialogFragment {
 
         if (trimmedName.equalsIgnoreCase(getString(R.string.label_default))) {
             updateDialogForInvalidInput();
+            return;
+        }
+
+        if (mIsTimer) {
+            if (doesTimerCategoryExist(trimmedName)) {
+                updateDialogForInvalidInput();
+            } else {
+                updateDialogForValidInput();
+            }
+
             return;
         }
 
@@ -260,7 +279,7 @@ public class CategoryDialogFragment extends DialogFragment {
         });
     }
 
-    private boolean isNameDuplicateSync(String name) {
+    private boolean isNameDuplicateSync(@NonNull String name) {
         if (name.equalsIgnoreCase(mOriginalCategoryName.trim())) {
             return false;
         }
@@ -269,10 +288,24 @@ public class CategoryDialogFragment extends DialogFragment {
             return true;
         }
 
+        if (mIsTimer) {
+            return doesTimerCategoryExist(name);
+        }
+
         return doesCategoryExistInDb(requireContext().getContentResolver(), name);
     }
 
-    private boolean doesCategoryExistInDb(ContentResolver cr, String name) {
+    private boolean doesTimerCategoryExist(@NonNull String name) {
+        for (TimerCategory category : DataModel.getDataModel().getTimerCategories()) {
+            if (category.id() != mCategoryId && category.name().equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean doesCategoryExistInDb(@NonNull ContentResolver cr, @NonNull String name) {
         try (Cursor cursor = cr.query(
             ClockContract.CategoryColumns.CONTENT_URI,
             new String[]{ClockContract.CategoryColumns._ID},
@@ -321,7 +354,7 @@ public class CategoryDialogFragment extends DialogFragment {
 
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
-            final boolean isEditing = mCategoryId > Alarm.DEFAULT_CATEGORY_ID;
+            final boolean isEditing = mCategoryId > CategoryUtils.DEFAULT_CATEGORY_ID;
 
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 AppCompatResources.getDrawable(requireContext(),
