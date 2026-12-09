@@ -52,6 +52,7 @@ import com.best.deskclock.timer.BaseTimerItem;
 import com.best.deskclock.timer.TimerItem;
 import com.best.deskclock.timer.TimerItemCompact;
 import com.best.deskclock.uidata.UiConfig;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
@@ -142,7 +143,8 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
             DEFAULT_VIBRATION_PATTERN,
             false,
             false,
-            false
+            false,
+            new long[]{CategoryUtils.DEFAULT_CATEGORY_ID}
         );
 
         // Add dummy timer to view

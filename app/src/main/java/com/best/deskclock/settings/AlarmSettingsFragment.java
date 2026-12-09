@@ -63,6 +63,7 @@ import com.best.deskclock.settings.custompreference.VibrationStartDelayPreferenc
 import com.best.deskclock.settings.custompreference.VolumeCrescendoDurationPreference;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.uicomponents.toast.CustomToast;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
@@ -784,9 +785,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             case KEY_SHAKE_INTENSITY -> mHasAccelerometer && !mShakeActionPref.getValue().equals(mActionNothing);
 
             case KEY_DEFAULT_ALARM_CATEGORY -> {
-                boolean hasCustomCategories = mDefaultCategoryPref != null
-                    && mDefaultCategoryPref.getEntries() != null
-                    && mDefaultCategoryPref.getEntries().length > 1;
+                boolean hasCustomCategories = mDefaultCategoryPref.getEntries() != null && mDefaultCategoryPref.getEntries().length > 1;
                 yield mEnableAlarmSortingByCategoryPref.isChecked() && hasCustomCategories;
             }
 
@@ -940,7 +939,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
             // Add the "Default" category in the first position
             entriesList.add(appContext.getString(R.string.label_default));
-            valuesList.add(String.valueOf(Alarm.DEFAULT_CATEGORY_ID));
+            valuesList.add(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
 
             // Retrieve custom categories
             try (Cursor cursor = cr.query(
@@ -980,7 +979,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     }
 
                     if (!valueExists) {
-                        mDefaultCategoryPref.setValue(String.valueOf(Alarm.DEFAULT_CATEGORY_ID));
+                        mDefaultCategoryPref.setValue(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
                     }
 
                     if (mEnableAlarmSortingByCategoryPref.isChecked()) {

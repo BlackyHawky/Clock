@@ -23,7 +23,7 @@ import androidx.annotation.NonNull;
 
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.TimerDAO;
+import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 
@@ -102,9 +102,9 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
         for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
             String oldKey = entry.getKey();
 
-            if (oldKey.startsWith("delete_after_use_") && !oldKey.startsWith(TimerDAO.DELETE_AFTER_USE)) {
+            if (oldKey.startsWith("delete_after_use_") && !oldKey.startsWith(PreferencesKeys.DELETE_AFTER_USE)) {
                 String timerId = oldKey.replace("delete_after_use_", "");
-                String newKey = TimerDAO.DELETE_AFTER_USE + timerId;
+                String newKey = PreferencesKeys.DELETE_AFTER_USE + timerId;
                 boolean oldValue = prefs.getBoolean(oldKey, false);
 
                 // Migrate values
@@ -113,9 +113,9 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
                 // Delete the old keys
                 editor.remove(oldKey);
                 hasChanges = true;
-            } else if (oldKey.startsWith("timer_button_time") && !oldKey.startsWith(TimerDAO.BUTTON_TIME)) {
+            } else if (oldKey.startsWith("timer_button_time") && !oldKey.startsWith(PreferencesKeys.BUTTON_TIME)) {
                 String timerId = oldKey.replace("timer_button_time", "");
-                String newKey = TimerDAO.BUTTON_TIME + timerId;
+                String newKey = PreferencesKeys.BUTTON_TIME + timerId;
                 String oldTime = prefs.getString(oldKey, String.valueOf(SettingsDAO.getDefaultTimeToAddToTimer(prefs)));
 
                 // Migrate values

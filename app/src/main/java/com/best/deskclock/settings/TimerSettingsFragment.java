@@ -45,8 +45,10 @@ import androidx.preference.SwitchPreferenceCompat;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.base.BaseSettingsScreenFragment;
+import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Timer;
+import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.dialogfragment.AutoSilenceDurationDialogFragment;
 import com.best.deskclock.dialogfragment.TimerButtonDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
@@ -60,6 +62,7 @@ import com.best.deskclock.settings.custompreference.VibrationPatternPreference;
 import com.best.deskclock.settings.custompreference.VolumeCrescendoDurationPreference;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.uicomponents.toast.CustomToast;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.RingtoneUtils;
@@ -111,6 +114,12 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
     MultiSelectListPreference mFeaturesToDisplayPref;
     SwitchPreferenceCompat mSingleTimerModePref;
     ListPreference mSortTimerPref;
+    SwitchPreferenceCompat mEnableTimerSortingByCategoryPref;
+    ListPreference mDefaultCategoryPref;
+    SwitchPreferenceCompat mShouldSwitchToNewCategoryPref;
+    SwitchPreferenceCompat mDisplayActiveTimerBadgePref;
+    SwitchPreferenceCompat mDeleteTimersWithCategoryPref;
+    SwitchPreferenceCompat mDisplayCategoryNavigationButtonsPref;
     SwitchPreferenceCompat mTurnOnBackFlashForExpiredTimerPref;
     SwitchPreferenceCompat mTimerProximitySensorPref;
     SwitchPreferenceCompat mLiveUpdateNotificationsPref;
@@ -216,6 +225,12 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
         mFeaturesToDisplayPref = findPreference(KEY_TIMER_FEATURES_TO_DISPLAY);
         mSingleTimerModePref = findPreference(KEY_SINGLE_TIMER_MODE);
         mSortTimerPref = findPreference(KEY_SORT_TIMER);
+        mEnableTimerSortingByCategoryPref = findPreference(KEY_ENABLE_TIMER_SORTING_BY_CATEGORY);
+        mDefaultCategoryPref = findPreference(KEY_DEFAULT_TIMER_CATEGORY);
+        mShouldSwitchToNewCategoryPref = findPreference(KEY_SWITCH_TO_NEW_TIMER_CATEGORY);
+        mDisplayActiveTimerBadgePref = findPreference(KEY_DISPLAY_ACTIVE_TIMER_BADGE);
+        mDeleteTimersWithCategoryPref = findPreference(KEY_DELETE_TIMERS_WITH_CATEGORY);
+        mDisplayCategoryNavigationButtonsPref = findPreference(KEY_DISPLAY_TIMER_CATEGORY_NAVIGATION_BUTTONS);
         mTurnOnBackFlashForExpiredTimerPref = findPreference(KEY_TURN_ON_BACK_FLASH_FOR_EXPIRED_TIMER);
         mTimerProximitySensorPref = findPreference(KEY_ENABLE_TIMER_PROXIMITY_SENSOR);
         mLiveUpdateNotificationsPref = findPreference(KEY_TIMER_LIVE_UPDATE_NOTIFICATIONS);
@@ -371,7 +386,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                             timer.getVibrationPattern(),
                             timer.isFlashOn(),
                             timer.getTurnOffMedia(),
-                            timer.getDeleteAfterUse()
+                            timer.getDeleteAfterUse(),
+                            timer.getCategoryIds()
                         );
                     }
                 } else {
@@ -415,7 +431,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                             timer.getVibrationPattern(),
                             true,
                             timer.getTurnOffMedia(),
-                            timer.getDeleteAfterUse()
+                            timer.getDeleteAfterUse(),
+                            timer.getCategoryIds()
                         );
                     }
                 } else {
@@ -535,7 +552,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                                 newVibrationPattern,
                                 newFlash,
                                 newTurnOffMedia,
-                                newDeleteOccasional
+                                newDeleteOccasional,
+                                timer.getCategoryIds()
                             );
                         }
                     }
@@ -561,7 +579,9 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
             }
 
             case KEY_TIMER_SHAKE_ACTION, KEY_TIMER_VOLUME_BUTTONS_ACTION, KEY_TIMER_POWER_BUTTON_ACTION, KEY_TIMER_HEADPHONES_BUTTON_ACTION,
-                 KEY_TIMER_FLIP_ACTION, KEY_ENABLE_TIMER_PROXIMITY_SENSOR, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING ->
+                 KEY_ENABLE_TIMER_SORTING_BY_CATEGORY, KEY_SWITCH_TO_NEW_TIMER_CATEGORY, KEY_DISPLAY_ACTIVE_TIMER_BADGE,
+                 KEY_DELETE_TIMERS_WITH_CATEGORY, KEY_DISPLAY_TIMER_CATEGORY_NAVIGATION_BUTTONS, KEY_TIMER_FLIP_ACTION,
+                 KEY_ENABLE_TIMER_PROXIMITY_SENSOR, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
         }
 
@@ -642,7 +662,15 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_TIMER_SHAKE_INTENSITY -> mHasAccelerometer && mTimerShakeActionPref.isChecked();
 
-            case KEY_SORT_TIMER -> !mSingleTimerModePref.isChecked();
+            case KEY_TIMER_SORTING_CATEGORY -> !mSingleTimerModePref.isChecked();
+
+            case KEY_DEFAULT_TIMER_CATEGORY -> {
+                boolean hasCustomCategories = mDefaultCategoryPref.getEntries() != null && mDefaultCategoryPref.getEntries().length > 1;
+                yield mEnableTimerSortingByCategoryPref.isChecked() && hasCustomCategories;
+            }
+
+            case KEY_SWITCH_TO_NEW_TIMER_CATEGORY, KEY_DISPLAY_ACTIVE_TIMER_BADGE, KEY_DELETE_TIMERS_WITH_CATEGORY,
+                 KEY_DISPLAY_TIMER_CATEGORY_NAVIGATION_BUTTONS -> mEnableTimerSortingByCategoryPref.isChecked();
 
             case KEY_TURN_ON_BACK_FLASH_FOR_EXPIRED_TIMER -> mHasBackFlash;
 
@@ -727,6 +755,18 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
         mSortTimerPref.setOnPreferenceChangeListener(this);
         mSortTimerPref.setSummary(mSortTimerPref.getEntry());
 
+        mEnableTimerSortingByCategoryPref.setOnPreferenceChangeListener(this);
+
+        setupDefaultCategoryPref();
+
+        mShouldSwitchToNewCategoryPref.setOnPreferenceChangeListener(this);
+
+        mDisplayActiveTimerBadgePref.setOnPreferenceChangeListener(this);
+
+        mDeleteTimersWithCategoryPref.setOnPreferenceChangeListener(this);
+
+        mDisplayCategoryNavigationButtonsPref.setOnPreferenceChangeListener(this);
+
         mTurnOnBackFlashForExpiredTimerPref.setOnPreferenceChangeListener(this);
 
         mTimerProximitySensorPref.setOnPreferenceChangeListener(this);
@@ -738,6 +778,49 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
         mDisplayLowAlarmVolumeWarningPref.setOnPreferenceChangeListener(this);
 
         updateFeaturesSummaries(SettingsDAO.getTimerFeaturesToDisplay(getPrefs()));
+    }
+
+    private void setupDefaultCategoryPref() {
+        mDefaultCategoryPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+
+        List<TimerCategory> categories = DataModel.getDataModel().getTimerCategories();
+
+        List<CharSequence> entriesList = new ArrayList<>(categories.size() + 1);
+        List<CharSequence> valuesList = new ArrayList<>(categories.size() + 1);
+
+        // Add the "Default" category in the first position
+        entriesList.add(getString(R.string.label_default));
+        valuesList.add(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
+
+        // Add custom timer categories (already sorted by sortOrder)
+        for (TimerCategory category : categories) {
+            entriesList.add(category.name());
+            valuesList.add(String.valueOf(category.id()));
+        }
+
+        CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
+        CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
+
+        mDefaultCategoryPref.setEntries(entries);
+        mDefaultCategoryPref.setEntryValues(entryValues);
+
+        // If the category no longer exists, revert to "Default"
+        String currentValue = mDefaultCategoryPref.getValue();
+        boolean valueExists = false;
+        for (CharSequence value : entryValues) {
+            if (value.toString().equals(currentValue)) {
+                valueExists = true;
+                break;
+            }
+        }
+
+        if (!valueExists) {
+            mDefaultCategoryPref.setValue(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
+        }
+
+        if (mEnableTimerSortingByCategoryPref.isChecked()) {
+            invalidatePreferencesVisibility();
+        }
     }
 
     private void updateFeaturesSummaries(@NonNull Set<String> selectedFeatures) {
@@ -783,7 +866,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                                     timer.getVibrationPattern(),
                                     timer.isFlashOn(),
                                     timer.getTurnOffMedia(),
-                                    timer.getDeleteAfterUse()
+                                    timer.getDeleteAfterUse(),
+                                    timer.getCategoryIds()
                                 );
                             }
                         }
@@ -818,7 +902,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                                     timer.getVibrationPattern(),
                                     timer.isFlashOn(),
                                     timer.getTurnOffMedia(),
-                                    timer.getDeleteAfterUse()
+                                    timer.getDeleteAfterUse(),
+                                    timer.getCategoryIds()
                                 );
                             }
                         }
@@ -853,7 +938,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                                     newValue,
                                     timer.isFlashOn(),
                                     timer.getTurnOffMedia(),
-                                    timer.getDeleteAfterUse()
+                                    timer.getDeleteAfterUse(),
+                                    timer.getCategoryIds()
                                 );
                             }
                         }
@@ -901,7 +987,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                             timer.getVibrationPattern(),
                             timer.isFlashOn(),
                             timer.getTurnOffMedia(),
-                            timer.getDeleteAfterUse()
+                            timer.getDeleteAfterUse(),
+                            timer.getCategoryIds()
                         )
                 );
 
@@ -920,7 +1007,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
                             timer.getVibrationPattern(),
                             false,
                             timer.getTurnOffMedia(),
-                            timer.getDeleteAfterUse()
+                            timer.getDeleteAfterUse(),
+                            timer.getCategoryIds()
                         )
                 );
             }
@@ -989,6 +1077,8 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
 
                 getPrefs().edit().putBoolean(KEY_SINGLE_TIMER_MODE, newValue).apply();
                 mSingleTimerModePref.setChecked(newValue);
+
+                invalidatePreferencesVisibility();
 
                 mShowSingleTimerWarning = false;
             },

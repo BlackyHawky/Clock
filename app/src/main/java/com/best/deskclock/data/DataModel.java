@@ -383,20 +383,22 @@ public final class DataModel {
      * @param crescendoDuration the volume crescendo duration
      * @param isVibrate         {@code true} to enable vibration upon expiration, {@code false} otherwise
      * @param vibrationPattern  the vibration pattern
-     * @param isFlashOn         {@code true} tu turn on the flash upon expiration, {@code false} otherwise
-     * @param turnOffMedia      {@code true} to turn off media upon expiration, {@code false} otherwise.
+     * @param isFlashOn         {@code true} to turn on the flash upon expiration, {@code false} otherwise
+     * @param turnOffMedia      {@code true} to turn off media upon expiration, {@code false} otherwise
      * @param deleteAfterUse    {@code true} indicates the timer should be deleted when it is reset
+     * @param categoryIds       the category ids
      * @return the newly added timer
      */
     @NonNull
     public Timer addTimer(long length, @Nullable String label, @NonNull String buttonAddTime, @NonNull String buttonRemoveTime,
                           @Nullable Uri ringtone, int autoSilence, int crescendoDuration, boolean isVibrate,
-                          @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse) {
+                          @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse,
+                          @NonNull long[] categoryIds) {
 
         enforceMainLooper();
 
         return mTimerModel.addTimer(length, label, buttonAddTime, buttonRemoveTime, ringtone, autoSilence, crescendoDuration, isVibrate,
-            vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse
+            vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds
         );
     }
 
@@ -512,6 +514,40 @@ public final class DataModel {
     }
 
     /**
+     * Returns the list of all timer categories.
+     */
+    @NonNull
+    public List<TimerCategory> getTimerCategories() {
+        enforceMainLooper();
+        return mTimerModel.getTimerCategories();
+    }
+
+    /**
+     * Creates and adds a new timer category with the given name.
+     */
+    @NonNull
+    public TimerCategory addTimerCategory(@NonNull String name) {
+        enforceMainLooper();
+        return mTimerModel.addTimerCategory(name);
+    }
+
+    /**
+     * Renames an existing timer category.
+     */
+    public void renameTimerCategory(long categoryId, @NonNull String newName) {
+        enforceMainLooper();
+        mTimerModel.renameTimerCategory(categoryId, newName);
+    }
+
+    /**
+     * Removes a timer category and optionally deletes its associated timers.
+     */
+    public void removeTimerCategory(long categoryId, boolean deleteAssociatedTimers) {
+        enforceMainLooper();
+        mTimerModel.removeTimerCategory(categoryId, deleteAssociatedTimers);
+    }
+
+    /**
      * Updates all customizable settings of a given timer at once.
      * If no changes are detected, the update is ignored to optimize performance.
      *
@@ -524,14 +560,15 @@ public final class DataModel {
      * @param crescendoDuration the new custom volume crescendo duration
      * @param isVibrate         {@code true} to enable vibration upon expiration, {@code false} otherwise
      * @param vibrationPattern  the vibration pattern
-     * @param isFlashOn         {@code true} tu turn on the flash upon expiration, {@code false} otherwise
-     * @param turnOffMedia      {@code true} to turn off media upon expiration, {@code false} otherwise.
+     * @param isFlashOn         {@code true} to turn on the flash upon expiration, {@code false} otherwise
+     * @param turnOffMedia      {@code true} to turn off media upon expiration, {@code false} otherwise
      * @param deleteAfterUse    {@code true} to automatically delete the timer after use, {@code false} otherwise
+     * @param categoryIds       the category ids
      */
     public void updateAllTimerSettings(@NonNull Timer timer, @Nullable String label, @NonNull String buttonAddTime,
                                        @NonNull String buttonRemoveTime, @Nullable Uri ringtone, int autoSilence, int crescendoDuration,
                                        boolean isVibrate, @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia,
-                                       boolean deleteAfterUse) {
+                                       boolean deleteAfterUse, @NonNull long[] categoryIds) {
 
         enforceMainLooper();
 
@@ -545,7 +582,8 @@ public final class DataModel {
             .setVibrationPattern(vibrationPattern)
             .setFlashOn(isFlashOn)
             .setTurnOffMedia(turnOffMedia)
-            .setDeleteAfterUse(deleteAfterUse);
+            .setDeleteAfterUse(deleteAfterUse)
+            .setCategoryIds(categoryIds);
 
         if (updatedTimer == timer) {
             return;

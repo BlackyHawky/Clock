@@ -26,19 +26,106 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/timer_category_tabs_container"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="10dp"
+            app:cardCornerRadius="200dp"
+            android:clickable="false"
+            android:focusable="false"
+            android:checkable="false"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:strokeColor="?attr/colorOutline"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/add_category_button"
+            app:layout_constraintTop_toBottomOf="@+id/timer_volume_banner"
+            app:layout_goneMarginTop="0dp">
+
+            <com.google.android.material.tabs.TabLayout
+                style="@style/CustomTabLayoutStyle"
+                android:id="@+id/timer_category_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            style="?attr/materialIconButtonOutlinedStyle"
+            android:id="@+id/add_category_button"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_marginEnd="10dp"
+            android:insetLeft="0dp"
+            android:insetBottom="0dp"
+            android:insetRight="0dp"
+            android:insetTop="0dp"
+            android:contentDescription="@string/add_category_description"
+            app:icon="@drawable/ic_create_new_folder"
+            app:iconGravity="textStart"
+            app:strokeColor="?attr/colorOutline"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/timer_category_tabs_container"
+            app:layout_constraintBottom_toBottomOf="@+id/timer_category_tabs_container" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/timer_recycler_view"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="10dp"
             android:clipToPadding="false"
             android:overScrollMode="never"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/timer_volume_banner"
+            app:layout_constraintTop_toBottomOf="@+id/timer_category_tabs_container"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_goneMarginTop="0dp"
+            tools:paddingTop="10dp"
             tools:listitem="@layout/timer_item" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/timer_empty_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:paddingBottom="@dimen/city_empty_view_bottom_padding"
+            app:layout_constraintTop_toBottomOf="@+id/timer_category_tabs_container"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:visibility="gone"
+            android:alpha="0.7">
+
+            <ImageView
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:src="@drawable/blob"
+                android:contentDescription="@null"
+                app:layout_constraintWidth_max="@dimen/max_dimension_empty_view"
+                app:layout_constraintHeight_max="@dimen/max_dimension_empty_view"
+                app:layout_constraintDimensionRatio="1:1"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:ignore="ImageContrastCheck" />
+
+            <ImageView
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:src="@drawable/ic_empty_timer_view"
+                android:scaleX="0.5"
+                android:scaleY="0.5"
+                android:alpha="0.5"
+                android:contentDescription="@null"
+                app:layout_constraintWidth_max="@dimen/max_dimension_empty_view"
+                app:layout_constraintHeight_max="@dimen/max_dimension_empty_view"
+                app:layout_constraintDimensionRatio="1:1"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:ignore="ImageContrastCheck" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

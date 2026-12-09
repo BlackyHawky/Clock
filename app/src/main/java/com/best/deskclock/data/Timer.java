@@ -22,6 +22,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.Utils;
 
 import java.util.Arrays;
@@ -52,17 +53,22 @@ import java.util.concurrent.TimeUnit;
  * @param mFlashOn                {@code true} to turn on flash upon expiration, {@code false} otherwise.
  * @param mTurnOffMedia           {@code true} to turn off media upon expiration, {@code false} otherwise.
  * @param mDeleteAfterUse         A flag indicating the timer should be deleted when it is reset.
+ * @param mCategoryIds            The category ids.
  */
 public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLength, long mLastStartTime, long mLastStartWallClockTime,
                     long mRemainingTime, @Nullable String mLabel, @NonNull String mButtonAddTime, @NonNull String mButtonRemoveTime,
                     @Nullable Uri mRingtoneUri, int mAutoSilence, int mCrescendoDuration, boolean mVibrate,
-                    @NonNull String mVibrationPattern, boolean mFlashOn, boolean mTurnOffMedia, boolean mDeleteAfterUse) {
+                    @NonNull String mVibrationPattern, boolean mFlashOn, boolean mTurnOffMedia, boolean mDeleteAfterUse,
+                    @NonNull long[] mCategoryIds) {
 
     /**
      * The minimum duration of a timer.
      */
     public static final long MIN_LENGTH = SECOND_IN_MILLIS;
+
     static final long UNUSED = Long.MIN_VALUE;
+
+    private static final List<State> sSortingStatus = Arrays.asList(MISSED, EXPIRED, RUNNING, PAUSED, RESET);
 
     /**
      * Sorts timers by their expected/actual expiration time. The general sorting is:
@@ -79,35 +85,30 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
      */
     @NonNull
     public static Comparator<Timer> createTimerStateComparator(@NonNull String timerSortingPreference) {
-        return new Comparator<>() {
-            private final List<State> sortingStatus = Arrays.asList(MISSED, EXPIRED, RUNNING, PAUSED, RESET);
+        return (timer1, timer2) -> {
+            final int stateIndex1 = sSortingStatus.indexOf(timer1.getState());
+            final int stateIndex2 = sSortingStatus.indexOf(timer2.getState());
+            int sorting = Integer.compare(stateIndex1, stateIndex2);
 
-            @Override
-            public int compare(@NonNull Timer timer1, @NonNull Timer timer2) {
-                final int stateIndex1 = sortingStatus.indexOf(timer1.getState());
-                final int stateIndex2 = sortingStatus.indexOf(timer2.getState());
-                int sorting = Integer.compare(stateIndex1, stateIndex2);
+            if (sorting == 0) {
+                final State state = timer1.getState();
 
-                if (sorting == 0) {
-                    final State state = timer1.getState();
-
-                    if (state == RESET) {
-                        switch (timerSortingPreference) {
-                            case SORT_TIMER_BY_ASCENDING_DURATION -> sorting = Long.compare(-timer2.getLength(), -timer1.getLength());
-                            case SORT_TIMER_BY_DESCENDING_DURATION -> sorting = Long.compare(timer2.getLength(), timer1.getLength());
-                            case SORT_TIMER_BY_NAME -> {
-                                final String label1 = timer1.getLabel() != null ? timer1.getLabel() : "";
-                                final String label2 = timer2.getLabel() != null ? timer2.getLabel() : "";
-                                sorting = CharSequence.compare(label1.toLowerCase(Locale.ROOT), label2.toLowerCase(Locale.ROOT));
-                            }
+                if (state == RESET) {
+                    switch (timerSortingPreference) {
+                        case SORT_TIMER_BY_ASCENDING_DURATION -> sorting = Long.compare(timer1.getLength(), timer2.getLength());
+                        case SORT_TIMER_BY_DESCENDING_DURATION -> sorting = Long.compare(timer2.getLength(), timer1.getLength());
+                        case SORT_TIMER_BY_NAME -> {
+                            final String label1 = timer1.getLabel() != null ? timer1.getLabel() : "";
+                            final String label2 = timer2.getLabel() != null ? timer2.getLabel() : "";
+                            sorting = label1.compareToIgnoreCase(label2);
                         }
-                    } else {
-                        sorting = Long.compare(timer1.getRemainingTime(), timer2.getRemainingTime());
                     }
+                } else {
+                    sorting = Long.compare(timer1.getRemainingTime(), timer2.getRemainingTime());
                 }
-
-                return sorting;
             }
+
+            return sorting;
         };
     }
 
@@ -147,6 +148,12 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         return mCrescendoDuration;
     }
 
+    public Timer {
+        mCategoryIds = mCategoryIds.length > 0
+            ? mCategoryIds.clone()
+            : new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+    }
+
     /**
      * @return a copy of this timer with the given {@code label}
      */
@@ -156,7 +163,8 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         }
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, label, mButtonAddTime,
-            mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse);
+            mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
+            mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -168,7 +176,8 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         }
 
         return new Timer(mId, RESET, newLength, newLength, UNUSED, UNUSED, newLength, mLabel, mButtonAddTime, mButtonRemoveTime,
-            mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse);
+            mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse,
+            mCategoryIds);
     }
 
     /**
@@ -181,7 +190,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel, buttonTime,
             mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
-            mDeleteAfterUse);
+            mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -194,7 +203,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, buttonTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -207,7 +216,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, ringtone, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -220,7 +229,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, autoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -233,7 +242,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, crescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -246,7 +255,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, isVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -259,7 +268,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, vibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -272,7 +281,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, isFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -285,7 +294,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, deleteAfterUse);
+            mTurnOffMedia, deleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -298,7 +307,20 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            turnOffMedia, mDeleteAfterUse);
+            turnOffMedia, mDeleteAfterUse, mCategoryIds);
+    }
+
+    /**
+     * @return a copy of this timer with the given {@code categoryIds}
+     */
+    Timer setCategoryIds(long[] categoryIds) {
+        if (Arrays.equals(mCategoryIds, categoryIds)) {
+            return this;
+        }
+
+        return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel,
+            mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
+            mTurnOffMedia, mDeleteAfterUse, categoryIds);
     }
 
     public long getLength() {
@@ -323,6 +345,11 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
     public boolean getDeleteAfterUse() {
         return mDeleteAfterUse;
+    }
+
+    @NonNull
+    public long[] getCategoryIds() {
+        return mCategoryIds.clone();
     }
 
     public boolean isReset() {
@@ -420,7 +447,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, state, mLength, totalLength, lastStartTime, lastWallClockTime, remainingTime, mLabel, mButtonAddTime,
             mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
-            mDeleteAfterUse);
+            mDeleteAfterUse, mCategoryIds);
     }
 
     private long getTotalLength(long remainingTime) {
@@ -480,7 +507,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, RUNNING, mLength, mTotalLength, Utils.elapsedRealtime(), Utils.currentTimeMillis(), mRemainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -495,7 +522,8 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         final long remainingTime = getRemainingTime();
         return new Timer(mId, PAUSED, mLength, mTotalLength, UNUSED, UNUSED, remainingTime, mLabel, mButtonAddTime, mButtonRemoveTime,
-            mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse);
+            mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse,
+            mCategoryIds);
     }
 
     /**
@@ -509,7 +537,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         final long remainingTime = Math.min(0L, getRemainingTime());
         return new Timer(mId, EXPIRED, mLength, 0L, Utils.elapsedRealtime(), Utils.currentTimeMillis(), remainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -523,7 +551,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         final long remainingTime = Math.min(0L, getRemainingTime());
         return new Timer(mId, MISSED, mLength, 0L, Utils.elapsedRealtime(), Utils.currentTimeMillis(), remainingTime, mLabel,
             mButtonAddTime, mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn,
-            mTurnOffMedia, mDeleteAfterUse);
+            mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -535,7 +563,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         }
 
         return new Timer(mId, RESET, mLength, mLength, UNUSED, UNUSED, mLength, mLabel, mButtonAddTime, mButtonRemoveTime, mRingtoneUri,
-            mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse);
+            mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia, mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -555,7 +583,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, timeSinceBoot, wallClockTime, remainingTime, mLabel, mButtonAddTime,
             mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
-            mDeleteAfterUse);
+            mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -579,7 +607,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
 
         return new Timer(mId, mState, mLength, mTotalLength, timeSinceBoot, wallClockTime, remainingTime, mLabel, mButtonAddTime,
             mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
-            mDeleteAfterUse);
+            mDeleteAfterUse, mCategoryIds);
     }
 
     /**
@@ -635,6 +663,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         if (mFlashOn != timer.mFlashOn) return false;
         if (mTurnOffMedia != timer.mTurnOffMedia) return false;
         if (mDeleteAfterUse != timer.mDeleteAfterUse) return false;
+        if (!Arrays.equals(mCategoryIds, timer.mCategoryIds)) return false;
         if (mState != timer.mState) return false;
         if (!TextUtils.equals(mLabel, timer.mLabel)) return false;
         if (!TextUtils.equals(mVibrationPattern, timer.mVibrationPattern)) return false;
@@ -648,7 +677,7 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
         return Objects.hash(
             mId, mState, mLength, mTotalLength, mLastStartTime, mLastStartWallClockTime, mRemainingTime, mLabel, mButtonAddTime,
             mButtonRemoveTime, mRingtoneUri, mAutoSilence, mCrescendoDuration, mVibrate, mVibrationPattern, mFlashOn, mTurnOffMedia,
-            mDeleteAfterUse
+            mDeleteAfterUse, Arrays.hashCode(mCategoryIds)
         );
     }
 

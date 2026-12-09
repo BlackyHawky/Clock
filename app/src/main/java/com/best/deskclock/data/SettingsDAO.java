@@ -31,7 +31,7 @@ import com.best.deskclock.data.DataModel.ClockStyle;
 import com.best.deskclock.data.DataModel.HeadphonesButtonBehavior;
 import com.best.deskclock.data.DataModel.PowerButtonBehavior;
 import com.best.deskclock.data.DataModel.VolumeButtonBehavior;
-import com.best.deskclock.provider.Alarm;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
@@ -935,6 +935,63 @@ public final class SettingsDAO {
     }
 
     /**
+     * @return {@code true} if timers are sorted by category; {@code false} otherwise.
+     */
+    public static boolean areTimersSortedByCategory(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return prefs.getBoolean(KEY_ENABLE_TIMER_SORTING_BY_CATEGORY, DEFAULT_ENABLE_SORTING_BY_CATEGORY);
+    }
+
+    /**
+     * @return the ID of the category tab that should be selected by default upon opening the app.
+     */
+    public static long getDefaultTimerCategory(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        String defaultCategoryIdStr = String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID);
+        final String categoryIdString = prefs.getString(KEY_DEFAULT_TIMER_CATEGORY, defaultCategoryIdStr);
+        return Long.parseLong(categoryIdString);
+    }
+
+    /**
+     * Sets the ID of the category tab that should be selected by default upon opening the app.
+     */
+    public static void setDefaultTimerCategory(@NonNull SharedPreferences prefs, long categoryId) {
+        prefs.edit().putString(KEY_DEFAULT_TIMER_CATEGORY, String.valueOf(categoryId)).apply();
+    }
+
+    /**
+     * @return {@code true} if the app should automatically switch to a newly created category tab; {@code false} otherwise.
+     */
+    public static boolean shouldSwitchToNewTimerCategory(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return prefs.getBoolean(KEY_SWITCH_TO_NEW_TIMER_CATEGORY, DEFAULT_SWITCH_TO_NEW_CATEGORY);
+    }
+
+    /**
+     * @return {@code true} if a badge is displayed when timers are active; {@code false} otherwise.
+     */
+    public static boolean isActiveTimerBadgeDisplayed(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return prefs.getBoolean(KEY_DISPLAY_ACTIVE_TIMER_BADGE, DEFAULT_DISPLAY_ITEM_BADGE);
+    }
+
+    /**
+     * @return {@code true} if timers inside a category should be deleted when the category is deleted; {@code false} otherwise.
+     */
+    public static boolean areTimersDeletedWithCategory(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return prefs.getBoolean(KEY_DELETE_TIMERS_WITH_CATEGORY, DEFAULT_DELETE_ITEMS_WITH_CATEGORY);
+    }
+
+    /**
+     * @return {@code true} if floating action buttons to navigate between categories are displayed; {@code false} otherwise.
+     */
+    public static boolean areTimerCategoryNavigationButtonsDisplayed(@NonNull SharedPreferences prefs) {
+        // Default value must match the one in res/xml/settings_timer.xml
+        return prefs.getBoolean(KEY_DISPLAY_TIMER_CATEGORY_NAVIGATION_BUTTONS, DEFAULT_DISPLAY_CATEGORY_NAVIGATION_BUTTONS);
+    }
+
+    /**
      * @return the default duration in seconds to add to timer when the "Add Time" button is clicked.
      */
     public static int getDefaultTimeToAddToTimer(@NonNull SharedPreferences prefs) {
@@ -1204,7 +1261,7 @@ public final class SettingsDAO {
      */
     public static boolean areAlarmsSortedByCategory(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
-        return prefs.getBoolean(KEY_ENABLE_ALARM_SORTING_BY_CATEGORY, DEFAULT_ENABLE_ALARM_SORTING_BY_CATEGORY);
+        return prefs.getBoolean(KEY_ENABLE_ALARM_SORTING_BY_CATEGORY, DEFAULT_ENABLE_SORTING_BY_CATEGORY);
     }
 
     /**
@@ -1212,7 +1269,7 @@ public final class SettingsDAO {
      */
     public static long getDefaultAlarmCategory(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
-        String defaultCategoryIdStr = String.valueOf(Alarm.DEFAULT_CATEGORY_ID);
+        String defaultCategoryIdStr = String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID);
         final String categoryIdString = prefs.getString(KEY_DEFAULT_ALARM_CATEGORY, defaultCategoryIdStr);
         return Long.parseLong(categoryIdString);
     }
@@ -1229,7 +1286,7 @@ public final class SettingsDAO {
      */
     public static boolean isEnabledAlarmBadgeDisplayed(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
-        return prefs.getBoolean(KEY_DISPLAY_ENABLED_ALARM_BADGE, DEFAULT_DISPLAY_ENABLED_ALARM_BADGE);
+        return prefs.getBoolean(KEY_DISPLAY_ENABLED_ALARM_BADGE, DEFAULT_DISPLAY_ITEM_BADGE);
     }
 
     /**
@@ -1237,7 +1294,7 @@ public final class SettingsDAO {
      */
     public static boolean areAlarmsDeletedWithCategory(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
-        return prefs.getBoolean(KEY_DELETE_ALARMS_WITH_CATEGORY, DEFAULT_DELETE_ALARMS_WITH_CATEGORY);
+        return prefs.getBoolean(KEY_DELETE_ALARMS_WITH_CATEGORY, DEFAULT_DELETE_ITEMS_WITH_CATEGORY);
     }
 
     /**

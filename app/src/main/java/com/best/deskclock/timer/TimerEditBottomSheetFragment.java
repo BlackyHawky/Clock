@@ -43,8 +43,10 @@ import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Timer;
+import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.TimerEditBottomSheetBinding;
 import com.best.deskclock.dialogfragment.AutoSilenceDurationDialogFragment;
+import com.best.deskclock.dialogfragment.CategorySelectionDialogFragment;
 import com.best.deskclock.dialogfragment.LabelDialogFragment;
 import com.best.deskclock.dialogfragment.TimerButtonDialogFragment;
 import com.best.deskclock.dialogfragment.TimerSetNewDurationDialogFragment;
@@ -54,6 +56,7 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.ringtone.RingtonePickerActivity;
 import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uidata.UiConfig;
+import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
@@ -61,6 +64,11 @@ import com.best.deskclock.utils.Utils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
@@ -79,6 +87,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     private static final String STATE_DELETE_AFTER_USE = "state_delete_after_use";
     private static final String STATE_TIMER_AUTO_SILENCE = "state_timer_auto_silence";
     private static final String STATE_VOLUME_CRESCENDO_DURATION = "state_volume_crescendo_duration";
+    private static final String STATE_CATEGORY_IDS = "state_category_ids";
 
     private TimerEditBottomSheetBinding mBinding;
 
@@ -103,6 +112,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mDeleteAfterUse;
     private int mTimerAutoSilence;
     private int mVolumeCrescendoDuration;
+    private long[] mCategoryIds;
 
     private boolean mIsDeleted;
 
@@ -180,6 +190,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             outState.putBoolean(STATE_TURN_OFF_MEDIA, mTurnOffMedia);
             outState.putInt(STATE_TIMER_AUTO_SILENCE, mTimerAutoSilence);
             outState.putInt(STATE_VOLUME_CRESCENDO_DURATION, mVolumeCrescendoDuration);
+            outState.putLongArray(STATE_CATEGORY_IDS, mCategoryIds);
         }
     }
 
@@ -223,6 +234,10 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             mDeleteAfterUse = savedInstanceState.getBoolean(STATE_DELETE_AFTER_USE);
             mTimerAutoSilence = savedInstanceState.getInt(STATE_TIMER_AUTO_SILENCE);
             mVolumeCrescendoDuration = savedInstanceState.getInt(STATE_VOLUME_CRESCENDO_DURATION);
+            mCategoryIds = savedInstanceState.getLongArray(STATE_CATEGORY_IDS);
+            if (mCategoryIds == null || mCategoryIds.length == 0) {
+                mCategoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+            }
         } else {
             mTimerTimeText = timer.getLength();
             mTimerLabel = timer.getLabel();
@@ -236,6 +251,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             mDeleteAfterUse = timer.getDeleteAfterUse();
             mTimerAutoSilence = timer.getAutoSilence();
             mVolumeCrescendoDuration = timer.getVolumeCrescendoDuration();
+            mCategoryIds = timer.getCategoryIds();
         }
 
         mBinding = TimerEditBottomSheetBinding.inflate(getLayoutInflater());
@@ -250,6 +266,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         bindTimerTimeText();
         bindLabel();
+        bindCategory();
         bindAddTimeButtonValue();
         bindRemoveTimeButtonValue();
         bindRingtone();
@@ -338,6 +355,34 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             final LabelDialogFragment fragment = LabelDialogFragment.newInstance(mTimerId, mTimerLabel);
             LabelDialogFragment.show(getChildFragmentManager(), fragment);
         });
+    }
+
+    private void bindCategory() {
+        if (SettingsDAO.isSingleTimerModeEnabled(mPrefs) || !SettingsDAO.areTimersSortedByCategory(mPrefs)) {
+            mBinding.timerCategoryLayout.setVisibility(GONE);
+            mBinding.timerCategoryLayout.setOnClickListener(null);
+            return;
+        }
+
+        final List<TimerCategory> categories = mDataModel.getTimerCategories();
+
+        if (!categories.isEmpty()) {
+            updateCategoryText(categories, mCategoryIds);
+
+            mBinding.timerCategoryLayout.setOnClickListener(v -> {
+                Events.sendTimerEvent(R.string.action_set_category, R.string.label_deskclock);
+
+                final CategorySelectionDialogFragment fragment = CategorySelectionDialogFragment.newInstance(mCategoryIds, true);
+                CategorySelectionDialogFragment.show(getChildFragmentManager(), fragment);
+            });
+
+            mBinding.timerCategoryLayout.setVisibility(VISIBLE);
+        } else {
+            mBinding.timerCategoryLayout.setVisibility(GONE);
+            mBinding.timerCategoryLayout.setOnClickListener(null);
+
+            mCategoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+        }
     }
 
     private void bindAddTimeButtonValue() {
@@ -693,7 +738,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
                 mVibrationPattern,
                 mFlashOn,
                 mTurnOffMedia,
-                mDeleteAfterUse
+                mDeleteAfterUse,
+                mCategoryIds
             );
 
             dismiss();
@@ -759,6 +805,16 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
                 bindLabel();
             });
 
+        childFragmentManager.setFragmentResultListener(CategorySelectionDialogFragment.REQUEST_KEY, this,
+            (requestKey, result) -> {
+                long[] selectedIds = result.getLongArray(CategorySelectionDialogFragment.RESULT_CATEGORY_IDS);
+                mCategoryIds = (selectedIds != null && selectedIds.length > 0)
+                    ? selectedIds
+                    : new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+
+                bindCategory();
+            });
+
         childFragmentManager.setFragmentResultListener(TimerButtonDialogFragment.REQUEST_ADD_TIME_DURATION, this,
             (requestKey, bundle) -> {
                 mAddTimeButtonValue = bundle.getInt(TimerButtonDialogFragment.TIME_BUTTON_VALUE);
@@ -790,6 +846,37 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             });
     }
 
+    private void updateCategoryText(@NonNull List<TimerCategory> allCategories, @Nullable long[] categoryIds) {
+        if (categoryIds == null || categoryIds.length == 0) {
+            mBinding.categoryValue.setText(R.string.label_default);
+            mCategoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+            return;
+        }
+
+        Set<Long> selectedIds = new HashSet<>(categoryIds.length);
+        for (long id : categoryIds) {
+            selectedIds.add(id);
+        }
+
+        List<String> names = new ArrayList<>();
+        if (selectedIds.contains(CategoryUtils.DEFAULT_CATEGORY_ID)) {
+            names.add(getString(R.string.label_default));
+        }
+
+        for (TimerCategory category : allCategories) {
+            if (selectedIds.contains(category.id())) {
+                names.add(category.name());
+            }
+        }
+
+        if (names.isEmpty()) {
+            mBinding.categoryValue.setText(R.string.label_default);
+            mCategoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+        } else {
+            mBinding.categoryValue.setText(TextUtils.join(", ", names));
+        }
+    }
+
     private void saveTimerSettings() {
         Timer timer = getTimer();
 
@@ -818,7 +905,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
                 mVibrationPattern,
                 mFlashOn,
                 mTurnOffMedia,
-                mDeleteAfterUse
+                mDeleteAfterUse,
+                mCategoryIds
             );
         }
     }
@@ -831,6 +919,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig.isBorderDisplayed(),
             mCardStyleConfig.isAmoledDarkMode(),
             mBinding.timerLabel,
+            mBinding.timerCategoryLayout,
             mBinding.addTimeButtonLayout,
             mBinding.removeTimeButtonLayout,
             mBinding.chooseRingtone

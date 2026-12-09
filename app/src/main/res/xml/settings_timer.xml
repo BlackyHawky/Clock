@@ -204,6 +204,73 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="key_timer_sorting_category"
+        android:title="@string/sorting_title"
+        app:allowDividerAbove="false"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="key_sort_timer"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/sort_timer_title"
+            android:entries="@array/sort_timer_entries"
+            android:entryValues="@array/sort_timer_values"
+            android:defaultValue="0"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_enable_timer_sorting_by_category"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/enable_timer_sorting_by_category_title"
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <ListPreference
+            android:key="key_default_timer_category"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/default_alarm_category_title"
+            android:defaultValue="0"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_switch_to_new_timer_category"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/switch_to_new_category_title"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_display_active_timer_badge"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/display_active_timer_badge_title"
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_delete_timers_with_category"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/delete_timers_with_category_title"
+            android:summary="@string/delete_timers_with_category_summary"
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_display_timer_category_navigation_buttons"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/display_category_navigation_buttons_title"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/miscellaneous_category_title"
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
@@ -224,16 +291,6 @@
             android:title="@string/single_timer_mode_title"
             android:summary="@string/single_timer_mode_summary"
             android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <ListPreference
-            android:key="key_sort_timer"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/sort_timer_title"
-            android:entries="@array/sort_timer_entries"
-            android:entryValues="@array/sort_timer_values"
-            android:defaultValue="0"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 

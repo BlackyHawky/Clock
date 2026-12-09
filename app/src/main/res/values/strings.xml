@@ -724,16 +724,8 @@
     <string name="actions_category_title">Actions</string>
     <!-- Category title for alarm sorting -->
     <string name="sorting_title">Sorting</string>
-    <!-- Setting title to sort alarms by category -->
-    <string name="enable_alarm_sorting_by_category_title">Sort alarms by category</string>
     <!-- Setting title to set the category to select when opening the application -->
     <string name="default_alarm_category_title">Category to select when opening the application</string>
-    <!-- Setting title to display a badge when alarms are enabled -->
-    <string name="display_enabled_alarm_badge_title">Display a badge when alarms are enabled</string>
-    <!-- Setting title to delete alarms for a category when the category is deleted -->
-    <string name="delete_alarms_with_category_title">Delete alarms when deleting a category</string>
-    <!-- Setting summary related to the "Delete alarms for a category when that category is deleted" setting -->
-    <string name="delete_alarms_with_category_summary">If disabled, alarms will be moved to the default category</string>
     <!-- Setting title to switch to the new category once created -->
     <string name="switch_to_new_category_title">Switch to the new category once created</string>
     <!-- Setting title to display floating action buttons to navigate between categories -->
@@ -1084,6 +1076,14 @@
     <string name="sort_descending_creation_order">By creation order (oldest last)</string>
     <!-- Setting title for changing the sorting order to By creation order (oldest first). -->
     <string name="sort_ascending_creation_order">By creation order (oldest first)</string>
+    <!-- Setting title to sort alarms by category -->
+    <string name="enable_alarm_sorting_by_category_title">Sort alarms by category</string>
+    <!-- Setting title to display a badge when alarms are enabled -->
+    <string name="display_enabled_alarm_badge_title">Display a badge when alarms are enabled</string>
+    <!-- Setting title to delete alarms for a category when the category is deleted -->
+    <string name="delete_alarms_with_category_title">Delete alarms when deleting a category</string>
+    <!-- Setting summary related to the "Delete alarms when deleting a category" setting -->
+    <string name="delete_alarms_with_category_summary">If disabled, alarms will be moved to the default category</string>
     <!-- Setting title to display the enabled alarms first -->
     <string name="display_enabled_alarms_first_title">Display the enabled alarms first</string>
     <!-- Setting title to display the locked alarms first -->
@@ -1295,6 +1295,14 @@
     <string name="sort_timer_ascending_duration">By duration (ascending order)</string>
     <!-- Setting title for changing the timer sorting to By duration (descending order). -->
     <string name="sort_timer_descending_duration">By duration (descending order)</string>
+    <!-- Setting title to sort timers by category -->
+    <string name="enable_timer_sorting_by_category_title">Sort timers by category</string>
+    <!-- Setting title to display a badge when timers are active -->
+    <string name="display_active_timer_badge_title">Display a badge when timers are active</string>
+    <!-- Setting title to delete timers for a category when the category is deleted -->
+    <string name="delete_timers_with_category_title">Delete timers when deleting a category</string>
+    <!-- Setting summary related to the "Delete timers when deleting a category" setting -->
+    <string name="delete_timers_with_category_summary">If disabled, timers will be moved to the default category</string>
     <!-- Default time to add to timer preference title in the settings -->
     <string name="default_time_to_add_to_timer_title">Default time to add to the timers</string>
     <!-- Default time to subtract from timer preference title in the settings -->
