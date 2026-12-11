@@ -25,6 +25,7 @@ import androidx.annotation.Nullable;
 import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.Utils;
 
+import java.text.Collator;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -85,6 +86,9 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
      */
     @NonNull
     public static Comparator<Timer> createTimerStateComparator(@NonNull String timerSortingPreference) {
+        final Collator collator = Collator.getInstance();
+        collator.setStrength(Collator.PRIMARY);
+
         return (timer1, timer2) -> {
             final int stateIndex1 = sSortingStatus.indexOf(timer1.getState());
             final int stateIndex2 = sSortingStatus.indexOf(timer2.getState());
@@ -94,13 +98,19 @@ public record Timer(int mId, @NonNull State mState, long mLength, long mTotalLen
                 final State state = timer1.getState();
 
                 if (state == RESET) {
+                    final int compareByAscendingDuration = Long.compare(timer1.getLength(), timer2.getLength());
+
                     switch (timerSortingPreference) {
-                        case SORT_TIMER_BY_ASCENDING_DURATION -> sorting = Long.compare(timer1.getLength(), timer2.getLength());
+                        case SORT_TIMER_BY_ASCENDING_DURATION -> sorting = compareByAscendingDuration;
                         case SORT_TIMER_BY_DESCENDING_DURATION -> sorting = Long.compare(timer2.getLength(), timer1.getLength());
                         case SORT_TIMER_BY_NAME -> {
                             final String label1 = timer1.getLabel() != null ? timer1.getLabel() : "";
                             final String label2 = timer2.getLabel() != null ? timer2.getLabel() : "";
-                            sorting = label1.compareToIgnoreCase(label2);
+                            sorting = collator.compare(label1, label2);
+
+                            if (sorting == 0) {
+                                sorting = compareByAscendingDuration;
+                            }
                         }
                     }
                 } else {
