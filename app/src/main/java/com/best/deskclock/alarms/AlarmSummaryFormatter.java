@@ -8,7 +8,6 @@ import android.graphics.Typeface;
 import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.TextPaint;
 import android.text.format.DateUtils;
 import android.text.format.DateFormat;
@@ -53,12 +52,11 @@ final class AlarmSummaryFormatter {
         @Nullable Calendar nextAlarm,
         @NonNull Calendar now,
         @NonNull Locale locale,
-        int nextAlarmDay,
         boolean highlightNextWeekday,
         int availableWidth,
         @NonNull TextPaint paint) {
         return formatSummary(context, weekdays, null, order, combinedDays, nextAlarm, now, locale,
-            nextAlarmDay, highlightNextWeekday, availableWidth, paint);
+            highlightNextWeekday, availableWidth, paint);
     }
 
     @NonNull
@@ -71,7 +69,6 @@ final class AlarmSummaryFormatter {
         @Nullable Calendar nextAlarm,
         @NonNull Calendar now,
         @NonNull Locale locale,
-        int nextAlarmDay,
         boolean highlightNextWeekday,
         int availableWidth,
         @NonNull TextPaint paint) {
@@ -81,7 +78,7 @@ final class AlarmSummaryFormatter {
             for (DateStyle dateStyle : getDateStyles(nextAlarm, now)) {
                 CharSequence candidate = buildSummary(context, weekdays, scheduleLabel, order,
                     combinedDays, nextAlarm, now, locale, weekdayNameLength, dateStyle,
-                    nextAlarmDay, highlightNextWeekday);
+                    highlightNextWeekday);
                 fallback = candidate;
                 if (availableWidth > 0
                     && Layout.getDesiredWidth(candidate, paint) <= availableWidth) {
@@ -99,11 +96,25 @@ final class AlarmSummaryFormatter {
         @NonNull Weekdays.Order order,
         @NonNull Locale locale,
         int maximumNameLength) {
+        return formatWeekdays(context, weekdays, order, locale, maximumNameLength, -1).toString();
+    }
+
+    private static CharSequence formatWeekdays(
+        Context context,
+        Weekdays weekdays,
+        Weekdays.Order order,
+        Locale locale,
+        int maximumNameLength,
+        int accentedDay) {
+        if (weekdays.isAllDaysSelected()) {
+            return context.getString(R.string.every_day);
+        }
+
         final String[] names = maximumNameLength == 0
             ? new DateFormatSymbols(locale).getWeekdays()
             : new DateFormatSymbols(locale).getShortWeekdays();
         final String separator = context.getString(R.string.day_concat);
-        final StringBuilder result = new StringBuilder();
+        final SpannableStringBuilder result = new SpannableStringBuilder();
 
         for (int calendarDay : order.getCalendarDays()) {
             if (!weekdays.isBitOn(calendarDay)) {
@@ -117,10 +128,17 @@ final class AlarmSummaryFormatter {
             if (maximumNameLength > 0) {
                 name = shorten(name, maximumNameLength, locale);
             }
+            int start = result.length();
             result.append(name);
+            if (calendarDay == accentedDay) {
+                int color = MaterialColors.getColor(
+                    context, androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+                result.setSpan(new ForegroundColorSpan(color), start, result.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
         }
 
-        return result.toString();
+        return result;
     }
 
     @NonNull
@@ -196,27 +214,16 @@ final class AlarmSummaryFormatter {
         Locale locale,
         int weekdayNameLength,
         DateStyle dateStyle,
-        int nextAlarmDay,
         boolean highlightNextWeekday) {
 
         final SpannableStringBuilder result = new SpannableStringBuilder();
+        final int accentedDay = highlightNextWeekday && nextAlarm != null
+            ? nextAlarm.get(Calendar.DAY_OF_WEEK) : -1;
         final CharSequence weekdayText = scheduleLabel == null
-            ? formatWeekdays(context, weekdays, order, locale, weekdayNameLength)
+            ? formatWeekdays(context, weekdays, order, locale, weekdayNameLength, accentedDay)
             : scheduleLabel;
         if (weekdayText.length() > 0) {
             appendSegment(result, weekdayText);
-            if (scheduleLabel == null && highlightNextWeekday && nextAlarmDay > 0) {
-                final String nextWeekday = weekdayName(context, nextAlarmDay, locale, weekdayNameLength);
-                final int start = TextUtils.indexOf(result, nextWeekday);
-                if (start >= 0) {
-                    final int color = MaterialColors.getColor(
-                        context, androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
-                    result.setSpan(new ForegroundColorSpan(color), start, start + nextWeekday.length(),
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    result.setSpan(new StyleSpan(Typeface.BOLD), start, start + nextWeekday.length(),
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                }
-            }
         }
 
         final String overrideCounts = formatOverrideCounts(context,
@@ -277,16 +284,6 @@ final class AlarmSummaryFormatter {
             styles.add(new DateStyle(2, false, false));
         }
         return styles;
-    }
-
-    @NonNull
-    private static String weekdayName(
-        Context context, int calendarDay, Locale locale, int maximumNameLength) {
-        final String[] names = maximumNameLength == 0
-            ? new DateFormatSymbols(locale).getWeekdays()
-            : new DateFormatSymbols(locale).getShortWeekdays();
-        String name = FormattedTextUtils.capitalizeFirstLetter(names[calendarDay], locale);
-        return maximumNameLength > 0 ? shorten(name, maximumNameLength, locale) : name;
     }
 
     @NonNull
