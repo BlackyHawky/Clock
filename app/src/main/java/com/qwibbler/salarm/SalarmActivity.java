@@ -465,6 +465,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
         super.onStart();
 
         DataModel.getDataModel().addSilentSettingsListener(mSilentSettingChangeWatcher);
+        WidgetUtils.updateAllWidgets(this);
     }
 
     @Override

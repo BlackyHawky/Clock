@@ -18,6 +18,7 @@ import com.qwibbler.salarm.alarms.AlarmStateManager;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.data.TimerDAO;
 import com.qwibbler.salarm.utils.LogUtils;
+import com.qwibbler.salarm.widgets.SalahWidgetUpdateReceiver;
 
 import java.util.Map;
 
@@ -58,6 +59,9 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
 
                 // Update the blur setting keys stored in SharedPreferences
                 migrateBlurSettings(context);
+
+                // Refresh prayer widgets and reschedule updates after app update
+                SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(context);
             } finally {
                 result.finish();
                 wl.release();

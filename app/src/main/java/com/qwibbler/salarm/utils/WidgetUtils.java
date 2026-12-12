@@ -49,6 +49,9 @@ import com.qwibbler.salarm.events.Events;
 import com.qwibbler.salarm.widgets.AnalogAppWidgetProvider;
 import com.qwibbler.salarm.widgets.DigitalAppWidgetProvider;
 import com.qwibbler.salarm.widgets.NextAlarmAppWidgetProvider;
+import com.qwibbler.salarm.widgets.SalahCountdownWidgetProvider;
+import com.qwibbler.salarm.widgets.SalahTimelineWidgetProvider;
+import com.qwibbler.salarm.widgets.SalahWidgetUpdateReceiver;
 import com.qwibbler.salarm.widgets.VerticalAppWidgetProvider;
 
 import java.text.SimpleDateFormat;
@@ -450,12 +453,15 @@ public class WidgetUtils {
             AnalogAppWidgetProvider.class,
             DigitalAppWidgetProvider.class,
             NextAlarmAppWidgetProvider.class,
-            VerticalAppWidgetProvider.class
+            VerticalAppWidgetProvider.class,
+            SalahTimelineWidgetProvider.class,
+            SalahCountdownWidgetProvider.class
         };
 
         for (Class<?> provider : widgetProviders) {
             updateWidget(context, provider);
         }
+        SalahWidgetUpdateReceiver.scheduleNextUpdate(context);
     }
 
     /**
@@ -466,12 +472,13 @@ public class WidgetUtils {
             DigitalAppWidgetProvider.class,
             NextAlarmAppWidgetProvider.class,
             VerticalAppWidgetProvider.class,
-            com.qwibbler.salarm.widgets.SalahTimelineWidgetProvider.class,
-            com.qwibbler.salarm.widgets.SalahCountdownWidgetProvider.class
+            SalahTimelineWidgetProvider.class,
+            SalahCountdownWidgetProvider.class
         };
 
         for (Class<?> provider : widgetProviders) {
             updateWidget(context, provider);
         }
+        SalahWidgetUpdateReceiver.scheduleNextUpdate(context);
     }
 }

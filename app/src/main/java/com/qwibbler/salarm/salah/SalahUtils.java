@@ -26,6 +26,7 @@ import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.LogUtils;
+import com.qwibbler.salarm.widgets.SalahWidgetUpdateReceiver;
 
 import org.json.JSONObject;
 
@@ -365,35 +366,42 @@ public class SalahUtils {
         final Context appContext = context.getApplicationContext();
 
         AppExecutors.getNetworkIO().execute(() -> {
-            // 1. Try local cache/JSON first (Priority 1 & 2)
-            OfflineCity match = findNearestOfflineCity(appContext, lat, lon);
-            if (match != null) {
-                String displayName = match.isNear ? appContext.getString(R.string.salarm_near_city, match.name) : match.name;
-                getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, displayName).apply();
-                return;
-            }
-
-            // 2. Try online lookup if allowed (Priority 3)
-            if (getDefaultSharedPreferences(appContext).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED)) {
-                NominatimClient.SearchResult res = NominatimClient.reverseGeocodeFull(lat, lon);
-                if (res != null) {
-                    String locationName = res.toString();
-                    getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, locationName).apply();
-
-                    // Save successful online lookup to Room cache (normalized)
-                    double normLat = Math.round(lat * 1000.0) / 1000.0;
-                    double normLon = Math.round(lon * 1000.0) / 1000.0;
-                    String nameKey = String.format(Locale.US, "%s|%s|%s", res.name, res.province, res.country);
-
-                    CityCoordinate cached = new CityCoordinate(nameKey, res.name, res.province, res.country, normLat, normLon, res.countryCode, SalahTimezoneUtils.guessTimezone(locationName));
-                    SalahDatabase.getDatabase(appContext).cityCoordinateDao().insert(cached);
+            try {
+                // 1. Try local cache/JSON first (Priority 1 & 2)
+                OfflineCity match = findNearestOfflineCity(appContext, lat, lon);
+                if (match != null) {
+                    String displayName = match.isNear ? appContext.getString(R.string.salarm_near_city, match.name) : match.name;
+                    getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, displayName).apply();
+                    SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(appContext);
                     return;
                 }
-            }
 
-            // 3. Fallback (Priority 4)
-            String fallbackName = String.format(Locale.getDefault(), "Lat: %.4f, Lon: %.4f", lat, lon);
-            getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, fallbackName).apply();
+                // 2. Try online lookup if allowed (Priority 3)
+                if (getDefaultSharedPreferences(appContext).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED)) {
+                    NominatimClient.SearchResult res = NominatimClient.reverseGeocodeFull(lat, lon);
+                    if (res != null) {
+                        String locationName = res.toString();
+                        getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, locationName).apply();
+
+                        // Save successful online lookup to Room cache (normalized)
+                        double normLat = Math.round(lat * 1000.0) / 1000.0;
+                        double normLon = Math.round(lon * 1000.0) / 1000.0;
+                        String nameKey = String.format(Locale.US, "%s|%s|%s", res.name, res.province, res.country);
+
+                        CityCoordinate cached = new CityCoordinate(nameKey, res.name, res.province, res.country, normLat, normLon, res.countryCode, SalahTimezoneUtils.guessTimezone(locationName));
+                        SalahDatabase.getDatabase(appContext).cityCoordinateDao().insert(cached);
+                        SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(appContext);
+                        return;
+                    }
+                }
+
+                // 3. Fallback (Priority 4)
+                String fallbackName = String.format(Locale.getDefault(), "Lat: %.4f, Lon: %.4f", lat, lon);
+                getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, fallbackName).apply();
+                SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(appContext);
+            } catch (Throwable t) {
+                LogUtils.e("Error resolving city name from coordinates", t);
+            }
         });
     }
 

@@ -27,9 +27,11 @@ import com.qwibbler.salarm.controller.Controller;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.AlarmInstance;
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.NotificationUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
+import com.qwibbler.salarm.widgets.SalahWidgetUpdateReceiver;
 
 import java.util.Calendar;
 import java.util.List;
@@ -138,9 +140,11 @@ public class AlarmInitReceiver extends BroadcastReceiver {
         AppExecutors.getDiskIO().execute(() -> {
             try {
                 // Recalculate relational rules (prayer times) on boot or time change
-                com.qwibbler.salarm.salah.SalahAlarmSyncManager.recalculateAllActiveRules(context);
+                SalahAlarmSyncManager.recalculateAllActiveRules(context);
                 // Update all the alarm instances
                 AlarmStateManager.fixAlarmInstances(context);
+                // Refresh prayer widgets and reschedule updates on boot / time set / timezone change
+                SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(context);
             } finally {
                 result.finish();
                 wl.release();

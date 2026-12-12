@@ -20,6 +20,14 @@ public class SdkUtils {
     }
 
     /**
+     * @return {@code true} if the API version is greater than or equal to 23 (Marshmallow).
+     * {@code false} otherwise.
+     */
+    public static boolean isAtLeastAndroid6() {
+        return isAtLeastVersion(Build.VERSION_CODES.M);
+    }
+
+    /**
      * @return {@code true} if the API version is greater than or equal to 24 (Nougat).
      * {@code false} otherwise.
      */

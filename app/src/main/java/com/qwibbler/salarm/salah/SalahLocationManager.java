@@ -14,6 +14,7 @@ import androidx.core.app.ActivityCompat;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.PermissionUtils;
+import com.qwibbler.salarm.widgets.SalahWidgetUpdateReceiver;
 
 /**
  * Manages location settings and GPS updates for Salah prayer times.
@@ -48,6 +49,7 @@ public class SalahLocationManager {
 
         // Always trigger a resync when switching modes to ensure correctness
         SalahAlarmSyncManager.recalculateAllActiveRules(context);
+        SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(context);
     }
 
     /**
@@ -135,9 +137,10 @@ public class SalahLocationManager {
             SalahUtils.updateCityNameFromCoords(context, lat, lon);
         }
 
-        if (significantDistance) {
-            LogUtils.i("Significant location change detected (" + (int) distance + "m). Triggering alarm resync...");
+        if (significantDistance || needsResolution) {
+            LogUtils.i("Significant location change detected (" + (int) distance + "m). Triggering alarm resync and widget update...");
             SalahAlarmSyncManager.recalculateAllActiveRules(context);
+            SalahWidgetUpdateReceiver.updateWidgetsAndSchedule(context);
         }
     }
 }

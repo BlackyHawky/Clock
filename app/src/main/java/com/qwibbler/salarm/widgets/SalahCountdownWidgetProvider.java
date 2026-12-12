@@ -20,9 +20,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
-import android.text.Spannable;
-import android.text.SpannableString;
-import android.text.style.RelativeSizeSpan;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,6 +30,7 @@ import android.widget.TextView;
 import com.batoulapps.adhan.CalculationMethod;
 import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.WidgetDAO;
 import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.settings.PreferencesKeys;
@@ -41,14 +40,21 @@ import com.qwibbler.salarm.utils.WidgetUtils;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
+import androidx.annotation.Keep;
 import androidx.core.content.ContextCompat;
 
 /**
  * A dedicated widget that displays only the countdown to the next Salah.
  */
 public class SalahCountdownWidgetProvider extends AppWidgetProvider {
+
+    private static final Map<Integer, Long> sWidgetUpdateTokens = new ConcurrentHashMap<>();
+    private static final AtomicLong sSequenceGenerator = new AtomicLong(0);
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -76,7 +82,10 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
     }
 
     private void relayoutWidget(Context context, AppWidgetManager wm, int widgetId, Bundle options) {
-        com.qwibbler.salarm.base.AppExecutors.getDiskIO().execute(() -> {
+        final long token = sSequenceGenerator.incrementAndGet();
+        sWidgetUpdateTokens.put(widgetId, token);
+
+        AppExecutors.getDiskIO().execute(() -> {
             Bundle finalOptions = options != null ? options : wm.getAppWidgetOptions(widgetId);
             SharedPreferences prefs = getDefaultSharedPreferences(context);
 
@@ -88,7 +97,12 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
             }
             PrayerItem finalNext = next;
 
-            com.qwibbler.salarm.base.AppExecutors.getMainThread().post(() -> {
+            AppExecutors.getMainThread().post(() -> {
+                Long currentToken = sWidgetUpdateTokens.get(widgetId);
+                if (currentToken == null || currentToken != token) {
+                    return; // Skip stale asynchronous calculation
+                }
+
                 final RemoteViews portrait = buildRemoteViews(context, finalOptions, true, finalNext);
                 final RemoteViews landscape = buildRemoteViews(context, finalOptions, false, finalNext);
 
@@ -145,27 +159,16 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
     private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
         if (next == null) return;
 
-        boolean showSeconds = WidgetDAO.isSalahCountdownWidgetShowSeconds(prefs);
         long diff = next.time.getTime() - System.currentTimeMillis();
         if (diff < 0) diff = 0;
 
-        long hours = TimeUnit.MILLISECONDS.toHours(diff);
-        long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
-
-        if (showSeconds) {
-            long seconds = TimeUnit.MILLISECONDS.toSeconds(diff) % 60;
-
-            String raw = hours > 0
-                ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
-                : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
-
-            SpannableString ss = new SpannableString(raw);
-            int lastColon = raw.lastIndexOf(':');
-            if (lastColon != -1 && lastColon + 1 < raw.length()) {
-                ss.setSpan(new RelativeSizeSpan(3f / 4f), lastColon + 1, raw.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            rv.setTextViewText(R.id.countdown_time, ss);
+        if (SdkUtils.isAtLeastAndroid7()) {
+            long base = SystemClock.elapsedRealtime() + diff;
+            rv.setChronometerCountDown(R.id.countdown_time, true);
+            rv.setChronometer(R.id.countdown_time, base, null, true);
         } else {
+            long hours = TimeUnit.MILLISECONDS.toHours(diff);
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
             String timeLeft = hours > 0
                 ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
                 : String.format(Locale.getDefault(), "%dm", minutes);
@@ -341,6 +344,7 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         return null;
     }
 
+    @Keep
     public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
         new SalahCountdownWidgetProvider().relayoutWidget(context, appWidgetManager, appWidgetId, null);
     }
