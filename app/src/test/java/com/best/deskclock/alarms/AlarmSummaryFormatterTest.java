@@ -15,6 +15,7 @@ import android.text.TextPaint;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 
+import com.best.deskclock.R;
 import com.best.deskclock.data.CombinedDays;
 import com.best.deskclock.data.Weekdays;
 
@@ -34,6 +35,9 @@ import java.util.TimeZone;
 public class AlarmSummaryFormatterTest {
 
     private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
+    private static final Weekdays ALL_WEEKDAYS = Weekdays.fromCalendarDays(
+        Calendar.SUNDAY, Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY,
+        Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY);
 
     private Context mContext;
 
@@ -52,6 +56,34 @@ public class AlarmSummaryFormatterTest {
             mContext, weekdays, Weekdays.Order.MON_TO_SUN, Locale.US, 3));
         assertEquals("Mo, Fr", AlarmSummaryFormatter.formatWeekdays(
             mContext, weekdays, Weekdays.Order.MON_TO_SUN, Locale.US, 2));
+    }
+
+    @Test
+    public void allWeekdaysUseTheLocalizedEveryDayLabelInTheSummary() {
+        Calendar now = utcDate(2026, Calendar.NOVEMBER, 28);
+        Calendar tomorrow = utcDate(2026, Calendar.NOVEMBER, 29);
+        CombinedDays overrides = new CombinedDays()
+            .addSelectedDate(2026, Calendar.NOVEMBER, 30)
+            .addDeselectedDate(2026, Calendar.DECEMBER, 1);
+        TextPaint paint = new TextPaint();
+        paint.setTextSize(14);
+
+        assertEquals(mContext.getString(R.string.every_day), AlarmSummaryFormatter.formatWeekdays(
+            mContext, ALL_WEEKDAYS, Weekdays.Order.MON_TO_SUN, Locale.US, 0));
+
+        CharSequence summary = AlarmSummaryFormatter.formatSummary(
+            mContext,
+            ALL_WEEKDAYS,
+            Weekdays.Order.MON_TO_SUN,
+            overrides,
+            tomorrow,
+            now,
+            Locale.US,
+            true,
+            Integer.MAX_VALUE,
+            paint);
+
+        assertEquals(mContext.getString(R.string.every_day) + " | +1 -1 | Tomorrow", summary.toString());
     }
 
     @Test
@@ -77,7 +109,6 @@ public class AlarmSummaryFormatterTest {
             nextAlarm,
             now,
             Locale.US,
-            FRIDAY,
             false,
             Integer.MAX_VALUE,
             paint);
@@ -107,7 +138,6 @@ public class AlarmSummaryFormatterTest {
             nextAlarm,
             now,
             Locale.US,
-            FRIDAY,
             false,
             Integer.MAX_VALUE,
             paint);
@@ -138,7 +168,6 @@ public class AlarmSummaryFormatterTest {
             tomorrow,
             now,
             Locale.US,
-            Calendar.WEDNESDAY,
             false,
             1,
             paint);
@@ -166,6 +195,52 @@ public class AlarmSummaryFormatterTest {
         assertFalse(laterLabel.equals("Tomorrow"));
         assertTrue(laterLabel.contains("27"));
         assertTrue(laterLabel.contains("Nov"));
+    }
+
+    @Test
+    public void recurringNextOccurrenceAccentsOnlyItsWeekdayWithoutBoldingIt() {
+        Spanned summary = weekendSummary(28);
+
+        assertEquals("Saturday, Sunday | +1 -1 | Sat, Nov 28", summary.toString());
+        int weekdaysEnd = summary.toString().indexOf(" | ");
+        ForegroundColorSpan[] colors = summary.getSpans(0, weekdaysEnd, ForegroundColorSpan.class);
+        assertEquals(1, colors.length);
+        assertEquals(0, summary.getSpanStart(colors[0]));
+        assertEquals("Saturday".length(), summary.getSpanEnd(colors[0]));
+        assertEquals(0, summary.getSpans(0, weekdaysEnd, StyleSpan.class).length);
+    }
+
+    @Test
+    public void oneOffNextOccurrenceLeavesRecurringWeekdaysUnaccented() {
+        Spanned summary = weekendSummary(27);
+
+        assertEquals("Saturday, Sunday | +1 -1 | Fri, Nov 27", summary.toString());
+        int weekdaysEnd = summary.toString().indexOf(" | ");
+        int countsStart = summary.toString().indexOf("+1");
+        int dateStart = summary.toString().indexOf("Fri");
+        assertEquals(0, summary.getSpans(0, weekdaysEnd, StyleSpan.class).length);
+        assertEquals(0, summary.getSpans(0, weekdaysEnd, ForegroundColorSpan.class).length);
+        assertEquals(1, summary.getSpans(countsStart, countsStart + 5, StyleSpan.class).length);
+        assertEquals(1, summary.getSpans(dateStart, summary.length(), StyleSpan.class).length);
+        assertEquals(1, summary.getSpans(dateStart, summary.length(), ForegroundColorSpan.class).length);
+    }
+
+    private Spanned weekendSummary(int nextDay) {
+        TextPaint paint = new TextPaint();
+        paint.setTextSize(14);
+
+        return (Spanned) AlarmSummaryFormatter.formatSummary(
+            mContext,
+            Weekdays.fromCalendarDays(Calendar.SATURDAY, Calendar.SUNDAY),
+            Weekdays.Order.MON_TO_SUN,
+            new CombinedDays().addSelectedDate(2026, Calendar.NOVEMBER, 27)
+                .addDeselectedDate(2026, Calendar.NOVEMBER, 29),
+            utcDate(2026, Calendar.NOVEMBER, nextDay),
+            utcDate(2026, Calendar.NOVEMBER, 24),
+            Locale.US,
+            true,
+            Integer.MAX_VALUE,
+            paint);
     }
 
     @Test

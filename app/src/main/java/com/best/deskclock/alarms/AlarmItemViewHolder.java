@@ -385,13 +385,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             weekdays = Weekdays.NONE;
         }
 
-        int nextAlarmDay = nextAlarm == null ? -1 : nextAlarm.get(Calendar.DAY_OF_WEEK);
-        boolean highlightNextWeekday = nextAlarm != null
-            && alarm.enabled
-            && alarm.combinedDays.isEmpty()
-            && (!alarm.daysOfWeek.isAllDaysSelected()
-                || mAdapter.getStateProvider().isRepeatDayStyleEnabled(alarm.id));
-
         int availableWidth = mBinding.daysOfWeek.getWidth()
             - mBinding.daysOfWeek.getPaddingLeft()
             - mBinding.daysOfWeek.getPaddingRight();
@@ -403,11 +396,11 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
         CharSequence summary = AlarmSummaryFormatter.formatSummary(
             mContext, weekdays, scheduleLabel, mAdapter.getWeekdayOrder(), alarm.combinedDays,
-            nextAlarm, mLocalCalendar, locale, nextAlarmDay, highlightNextWeekday,
+            nextAlarm, mLocalCalendar, locale, alarm.enabled,
             availableWidth, paint);
         CharSequence accessibilitySummary = AlarmSummaryFormatter.formatSummary(
             mContext, weekdays, scheduleLabel, mAdapter.getWeekdayOrder(), alarm.combinedDays,
-            nextAlarm, mLocalCalendar, locale, nextAlarmDay, highlightNextWeekday,
+            nextAlarm, mLocalCalendar, locale, alarm.enabled,
             Integer.MAX_VALUE, paint);
 
         setDaysOfWeekText(summary);
