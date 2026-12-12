@@ -156,6 +156,7 @@ public final class AlarmFragment extends DeskClockFragment
     private String mAlarmFontPath;
     private Typeface mAlarmTypeface;
     private Drawable mToolbarSearchIcon;
+    private SearchView mActiveSearchView;
 
     // Updates "Today/Tomorrow" in the UI when midnight passes.
     private final Runnable mMidnightUpdater = new MidnightRunnable();
@@ -325,6 +326,9 @@ public final class AlarmFragment extends DeskClockFragment
         if (savedInstanceState != null) {
             mSideButtonsVisible = savedInstanceState.getBoolean(KEY_SIDE_BUTTONS_VISIBLE, false);
             mCurrentCategoryId = savedInstanceState.getLong(SAVE_STATE_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID);
+            mIsSearchMode = savedInstanceState.getBoolean(KEY_IS_SEARCH_MODE, false);
+            mIsSearchFocused = savedInstanceState.getBoolean(KEY_IS_SEARCH_FOCUSED, false);
+            mCurrentSearchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
         } else {
             mCurrentCategoryId = SettingsDAO.getDefaultAlarmCategory(getPrefs());
         }
@@ -398,9 +402,6 @@ public final class AlarmFragment extends DeskClockFragment
         super.onViewCreated(view, savedInstanceState);
 
         if (savedInstanceState != null) {
-            mIsSearchMode = savedInstanceState.getBoolean(KEY_IS_SEARCH_MODE, false);
-            mIsSearchFocused = savedInstanceState.getBoolean(KEY_IS_SEARCH_FOCUSED, false);
-            mCurrentSearchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
             Alarm restoredAlarm = BundleCompat.getParcelable(savedInstanceState, KEY_SELECTED_ALARM, Alarm.class);
 
             if (restoredAlarm != null && mAlarmTimeClickHandler != null) {
@@ -468,6 +469,8 @@ public final class AlarmFragment extends DeskClockFragment
         requireActivity().addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                mActiveSearchView = null;
+
                 // Do not populate the menu while scrolling between tabs.
                 // This ensures the search icon disappears instantly instead of lingering during the swipe.
                 if (getActivity() instanceof DeskClock deskClock && deskClock.isScrollingTabs()) {
@@ -653,6 +656,8 @@ public final class AlarmFragment extends DeskClockFragment
                     mItemAdapter.filter("");
                 }
 
+                mCursorLoader = LoaderManager.getInstance(this).restartLoader(0, null, this);
+
                 requireActivity().invalidateOptionsMenu();
             }
         }
@@ -688,8 +693,11 @@ public final class AlarmFragment extends DeskClockFragment
         getPrefs().unregisterOnSharedPreferenceChangeListener(mPrefListener);
 
         mAreSettingsChanged = false;
+        mToolbarSearchIcon = null;
+        mActiveSearchView = null;
         mIsSearchMode = false;
         mIsSearchFocused = false;
+        mCurrentSearchQuery = "";
 
         mVolumeHandler.removeCallbacks(mVolumeRunnable);
 
@@ -1173,6 +1181,8 @@ public final class AlarmFragment extends DeskClockFragment
             requireContext(), getResources().getDisplayMetrics(), com.google.android.material.R.attr.colorSecondaryContainer)
         );
 
+        mActiveSearchView = searchView;
+
         // Apply custom font to the search text and remove the "Autofill" menu
         TextView searchText = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
         if (searchText != null) {
@@ -1247,7 +1257,11 @@ public final class AlarmFragment extends DeskClockFragment
             }
         };
 
-        View.OnFocusChangeListener focusListener = (view, hasFocus) -> mIsSearchFocused = hasFocus;
+        View.OnFocusChangeListener focusListener = (view, hasFocus) -> {
+            if (view == mActiveSearchView) {
+                mIsSearchFocused = hasFocus;
+            }
+        };
 
         // Restoring state after a device rotation
         if (mIsSearchMode) {

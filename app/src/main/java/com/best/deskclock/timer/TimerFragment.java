@@ -21,11 +21,13 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
+import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -33,21 +35,33 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.InputType;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toolbar;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.widget.SearchView;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.os.BundleCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
+import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -79,6 +93,7 @@ import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.tabs.TabLayout;
 
 import java.io.Serializable;
@@ -98,6 +113,10 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     private static final String KEY_TIMER_SETUP_STATE = "timer_setup_input";
 
     private static final String SAVE_STATE_CATEGORY_ID = "save_state_category_id";
+
+    private static final String KEY_IS_SEARCH_MODE = "is_search_mode";
+    private static final String KEY_IS_SEARCH_FOCUSED = "is_search_focused";
+    private static final String KEY_SEARCH_QUERY = "search_query";
 
     private boolean mAreSettingsChanged = false;
     private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener = (prefs, key) -> {
@@ -134,6 +153,12 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     private TimerItemTouchHelper mTouchHelperCallback;
     private ItemTouchHelper mItemTouchHelper;
     private EmptyViewController mEmptyViewController;
+    private Drawable mToolbarSearchIcon;
+    private SearchView mActiveSearchView;
+    private boolean mIsSearchMode;
+    private boolean mIsSearchFocused = false;
+    private boolean mIsSearchOffered;
+    private String mCurrentSearchQuery = "";
 
     /**
      * Updates the FABs in response to timers being added or removed.
@@ -241,8 +266,19 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        mToolbarSearchIcon = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_search);
+        if (mToolbarSearchIcon != null) {
+            DrawableCompat.setTint(
+                mToolbarSearchIcon,
+                MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
+            );
+        }
+
         if (savedInstanceState != null) {
             mCurrentCategoryId = savedInstanceState.getLong(SAVE_STATE_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID);
+            mIsSearchMode = savedInstanceState.getBoolean(KEY_IS_SEARCH_MODE, false);
+            mIsSearchFocused = savedInstanceState.getBoolean(KEY_IS_SEARCH_FOCUSED, false);
+            mCurrentSearchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
         } else {
             mCurrentCategoryId = SettingsDAO.getDefaultTimerCategory(getPrefs());
         }
@@ -327,6 +363,10 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         } else {
             mBinding.timerContentView.setVisibility(View.GONE);
             mCurrentView.setVisibility(View.VISIBLE);
+            // Search is only available while the timer list is displayed.
+            mIsSearchMode = false;
+            mIsSearchFocused = false;
+            mCurrentSearchQuery = "";
         }
 
         return mBinding.getRoot();
@@ -366,7 +406,42 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             mSettings.savedTimerOrder = newOrder;
         });
 
+        if (mIsSearchMode) {
+            mAdapter.setSearchActive(true);
+            mAdapter.filter(mCurrentSearchQuery);
+        }
+
         mBinding.timerRecyclerView.setAdapter(mAdapter);
+
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                mIsSearchOffered = false;
+                mActiveSearchView = null;
+
+                // Do not populate the menu while scrolling between tabs.
+                // This ensures the search icon disappears instantly instead of lingering during the swipe.
+                if (getActivity() instanceof DeskClock deskClock && deskClock.isScrollingTabs()) {
+                    return;
+                }
+
+                // Search is only available while the timer list is displayed.
+                if (!isSearchAvailable()) {
+                    return;
+                }
+
+                MenuItem searchItem = menu.add(0, R.id.menu_timer_search, 0, R.string.search_timer_title);
+
+                configureSearchBar(searchItem);
+
+                mIsSearchOffered = true;
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         mEmptyViewController = new EmptyViewController(mBinding.timerRecyclerView, mBinding.timerEmptyView);
 
@@ -507,6 +582,11 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         super.onPause();
 
         stopUpdatingTime();
+
+        // Hide side buttons and reset the search bar only if we're leaving the activity (not rotating the screen)
+        if (!requireActivity().isChangingConfigurations()) {
+            resetSearch();
+        }
     }
 
     @Override
@@ -537,6 +617,12 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             mBinding.timerCategoryTabs.clearOnTabSelectedListeners();
         }
 
+        mToolbarSearchIcon = null;
+        mActiveSearchView = null;
+        mIsSearchMode = false;
+        mIsSearchFocused = false;
+        mCurrentSearchQuery = "";
+
         mDefaultTabIndicator = null;
         mAreSettingsChanged = false;
         mEmptyViewController = null;
@@ -548,6 +634,10 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+
+        outState.putBoolean(KEY_IS_SEARCH_MODE, mIsSearchMode);
+        outState.putBoolean(KEY_IS_SEARCH_FOCUSED, mIsSearchFocused);
+        outState.putString(KEY_SEARCH_QUERY, mCurrentSearchQuery);
 
         // If the timer creation view is visible, store the input for later restoration.
         if (mBinding != null && mCurrentView != mBinding.timerContentView) {
@@ -570,6 +660,11 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @Override
     public void onUpdateFab(@NonNull ImageView fab) {
+        if (mIsSearchMode) {
+            fab.setVisibility(INVISIBLE);
+            return;
+        }
+
         updateFab(fab);
 
         fab.setOnLongClickListener(v -> {
@@ -589,6 +684,13 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         if (mBinding == null) {
             return;
         }
+
+        if (mIsSearchMode) {
+            left.setVisibility(INVISIBLE);
+            right.setVisibility(INVISIBLE);
+            return;
+        }
+
 
         if (mCurrentView == mBinding.timerContentView) {
             if (mSettings.areTimersSortedByCategory && mSettings.areCategoryNavigationButtonsDisplayed) {
@@ -704,12 +806,140 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         return new UiConfig.Fonts(getGeneralTypeface(), getGeneralBoldTypeface(), null, getTimerBoldTypeface(), null, null);
     }
 
+    @SuppressLint("AlwaysShowAction")
+    private void configureSearchBar(@NonNull MenuItem searchItem) {
+        searchItem.setIcon(mToolbarSearchIcon);
+        searchItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW | MenuItem.SHOW_AS_ACTION_ALWAYS);
+
+        final SearchView searchView = new SearchView(requireContext());
+        searchView.setLayoutParams(new Toolbar.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        searchView.setQueryHint(getString(R.string.search_timer_title));
+        searchView.setIconifiedByDefault(false);
+        searchView.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        searchView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        searchView.setBackground(ThemeUtils.pillBackgroundFromAttr(
+            requireContext(), getResources().getDisplayMetrics(), com.google.android.material.R.attr.colorSecondaryContainer)
+        );
+
+        mActiveSearchView = searchView;
+
+        // Apply custom font to the search text and remove the "Autofill" menu
+        TextView searchText = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
+        if (searchText != null) {
+            searchText.setTypeface(getGeneralTypeface());
+
+            ThemeUtils.disableAutofill(searchText);
+        }
+
+        // Use a rounded icon for the search icon
+        ImageView searchIcon = searchView.findViewById(androidx.appcompat.R.id.search_mag_icon);
+        if (searchIcon != null) {
+            searchIcon.setImageResource(R.drawable.ic_search);
+        }
+
+        // Hide the bottom bar of the search field
+        View searchPlate = searchView.findViewById(androidx.appcompat.R.id.search_plate);
+        if (searchPlate != null) {
+            searchPlate.setBackground(null);
+        }
+
+        searchItem.setActionView(searchView);
+
+        MenuItem.OnActionExpandListener expandListener = new MenuItem.OnActionExpandListener() {
+            @Override
+            public boolean onMenuItemActionExpand(@NonNull MenuItem item) {
+                mIsSearchMode = true;
+
+                applySearchScope(true);
+
+                updateFab(FAB_AND_BUTTONS_SHRINK_AND_EXPAND);
+
+                if (getActivity() instanceof DeskClock deskClock) {
+                    deskClock.getToolBar().post(() ->
+                        ThemeUtils.applyToolbarTooltips(deskClock.getToolBar(), getGeneralTypeface(), getDisplayMetrics()));
+                }
+
+                return true;
+            }
+
+            @Override
+            public boolean onMenuItemActionCollapse(@NonNull MenuItem item) {
+                mIsSearchMode = false;
+                mCurrentSearchQuery = "";
+
+                applySearchScope(false);
+
+                updateFab(FAB_AND_BUTTONS_SHRINK_AND_EXPAND);
+
+                return true;
+            }
+        };
+
+        SearchView.OnQueryTextListener textListener = new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(@NonNull String query) {
+                searchView.clearFocus();
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(@NonNull String newText) {
+                mCurrentSearchQuery = newText;
+
+                onSearchQueryChanged(newText);
+
+                return true;
+            }
+        };
+
+        View.OnFocusChangeListener focusListener = (view, hasFocus) -> {
+            if (view == mActiveSearchView) {
+                mIsSearchFocused = hasFocus;
+            }
+        };
+
+        // Restoring state after a device rotation
+        if (mIsSearchMode) {
+            if (mBinding != null) {
+                mBinding.getRoot().post(() -> {
+                    if (!isAdded()) {
+                        return;
+                    }
+
+                    searchItem.expandActionView();
+                    searchView.setQuery(mCurrentSearchQuery, false);
+
+                    if (mIsSearchFocused) {
+                        searchView.requestFocus();
+                        searchView.postDelayed(() -> {
+                            if (isAdded() && getActivity() != null) {
+                                Utils.showKeyboard(getActivity().getWindow(), searchView);
+                            }
+                        }, Utils.UI_SETTLE_SHORT_DELAY_MS);
+                    } else {
+                        searchView.clearFocus();
+                    }
+
+                    searchItem.setOnActionExpandListener(expandListener);
+                    searchView.setOnQueryTextListener(textListener);
+                    searchView.setOnQueryTextFocusChangeListener(focusListener);
+                });
+            }
+        } else {
+            searchItem.setOnActionExpandListener(expandListener);
+            searchView.setOnQueryTextListener(textListener);
+            searchView.setOnQueryTextFocusChangeListener(focusListener);
+        }
+    }
+
     /**
      * Display the view that creates a new timer.
      */
     private void showCreateTimerView(int updateTypes) {
         // Stop periodic updates for active timers.
         stopUpdatingTime();
+
+        resetSearch();
 
         // Show the creation view; hide the timer view.
         mBinding.timerContentView.setVisibility(GONE);
@@ -721,6 +951,9 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         // Record the fact that the create view is visible.
         mCurrentView = getTimerCreationView();
         mCurrentView.setVisibility(VISIBLE);
+
+        // The search action is only offered while the timer list is displayed.
+        updateSearchAvailability();
 
         // Update the fab and buttons.
         updateFab(updateTypes);
@@ -740,6 +973,9 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         // Record the fact that the create view is visible.
         mCurrentView = mBinding.timerContentView;
+
+        // The search action is only offered while the timer list is displayed.
+        updateSearchAvailability();
 
         // Start periodic updates for active timers.
         startUpdatingTime();
@@ -863,6 +1099,57 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         });
     }
 
+    private void onSearchQueryChanged(@NonNull String query) {
+        if (mAdapter == null) {
+            return;
+        }
+
+        mAdapter.filter(query);
+
+        // The unfiltered list switches between "current category" and "all categories"
+        // when the query becomes empty or non-empty, and the empty state may change.
+        updateLayoutForTimerCount();
+    }
+
+    private void resetSearch() {
+        if (!mIsSearchMode) {
+            return;
+        }
+
+        mIsSearchMode = false;
+        mIsSearchFocused = false;
+        mCurrentSearchQuery = "";
+
+        applySearchScope(false);
+        requireActivity().invalidateOptionsMenu();
+    }
+
+    private void applySearchScope(boolean searchActive) {
+        if (mBinding == null || mAdapter == null) {
+            return;
+        }
+
+        mAdapter.setSearchActive(searchActive);
+        // Animates the tabs and the empty state
+        updateLayoutForTimerCount();
+    }
+
+    private boolean isSearchAvailable() {
+        return mBinding != null
+            && mCurrentView == mBinding.timerContentView
+            && !mSettings.isSingleTimerMode
+            && hasTimers();
+    }
+
+    /**
+     * Rebuilds the toolbar menu only when the search action has to appear or disappear.
+     */
+    private void updateSearchAvailability() {
+        if (isSearchAvailable() != mIsSearchOffered) {
+            requireActivity().invalidateOptionsMenu();
+        }
+    }
+
     private void updateFab(@NonNull ImageView fab) {
         if (mCurrentView == mBinding.timerContentView) {
             if (mSettings.isSingleTimerMode) {
@@ -979,6 +1266,14 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         );
 
         updateCategoryBadges();
+
+        if (mIsSearchMode) {
+            // Tabs stay prepared for when the search closes, but hidden until then.
+            mBinding.timerCategoryTabsContainer.setVisibility(GONE);
+            mBinding.addCategoryButton.setVisibility(GONE);
+            // Restores the list padding
+            updateUIStatesAndAnimate();
+        }
     }
 
     private void applyCategorySelection(long categoryId, boolean animationsEnabled, boolean wasEmpty) {
@@ -1140,7 +1435,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     private boolean hasMultipleTimers() {
         if (mAdapter != null && mAdapter.isLoaded()) {
-            return mAdapter.getItemCount() > 1;
+            return mAdapter.hasMultipleTimers();
         }
 
         if (!mSettings.areTimersSortedByCategory) {
@@ -1223,11 +1518,22 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         boolean isEmpty = canUpdateEmpty && (mAdapter.getItemCount() == 0);
         boolean emptyStateWillChange = canUpdateEmpty && (mEmptyViewController.isEmpty() != isEmpty);
 
+        // Target state for the category tabs: hidden while searching, since the search covers every category.
+        boolean shouldShowTabs = mSettings.areTimersSortedByCategory && !mIsSearchMode;
+        int targetTabsVisibility = shouldShowTabs ? VISIBLE : GONE;
+        boolean tabsWillChange = mBinding.timerCategoryTabsContainer.getVisibility() != targetTabsVisibility
+            || mBinding.addCategoryButton.getVisibility() != targetTabsVisibility;
+
+        // A dialog or bottom sheet displayed over the fragment takes the window focus, but the content is still
+        // visible and stable: animate in that case too (e.g. timer deleted from the bottom sheet).
+        boolean isWindowStable = mBinding.timerContentView.hasWindowFocus()
+            || (isTimerBottomSheetShowing() && !requireActivity().isChangingConfigurations());
+
         boolean canAnimate = mBinding.timerContentView.isLaidOut()
-            && mBinding.timerContentView.hasWindowFocus()
+            && isWindowStable
             && !ThemeUtils.areSystemAnimationsDisabled(requireContext());
 
-        if (bannerWillChange || emptyStateWillChange) {
+        if (bannerWillChange || tabsWillChange || emptyStateWillChange) {
             if (canAnimate) {
                 TransitionSet combinedTransition = (TransitionSet) new TransitionSet()
                     .setOrdering(TransitionSet.ORDERING_TOGETHER)
@@ -1245,10 +1551,17 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
                     }
                 }
 
-                if (bannerWillChange) {
-                    Fade bannerFade = new Fade();
-                    bannerFade.addTarget(mBinding.timerVolumeBanner.volumeWarningBanner);
-                    combinedTransition.addTransition(bannerFade);
+                if (bannerWillChange || tabsWillChange) {
+                    Fade fade = new Fade();
+                    if (bannerWillChange) {
+                        fade.addTarget(mBinding.timerVolumeBanner.volumeWarningBanner);
+                    }
+                    if (tabsWillChange) {
+                        fade.addTarget(mBinding.timerCategoryTabsContainer);
+                        fade.addTarget(mBinding.addCategoryButton);
+                    }
+
+                    combinedTransition.addTransition(fade);
                     combinedTransition.addTransition(new ChangeBounds());
                 }
 
@@ -1258,7 +1571,10 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             if (bannerWillChange) {
                 mBinding.timerVolumeBanner.volumeWarningBanner.setVisibility(targetBannerVisibility);
             }
-
+            if (tabsWillChange) {
+                mBinding.timerCategoryTabsContainer.setVisibility(targetTabsVisibility);
+                mBinding.addCategoryButton.setVisibility(targetTabsVisibility);
+            }
             if (canUpdateEmpty) {
                 mEmptyViewController.setEmpty(isEmpty);
                 if (isEmpty) {
@@ -1270,12 +1586,20 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         updateRecyclerViewTopPadding(shouldShowBanner);
     }
 
+    /**
+     * True while the bottom sheet is displayed over this fragment.
+     */
+    private boolean isTimerBottomSheetShowing() {
+        Fragment bottomSheet = getParentFragmentManager().findFragmentByTag(TimerEditBottomSheetFragment.TAG);
+        return bottomSheet != null && bottomSheet.isAdded();
+    }
+
     private void updateRecyclerViewTopPadding(boolean isBannerVisible) {
         if (mBinding == null) {
             return;
         }
 
-        int targetTopPadding = (mSettings.areTimersSortedByCategory || isBannerVisible)
+        int targetTopPadding = ((mSettings.areTimersSortedByCategory && !mIsSearchMode) || isBannerVisible)
             ? (int) dpToPx(10, getScreenConfig().metrics())
             : 0;
 
