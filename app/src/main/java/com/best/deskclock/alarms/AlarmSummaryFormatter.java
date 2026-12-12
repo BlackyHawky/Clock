@@ -99,6 +99,10 @@ final class AlarmSummaryFormatter {
         @NonNull Weekdays.Order order,
         @NonNull Locale locale,
         int maximumNameLength) {
+        if (weekdays.isAllDaysSelected()) {
+            return context.getString(R.string.every_day);
+        }
+
         final String[] names = maximumNameLength == 0
             ? new DateFormatSymbols(locale).getWeekdays()
             : new DateFormatSymbols(locale).getShortWeekdays();
@@ -205,7 +209,11 @@ final class AlarmSummaryFormatter {
             : scheduleLabel;
         if (weekdayText.length() > 0) {
             appendSegment(result, weekdayText);
-            if (scheduleLabel == null && highlightNextWeekday && nextAlarmDay > 0) {
+            if (scheduleLabel == null
+                && highlightNextWeekday
+                && nextAlarmDay > 0
+                && nextAlarm != null
+                && !isTodayOrTomorrow(nextAlarm, now)) {
                 final String nextWeekday = weekdayName(context, nextAlarmDay, locale, weekdayNameLength);
                 final int start = TextUtils.indexOf(result, nextWeekday);
                 if (start >= 0) {
@@ -239,6 +247,17 @@ final class AlarmSummaryFormatter {
         }
 
         return result;
+    }
+
+    private static boolean isTodayOrTomorrow(Calendar date, Calendar now) {
+        final Calendar today = atSameZone(now, date);
+        if (sameDate(date, today)) {
+            return true;
+        }
+
+        final Calendar tomorrow = (Calendar) today.clone();
+        tomorrow.add(Calendar.DAY_OF_MONTH, 1);
+        return sameDate(date, tomorrow);
     }
 
     private static int appendSegment(SpannableStringBuilder result, CharSequence segment) {
