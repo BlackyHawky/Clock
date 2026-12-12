@@ -155,6 +155,7 @@ public final class AlarmUpdateHandler {
                     newInstance.mCrescendoDuration = alarm.crescendoDuration;
                     newInstance.mAlarmVolume = alarm.alarmVolume;
                     newInstance.mTimeZone = alarm.timeZone;
+                    newInstance.mSkipMissedAlarmNotification = alarm.skipMissedAlarmNotification;
 
                     // If the alarm is in Missed state, mark it as Dismissed and clear its notification.
                     if (newInstance.mAlarmState == AlarmInstance.MISSED_STATE) {

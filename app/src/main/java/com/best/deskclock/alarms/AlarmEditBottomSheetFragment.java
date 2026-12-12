@@ -582,6 +582,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindSnoozeDurationValue();
         bindSnoozeDurationNote();
         bindMissedAlarmRepeatLimit();
+        bindSkipMissedAlarmNotification();
         bindAlarmHardnessLevel();
         bindCrescendoDuration();
         bindAlarmVolume();
@@ -1246,6 +1247,23 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.missedAlarmRepeatLimitLayout.setVisibility(VISIBLE);
     }
 
+    private void bindSkipMissedAlarmNotification() {
+        if (!mAlarmFeaturesToDisplay.contains(VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION)) {
+            mBinding.skipMissedAlarmNotificationOnOff.setVisibility(GONE);
+            mBinding.skipMissedAlarmNotificationOnOff.setOnCheckedChangeListener(null);
+            return;
+        }
+
+        mBinding.skipMissedAlarmNotificationOnOff.setOnCheckedChangeListener(null);
+        mBinding.skipMissedAlarmNotificationOnOff.setChecked(mAlarm.skipMissedAlarmNotification);
+        mBinding.skipMissedAlarmNotificationOnOff.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            Utils.performHapticFeedback(buttonView, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            mAlarm.skipMissedAlarmNotification = isChecked;
+        });
+
+        mBinding.skipMissedAlarmNotificationOnOff.setVisibility(VISIBLE);
+    }
+
     private void bindAlarmHardnessLevel() {
         if (!mAlarmFeaturesToDisplay.contains(VISIBLE_MATH_HARDNESS_LEVEL)) {
             mBinding.mathHardnessLevelLayout.setVisibility(GONE);
@@ -1357,6 +1375,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.fourthGroupSpace.setVisibility(mBinding.autoSilenceDurationLayout.getVisibility() == VISIBLE
             || mBinding.snoozeDurationLayout.getVisibility() == VISIBLE
             || mBinding.missedAlarmRepeatLimitLayout.getVisibility() == VISIBLE
+            || mBinding.skipMissedAlarmNotificationOnOff.getVisibility() == VISIBLE
             || mBinding.mathHardnessLevelLayout.getVisibility() == VISIBLE
             || mBinding.crescendoDurationLayout.getVisibility() == VISIBLE
             || mBinding.alarmVolumeLayout.getVisibility() == VISIBLE
@@ -2042,6 +2061,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mBinding.autoSilenceDurationLayout,
             mBinding.snoozeDurationLayout,
             mBinding.missedAlarmRepeatLimitLayout,
+            mBinding.skipMissedAlarmNotificationOnOff,
             mBinding.mathHardnessLevelLayout,
             mBinding.crescendoDurationLayout,
             mBinding.alarmVolumeLayout,

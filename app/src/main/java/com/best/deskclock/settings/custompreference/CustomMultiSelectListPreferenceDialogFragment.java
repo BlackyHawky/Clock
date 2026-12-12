@@ -313,6 +313,7 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
             case VISIBLE_AUTO_SILENCE -> R.drawable.ic_ringtone_off;
             case VISIBLE_SNOOZE_DURATION -> R.drawable.ic_snooze;
             case VISIBLE_MISSED_ALARM_REPEAT_LIMIT -> R.drawable.ic_repeat;
+            case VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION -> R.drawable.ic_alarm_miss;
             case VISIBLE_MATH_HARDNESS_LEVEL -> R.drawable.ic_calculate;
             case VISIBLE_CRESCENDO_DURATION -> R.drawable.ic_crescendo;
             case VISIBLE_VOLUME -> R.drawable.ic_volume_up;

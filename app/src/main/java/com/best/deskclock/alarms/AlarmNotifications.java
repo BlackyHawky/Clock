@@ -360,6 +360,10 @@ public final class AlarmNotifications {
     static synchronized void showMissedNotification(@NonNull Context context, @NonNull AlarmInstance instance,
                                                     @NonNull String languageCode) {
 
+        if (instance.mSkipMissedAlarmNotification) {
+            return;
+        }
+
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             // Always false, because notification activation is always checked when the application is started.
             return;

@@ -124,6 +124,12 @@ public final class ClockContract {
          * <p>Type: STRING</p>
          */
         String TIMEZONE = "timeZone";
+
+        /**
+         * True if the missed-alarm notification should be skipped.
+         * <p>Type: BOOLEAN</p>
+         */
+        String SKIP_MISSED_ALARM_NOTIFICATION = "skipMissedAlarmNotification";
     }
 
     /**
@@ -260,6 +266,7 @@ public final class ClockContract {
          * <p>Type: BOOLEAN</p>
          */
         String DISABLE_DND = "disableDND";
+
     }
 
     /**

@@ -71,7 +71,8 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         MISSED_ALARM_REPEAT_LIMIT,
         CRESCENDO_DURATION,
         ALARM_VOLUME,
-        TIMEZONE
+        TIMEZONE,
+        SKIP_MISSED_ALARM_NOTIFICATION
     };
 
     /**
@@ -99,8 +100,9 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     private static final int CRESCENDO_DURATION_INDEX = 18;
     private static final int ALARM_VOLUME_INDEX = 19;
     private static final int TIMEZONE_INDEX = 20;
+    private static final int SKIP_MISSED_ALARM_NOTIFICATION_INDEX = 21;
 
-    private static final int COLUMN_COUNT = TIMEZONE_INDEX + 1;
+    private static final int COLUMN_COUNT = SKIP_MISSED_ALARM_NOTIFICATION_INDEX + 1;
     // Public fields
     public long mId;
     public int mYear;
@@ -124,6 +126,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     // Alarm volume level in steps; not a percentage
     public int mAlarmVolume;
     public String mTimeZone;
+    public boolean mSkipMissedAlarmNotification;
 
     public AlarmInstance(@NonNull Calendar calendar, @NonNull Long alarmId) {
         this(calendar);
@@ -147,6 +150,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         mCrescendoDuration = DEFAULT_VOLUME_CRESCENDO_DURATION;
         mAlarmVolume = DEFAULT_ALARM_VOLUME;
         mTimeZone = "";
+        mSkipMissedAlarmNotification = false;
     }
 
     public AlarmInstance(@NonNull AlarmInstance instance) {
@@ -171,6 +175,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         this.mCrescendoDuration = instance.mCrescendoDuration;
         this.mAlarmVolume = instance.mAlarmVolume;
         this.mTimeZone = instance.mTimeZone;
+        this.mSkipMissedAlarmNotification = instance.mSkipMissedAlarmNotification;
     }
 
     public AlarmInstance(@NonNull Cursor c, boolean joinedTable) {
@@ -193,6 +198,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
             mCrescendoDuration = c.getInt(Alarm.INSTANCE_CRESCENDO_DURATION_INDEX);
             mAlarmVolume = c.getInt(Alarm.INSTANCE_ALARM_VOLUME_INDEX);
             mTimeZone = c.getString(Alarm.INSTANCE_TIMEZONE_INDEX);
+            mSkipMissedAlarmNotification = c.getInt(Alarm.INSTANCE_SKIP_MISSED_ALARM_NOTIFICATION_INDEX) == 1;
         } else {
             mId = c.getLong(ID_INDEX);
             mYear = c.getInt(YEAR_INDEX);
@@ -212,6 +218,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
             mCrescendoDuration = c.getInt(CRESCENDO_DURATION_INDEX);
             mAlarmVolume = c.getInt(ALARM_VOLUME_INDEX);
             mTimeZone = c.getString(TIMEZONE_INDEX);
+            mSkipMissedAlarmNotification = c.getInt(SKIP_MISSED_ALARM_NOTIFICATION_INDEX) == 1;
         }
         if (c.isNull(RINGTONE_INDEX)) {
             // Should we be saving this with the current ringtone or leave it null
@@ -260,6 +267,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         values.put(CRESCENDO_DURATION, mCrescendoDuration);
         values.put(ALARM_VOLUME, mAlarmVolume);
         values.put(TIMEZONE, mTimeZone);
+        values.put(SKIP_MISSED_ALARM_NOTIFICATION, mSkipMissedAlarmNotification ? 1 : 0);
 
         return values;
     }

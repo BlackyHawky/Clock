@@ -694,6 +694,23 @@
 
                 </LinearLayout>
 
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/skip_missed_alarm_notification_on_off"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="10dp"
+                    android:button="@null"
+                    android:drawableStart="@drawable/ic_alarm_miss"
+                    android:drawableEnd="@drawable/ic_selector_checkbox"
+                    android:drawablePadding="10dp"
+                    android:text="@string/skip_missed_alarm_notification_title"
+                    android:textColor="?android:attr/textColorPrimary"
+                    tools:ignore="RtlSymmetry"
+                    tools:checked="false" />
+
                 <LinearLayout
                     android:id="@+id/math_hardness_level_layout"
                     android:layout_width="match_parent"

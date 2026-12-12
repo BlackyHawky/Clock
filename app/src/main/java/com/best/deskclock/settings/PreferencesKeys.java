@@ -133,6 +133,8 @@ public class PreferencesKeys {
     public static final String KEY_DELETE_ALARMS_WITH_CATEGORY = "key_delete_alarms_with_category";
     public static final String KEY_DISPLAY_CATEGORY_NAVIGATION_BUTTONS = "key_display_category_navigation_buttons";
     public static final String KEY_ALARM_FEATURES_TO_DISPLAY = "key_alarm_features_to_display";
+    public static final String KEY_SKIP_MISSED_ALARM_NOTIFICATION_FEATURE_MIGRATED =
+        "key_skip_missed_alarm_notification_feature_migrated";
     public static final String KEY_STATUS_ICONS_TO_DISPLAY = "key_status_icons_to_display";
     public static final String KEY_ENABLE_ALARM_FAB_LONG_PRESS = "key_enable_alarm_fab_long_press";
     public static final String KEY_WEEK_START = "key_week_start";
