@@ -157,7 +157,11 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
     }
 
     private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
-        if (next == null) return;
+        if (next == null) {
+            rv.setTextViewText(R.id.countdown_time, "Set Location");
+            rv.setViewVisibility(R.id.countdown_label, View.GONE);
+            return;
+        }
 
         long diff = next.time.getTime() - System.currentTimeMillis();
         if (diff < 0) diff = 0;

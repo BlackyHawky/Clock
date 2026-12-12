@@ -416,7 +416,6 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_WIDGET_CUSTOM_ITEM_NEXT_HIGHLIGHT_COLOR = "key_salah_widget_custom_item_next_highlight_color";
     public static final String KEY_SALAH_WIDGET_MAXIMUM_FONT_SIZE = "key_salah_widget_maximum_font_size";
     public static final String KEY_SALAH_WIDGET_SHOW_COUNTDOWN = "key_salah_widget_show_countdown";
-    public static final String KEY_SALAH_WIDGET_SHOW_SECONDS = "key_salah_widget_show_seconds";
     public static final String KEY_SALAH_WIDGET_SHOW_SYMBOLS = "key_salah_widget_show_symbols";
     public static final String KEY_SALAH_WIDGET_VISIBLE_EVENTS = "key_salah_widget_visible_events";
     public static final String KEY_SALAH_WIDGET_SHOW_ALARMS = "key_salah_widget_show_alarms";
@@ -435,7 +434,6 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_LABEL_COLOR = "key_salah_countdown_widget_custom_label_color";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_MAXIMUM_FONT_SIZE = "key_salah_countdown_widget_maximum_font_size";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS = "key_salah_countdown_widget_show_symbols";
-    public static final String KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS = "key_salah_countdown_widget_show_seconds";
 
     // Timer
     public static final String KEY_TIMER_DISPLAY_CUSTOMIZATION = "key_timer_display_customization";

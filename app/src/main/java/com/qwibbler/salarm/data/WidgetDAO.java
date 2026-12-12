@@ -746,10 +746,6 @@ public final class WidgetDAO {
         return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_COUNTDOWN, DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN);
     }
 
-    public static boolean isSalahWidgetShowSeconds(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_SECONDS, DEFAULT_SALAH_WIDGET_SHOW_SECONDS);
-    }
-
     public static boolean isSalahWidgetSymbolsVisible(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_SYMBOLS, DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS);
     }
@@ -862,9 +858,4 @@ public final class WidgetDAO {
     public static boolean isSalahCountdownWidgetSymbolsVisible(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS);
     }
-
-    public static boolean isSalahCountdownWidgetShowSeconds(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS);
-    }
-
 }
