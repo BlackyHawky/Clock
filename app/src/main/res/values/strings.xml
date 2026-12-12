@@ -563,6 +563,8 @@
          [CHAR_LIMIT=NONE]
     -->
     <string name="no_expired_timers">No expired timers</string>
+    <!-- Text in the search bar and content description of the search bar icon of the Timer tab -->
+    <string name="search_timer_title">Search for a timer</string>
 
     <!-- *********************** -->
     <!-- **     STOPWATCH     ** -->

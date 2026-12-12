@@ -7,6 +7,7 @@
     <item type="id" name="menu_settings" />
     <item type="id" name="menu_permission" />
     <item type="id" name="menu_alarm_search" />
+    <item type="id" name="menu_timer_search" />
     <item type="id" name="menu_about" />
     <item type="id" name="menu_bug_report" />
     <item type="id" name="menu_reset_settings" />

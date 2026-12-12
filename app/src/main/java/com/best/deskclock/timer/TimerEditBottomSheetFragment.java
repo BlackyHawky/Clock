@@ -39,6 +39,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentManager;
 
+import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
@@ -312,6 +313,12 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     public void onDismiss(@NonNull DialogInterface dialog) {
         if (getActivity() != null && !getActivity().isChangingConfigurations()) {
             saveTimerSettings();
+        }
+
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the bottom sheet is dismissed.
+        if (getActivity() instanceof DeskClock deskClock) {
+            deskClock.setIgnoreNextMenuInvalidation(true);
         }
 
         super.onDismiss(dialog);
