@@ -589,6 +589,7 @@
         <item>@string/auto_silence_title</item>
         <item>@string/snooze_duration_title</item>
         <item>@string/missed_alarm_repeat_limit_title</item>
+        <item>@string/skip_missed_alarm_notification_title</item>
         <item>@string/math_hardness_level_title</item>
         <item>@string/crescendo_duration_title</item>
         <item>@string/alarm_volume_title</item>
@@ -609,6 +610,7 @@
         <item>auto_silence</item>
         <item>snooze_duration</item>
         <item>missed_alarm_repeat_limit</item>
+        <item>skip_missed_alarm_notification</item>
         <item>math_hardness_level</item>
         <item>crescendo_duration</item>
         <item>volume</item>
@@ -629,6 +631,7 @@
         <item>auto_silence</item>
         <item>snooze_duration</item>
         <item>missed_alarm_repeat_limit</item>
+        <item>skip_missed_alarm_notification</item>
         <item>math_hardness_level</item>
         <item>crescendo_duration</item>
         <item>volume</item>

@@ -234,6 +234,7 @@ public class BackupAndRestoreManager {
             alarmObject.put("taskName", alarm.taskName);
             alarmObject.put("taskUrl", alarm.taskUrl);
             alarmObject.put("disableDND", alarm.disableDND);
+            alarmObject.put("skipMissedAlarmNotification", alarm.skipMissedAlarmNotification);
 
             JSONArray categoryIdsArray = new JSONArray();
             if (alarm.categoryIds != null) {
@@ -514,6 +515,7 @@ public class BackupAndRestoreManager {
         String taskName = alarmObject.optString("taskName", "");
         String taskUrl = alarmObject.optString("taskUrl", "");
         boolean disableDND = alarmObject.optBoolean("disableDND", false);
+        boolean skipMissedAlarmNotification = alarmObject.optBoolean("skipMissedAlarmNotification", false);
 
         TimeZone tz = TextUtils.isEmpty(timeZone) ? TimeZone.getDefault() : TimeZone.getTimeZone(timeZone);
 
@@ -581,7 +583,7 @@ public class BackupAndRestoreManager {
         restoredAlarm = new Alarm(id, enabled, year, month, day, hour, minutes, vibrate, vibrationPattern, flash,
             Weekdays.fromBits(daysOfWeek), label, syncAlarmByLabel, alarmRingtone, deleteAfterUse, autoSilenceDuration, snoozeDuration,
             missedAlarmRepeatLimit, crescendoDuration, alarmVolume, manualSortOrder, pauseStartDate, pauseEndDate, newBackgroundImage,
-            blurIntensity, mathHardnessLevel, lock, timeZone, categoryIds, taskName, taskUrl, disableDND);
+            blurIntensity, mathHardnessLevel, lock, timeZone, categoryIds, taskName, taskUrl, disableDND, skipMissedAlarmNotification);
 
         restoredAlarm.addAlarm(contentResolver);
 

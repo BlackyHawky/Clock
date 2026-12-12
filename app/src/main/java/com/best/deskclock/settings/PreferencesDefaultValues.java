@@ -148,6 +148,7 @@ public class PreferencesDefaultValues {
     public static final String VISIBLE_AUTO_SILENCE = "auto_silence";
     public static final String VISIBLE_SNOOZE_DURATION = "snooze_duration";
     public static final String VISIBLE_MISSED_ALARM_REPEAT_LIMIT = "missed_alarm_repeat_limit";
+    public static final String VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION = "skip_missed_alarm_notification";
     public static final String VISIBLE_MATH_HARDNESS_LEVEL = "math_hardness_level";
     public static final String VISIBLE_CRESCENDO_DURATION = "crescendo_duration";
     public static final String VISIBLE_VOLUME = "volume";
@@ -166,6 +167,7 @@ public class PreferencesDefaultValues {
         VISIBLE_AUTO_SILENCE,
         VISIBLE_SNOOZE_DURATION,
         VISIBLE_MISSED_ALARM_REPEAT_LIMIT,
+        VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION,
         VISIBLE_MATH_HARDNESS_LEVEL,
         VISIBLE_CRESCENDO_DURATION,
         VISIBLE_VOLUME,

@@ -127,6 +127,8 @@ public class ClockProvider extends ContentProvider {
             ALARMS_TABLE_NAME + "." + AlarmsColumns.TASK_URL);
         sAlarmsWithInstancesProjection.put(ALARMS_TABLE_NAME + "." + AlarmsColumns.DISABLE_DND,
             ALARMS_TABLE_NAME + "." + AlarmsColumns.DISABLE_DND);
+        sAlarmsWithInstancesProjection.put(ALARMS_TABLE_NAME + "." + AlarmsColumns.SKIP_MISSED_ALARM_NOTIFICATION,
+            ALARMS_TABLE_NAME + "." + AlarmsColumns.SKIP_MISSED_ALARM_NOTIFICATION);
 
         sAlarmsWithInstancesProjection.put(INSTANCES_TABLE_NAME + "." + InstancesColumns.ALARM_STATE,
             INSTANCES_TABLE_NAME + "." + InstancesColumns.ALARM_STATE);
@@ -166,6 +168,8 @@ public class ClockProvider extends ContentProvider {
             INSTANCES_TABLE_NAME + "." + InstancesColumns.ALARM_VOLUME);
         sAlarmsWithInstancesProjection.put(INSTANCES_TABLE_NAME + "." + InstancesColumns.TIMEZONE,
             INSTANCES_TABLE_NAME + "." + InstancesColumns.TIMEZONE);
+        sAlarmsWithInstancesProjection.put(INSTANCES_TABLE_NAME + "." + InstancesColumns.SKIP_MISSED_ALARM_NOTIFICATION,
+            INSTANCES_TABLE_NAME + "." + InstancesColumns.SKIP_MISSED_ALARM_NOTIFICATION);
     }
 
     static {
