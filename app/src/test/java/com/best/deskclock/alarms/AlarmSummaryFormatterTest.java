@@ -180,17 +180,17 @@ public class AlarmSummaryFormatterTest {
         Calendar now = utcDate(2026, Calendar.NOVEMBER, 24);
 
         assertEquals("Today", AlarmSummaryFormatter.formatNextDate(
-            mContext, now, now, Locale.US, 3, false, true));
+            mContext, now, now, Locale.US, 3, false));
 
         Calendar tomorrow = (Calendar) now.clone();
         tomorrow.add(Calendar.DAY_OF_MONTH, 1);
         assertEquals("Tomorrow", AlarmSummaryFormatter.formatNextDate(
-            mContext, tomorrow, now, Locale.US, 3, false, true));
+            mContext, tomorrow, now, Locale.US, 3, false));
 
         Calendar later = (Calendar) now.clone();
         later.add(Calendar.DAY_OF_MONTH, 3);
         String laterLabel = AlarmSummaryFormatter.formatNextDate(
-            mContext, later, now, Locale.US, 3, false, true);
+            mContext, later, now, Locale.US, 3, false);
         assertFalse(laterLabel.equals("Today"));
         assertFalse(laterLabel.equals("Tomorrow"));
         assertTrue(laterLabel.contains("27"));
@@ -252,18 +252,66 @@ public class AlarmSummaryFormatterTest {
         nextAlarm.setTimeInMillis(now.getTimeInMillis());
 
         assertEquals("Today", AlarmSummaryFormatter.formatNextDate(
-            mContext, nextAlarm, now, Locale.US, 3, false, true));
+            mContext, nextAlarm, now, Locale.US, 3, false));
     }
 
     @Test
-    public void datesInAnotherYearIncludeTheYearWhenThereIsRoom() {
+    public void upcomingDatesAcrossNewYearOmitTheYear() {
         Calendar now = utcDate(2026, Calendar.DECEMBER, 31);
         Calendar nextYear = utcDate(2027, Calendar.JANUARY, 2);
 
         String formatted = AlarmSummaryFormatter.formatNextDate(
-            mContext, nextYear, now, Locale.US, 3, false, true);
+            mContext, nextYear, now, Locale.US, 3, false);
 
-        assertTrue(formatted.contains("2027"));
+        assertEquals("Sat, Jan 2", formatted);
+    }
+
+    @Test
+    public void compactDateAcrossNewYearOmitsTheYearWithoutAccentingTheWeekday() {
+        Calendar now = utcDate(2026, Calendar.DECEMBER, 13);
+        Calendar next = utcDate(2027, Calendar.JANUARY, 4);
+        Spanned summary = mondaySummary(now, next, 1);
+
+        assertEquals("Mo | Mo, Jan 4", summary.toString());
+        assertEquals(0, weekdayAccentCount(summary));
+    }
+
+    @Test
+    public void distantOccurrenceShowsYearInsteadOfWeekdayStartingOnTheAnniversary() {
+        Calendar now = utcDate(2026, Calendar.DECEMBER, 13);
+        Calendar beforeAnniversary = utcDate(2027, Calendar.DECEMBER, 12);
+        Calendar anniversary = utcDate(2027, Calendar.DECEMBER, 13);
+        anniversary.set(Calendar.HOUR_OF_DAY, 7);
+        Calendar afterAnniversary = utcDate(2027, Calendar.DECEMBER, 14);
+
+        assertEquals("Sun, Dec 12", AlarmSummaryFormatter.formatNextDate(
+            mContext, beforeAnniversary, now, Locale.US, 3, false));
+        assertEquals("Dec 13, 2027", AlarmSummaryFormatter.formatNextDate(
+            mContext, anniversary, now, Locale.US, 3, false));
+        assertEquals("Dec 14, 2027", AlarmSummaryFormatter.formatNextDate(
+            mContext, afterAnniversary, now, Locale.US, 3, false));
+    }
+
+    @Test
+    public void recurringWeekdayIsAccentedOnlyAfterThePreviousWeeksAlarmTime() {
+        Calendar now = utcDate(2026, Calendar.DECEMBER, 14);
+        Calendar next = utcDate(2026, Calendar.DECEMBER, 21);
+        assertEquals(0, weekdayAccentCount(mondaySummary(now, next, Integer.MAX_VALUE)));
+
+        now.add(Calendar.MINUTE, 1);
+        assertEquals(1, weekdayAccentCount(mondaySummary(now, next, Integer.MAX_VALUE)));
+    }
+
+    private Spanned mondaySummary(Calendar now, Calendar next, int width) {
+        TextPaint paint = new TextPaint();
+        paint.setTextSize(14);
+        return (Spanned) AlarmSummaryFormatter.formatSummary(mContext, Weekdays.fromCalendarDays(MONDAY),
+            Weekdays.Order.MON_TO_SUN, new CombinedDays(), next, now, Locale.US, true, width, paint);
+    }
+
+    private int weekdayAccentCount(Spanned summary) {
+        int weekdaysEnd = summary.toString().indexOf(" | ");
+        return summary.getSpans(0, weekdaysEnd, ForegroundColorSpan.class).length;
     }
 
     @Test
@@ -274,7 +322,7 @@ public class AlarmSummaryFormatterTest {
         nextAlarm.set(2026, Calendar.NOVEMBER, 27, 0, 30, 0);
 
         String formatted = AlarmSummaryFormatter.formatNextDate(
-            mContext, nextAlarm, now, Locale.US, 3, false, false);
+            mContext, nextAlarm, now, Locale.US, 3, false);
 
         assertTrue(formatted.contains("Fri"));
         assertTrue(formatted.contains("27"));
