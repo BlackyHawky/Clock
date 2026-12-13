@@ -21,6 +21,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.Observer;
 
+import com.best.deskclock.utils.Utils;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
@@ -28,6 +29,12 @@ import com.google.android.material.timepicker.TimeFormat;
  * Utility class to show a Material Design time picker dialog.
  */
 public class MaterialTimePickerDialogFragment {
+
+    /**
+     * Holds both alarm and general fonts for convenience.
+     */
+    private record PickerFonts(@Nullable Typeface alarm, @NonNull Typeface general) {
+    }
 
     public static final String REQUEST_KEY = "material_time_picker_request_key";
     public static final String BUNDLE_KEY_HOURS = "material_time_picker_hours";
@@ -63,7 +70,6 @@ public class MaterialTimePickerDialogFragment {
         });
 
         picker.getViewLifecycleOwnerLiveData().observeForever(new Observer<>() {
-
             @Override
             public void onChanged(@Nullable LifecycleOwner owner) {
                 if (owner != null) {
@@ -74,16 +80,10 @@ public class MaterialTimePickerDialogFragment {
             }
         });
 
+        picker.addOnDismissListener(dialog -> Utils.ignoreNextMenuInvalidation(picker.getActivity()));
+
         picker.show(fragmentManager, tag);
     }
-
-    /**
-     * Holds both alarm and general fonts for convenience.
-     */
-    private record PickerFonts(
-        @Nullable Typeface alarm,
-        @NonNull Typeface general
-    ) { }
 
     /**
      * Applies fonts and installs listeners on the picker once its view is ready.

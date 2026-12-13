@@ -221,16 +221,20 @@ public class AlarmVolumeDialogFragment extends DialogFragment {
 
     @Override
     public void onDismiss(@NonNull DialogInterface dialog) {
-        super.onDismiss(dialog);
-
         stopRingtonePreview();
+
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the Dialog is dismissed.
+        Utils.ignoreNextMenuInvalidation(getActivity());
+
+        super.onDismiss(dialog);
     }
 
     @Override
     public void onStop() {
-        super.onStop();
-
         stopRingtonePreview();
+
+        super.onStop();
     }
 
     @Override

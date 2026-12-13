@@ -8,6 +8,7 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -148,6 +149,15 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
             null,
             CustomDialog.SoftInputMode.NONE
         );
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface dialog) {
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the Dialog is dismissed.
+        Utils.ignoreNextMenuInvalidation(requireActivity());
+
+        super.onDismiss(dialog);
     }
 
     @Override
