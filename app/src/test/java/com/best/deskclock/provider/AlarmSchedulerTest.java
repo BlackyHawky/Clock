@@ -45,6 +45,23 @@ public class AlarmSchedulerTest {
     }
 
     @Test
+    public void repeatingSkipsSeveralWeeksOfExcludedWeekdays() {
+        Calendar first = at(2026, Calendar.DECEMBER, 14, 7, 0);
+        CombinedDays overrides = new CombinedDays();
+        for (int offset = 0; offset < 21; offset++) {
+            if (WEEKDAYS.isBitOn(first.get(Calendar.DAY_OF_WEEK))) {
+                overrides = overrides.addDeselectedDate(
+                    first.get(Calendar.YEAR), first.get(Calendar.MONTH), first.get(Calendar.DAY_OF_MONTH));
+            }
+            first.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        Alarm alarm = alarm(WEEKDAYS, overrides);
+
+        assertDateTime(alarm.getNextAlarmTime(at(2026, Calendar.DECEMBER, 13, 14, 0)),
+            2027, Calendar.JANUARY, 4, 7, 0);
+    }
+
+    @Test
     public void repeatingChoosesEarlierOfWeekdayAndAddedDate() {
         CombinedDays overrides = new CombinedDays()
             .addSelectedDate(2026, Calendar.SEPTEMBER, 19);
