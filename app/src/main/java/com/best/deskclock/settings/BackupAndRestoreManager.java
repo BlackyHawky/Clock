@@ -525,7 +525,7 @@ public class BackupAndRestoreManager {
         boolean vibrate = alarmObject.optBoolean("vibrate", SettingsDAO.areAlarmVibrationsEnabledByDefault(prefs));
         String vibrationPattern = alarmObject.optString("vibrationPattern", SettingsDAO.getVibrationPattern(prefs));
         boolean flash = alarmObject.optBoolean("flash", SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(prefs));
-        int daysOfWeek = alarmObject.optInt("daysOfWeek", 0);
+        Weekdays daysOfWeek = Weekdays.fromBits(alarmObject.optInt("daysOfWeek", 0));
         String label = alarmObject.optString("label", "");
         boolean syncAlarmByLabel = alarmObject.optBoolean("syncByLabel", false);
         String alert = alarmObject.optString("alert", RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).toString());
@@ -549,7 +549,7 @@ public class BackupAndRestoreManager {
         String taskName = alarmObject.optString("taskName", "");
         String taskUrl = alarmObject.optString("taskUrl", "");
         boolean disableDND = alarmObject.optBoolean("disableDND", false);
-        CombinedDays combinedDays = CombinedDays.fromBackupValue(alarmObject.opt("combinedDays"));
+        CombinedDays combinedDays = CombinedDays.fromBackupValue(alarmObject.opt("combinedDays")).cleanup(daysOfWeek);
 
         TimeZone tz = TextUtils.isEmpty(timeZone) ? TimeZone.getDefault() : TimeZone.getTimeZone(timeZone);
 
@@ -615,7 +615,7 @@ public class BackupAndRestoreManager {
         }
 
         restoredAlarm = new Alarm(id, enabled, year, month, day, hour, minutes, vibrate, vibrationPattern, flash,
-            Weekdays.fromBits(daysOfWeek), label, syncAlarmByLabel, alarmRingtone, deleteAfterUse, autoSilenceDuration, snoozeDuration,
+            daysOfWeek, label, syncAlarmByLabel, alarmRingtone, deleteAfterUse, autoSilenceDuration, snoozeDuration,
             missedAlarmRepeatLimit, crescendoDuration, alarmVolume, manualSortOrder, pauseStartDate, pauseEndDate, newBackgroundImage,
             blurIntensity, mathHardnessLevel, lock, timeZone, categoryIds, taskName, taskUrl, disableDND, combinedDays);
 

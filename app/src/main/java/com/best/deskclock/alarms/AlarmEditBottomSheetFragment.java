@@ -2324,6 +2324,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Alarm duplicatedAlarm = new Alarm(mAlarm);
             duplicatedAlarm.id = Alarm.INVALID_ID;
             duplicatedAlarm.instanceState = AlarmInstance.SILENT_STATE;
+            duplicatedAlarm.combinedDays = duplicatedAlarm.combinedDays.cleanup(duplicatedAlarm.daysOfWeek);
             final AlarmUpdateHandler localUpdateHandler = mAlarmUpdateHandler;
 
             if (!TextUtils.isEmpty(duplicatedAlarm.backgroundImage) &&
@@ -2405,8 +2406,12 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        boolean timeChanged = mAlarm.hasTimeChanged(mOriginalAlarm);
-        boolean minorFieldsChanged = mAlarm.hasMinorFieldsChanged(mOriginalAlarm);
+        mAlarm.combinedDays = mAlarm.combinedDays.cleanup(mAlarm.daysOfWeek);
+        Alarm originalSchedule = new Alarm(mOriginalAlarm);
+        originalSchedule.combinedDays = originalSchedule.combinedDays.cleanup(originalSchedule.daysOfWeek);
+        boolean timeChanged = mAlarm.hasTimeChanged(originalSchedule);
+        boolean minorFieldsChanged = mAlarm.hasMinorFieldsChanged(mOriginalAlarm)
+            || !mAlarm.combinedDays.equals(mOriginalAlarm.combinedDays);
         boolean pauseChanged = mAlarm.pauseStartDate != mOriginalAlarm.pauseStartDate || mAlarm.pauseEndDate != mOriginalAlarm.pauseEndDate;
         boolean isNewAlarmCreated = mIsNewAlarm && mAlarm.enabled;
 

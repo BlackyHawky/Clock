@@ -16,6 +16,8 @@ import android.database.sqlite.SQLiteOpenHelper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.data.CombinedDays;
+import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.utils.LogUtils;
 
 import java.util.Calendar;
@@ -31,9 +33,8 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
     static final String INSTANCES_TABLE_NAME = "alarm_instances";
     static final String CATEGORIES_TABLE_NAME = "alarm_categories";
 
-    // Schema version 33 shipped in multi-date previews; version 34 is the next safe upgrade
-    // point for databases created by either the upstream or preview schema history.
-    private static final int DATABASE_VERSION = 34;
+    // Version 34 aligned the fork and upstream schemas; version 35 cleans redundant date rules.
+    private static final int DATABASE_VERSION = 35;
     private static final int MINIMUM_SUPPORTED_VERSION = 15;
 
     public ClockDatabaseHelper(@Nullable Context context) {
@@ -328,6 +329,28 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
         ensureColumn(db, ALARMS_TABLE_NAME, ClockContract.AlarmsColumns.DISABLE_DND, "INTEGER NOT NULL DEFAULT 0");
         ensureColumn(db, ALARMS_TABLE_NAME, ClockContract.AlarmsColumns.COMBINED_DAYS, "TEXT NOT NULL DEFAULT ''");
         ensureColumn(db, ALARMS_TABLE_NAME, ClockContract.AlarmsColumns.LOCK, "INTEGER NOT NULL DEFAULT 0");
+
+        if (oldVersion < 35 && currentVersion >= 35) {
+            cleanupDateOverrides(db);
+        }
+    }
+
+    private static void cleanupDateOverrides(@NonNull SQLiteDatabase db) {
+        String id = ClockContract.AlarmsColumns._ID;
+        String combinedDays = ClockContract.AlarmsColumns.COMBINED_DAYS;
+        String weekdays = ClockContract.AlarmsColumns.DAYS_OF_WEEK;
+        try (Cursor cursor = db.query(ALARMS_TABLE_NAME, new String[]{id, weekdays, combinedDays},
+            null, null, null, null, id)) {
+            while (cursor.moveToNext()) {
+                CombinedDays stored = CombinedDays.fromJson(cursor.getString(2));
+                CombinedDays cleaned = stored.cleanup(Weekdays.fromBits(cursor.getInt(1)));
+                if (!cleaned.equals(stored)) {
+                    ContentValues values = new ContentValues();
+                    values.put(combinedDays, cleaned.toJson());
+                    db.update(ALARMS_TABLE_NAME, values, id + " = ?", new String[]{cursor.getString(0)});
+                }
+            }
+        }
     }
 
     private static void ensureColumn(@NonNull SQLiteDatabase db, @NonNull String table, @NonNull String column,
