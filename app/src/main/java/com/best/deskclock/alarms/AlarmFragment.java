@@ -16,7 +16,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_ALARM_BY
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_ALARM_BY_NEXT_ALARM_TIME;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SORT_ALARM_MANUALLY;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SPINNER_TIME_PICKER_STYLE;
-import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_VOLUME;
 import static com.best.deskclock.settings.PreferencesKeys.*;
 import static com.best.deskclock.uidata.UiDataModel.Tab.ALARMS;
 
@@ -643,7 +642,7 @@ public final class AlarmFragment extends DeskClockFragment
         if (!requireActivity().isChangingConfigurations()) {
             resetFabAndButtonsState();
 
-            if (mIsSearchMode) {
+            if (mIsSearchMode && !isAlarmBottomSheetShowing()) {
                 mIsSearchMode = false;
                 mIsSearchFocused = false;
                 mCurrentSearchQuery = "";
@@ -921,10 +920,9 @@ public final class AlarmFragment extends DeskClockFragment
 
         AlarmItemHolder itemHolder = alarmItemViewHolder.getItemHolder();
 
-        Fragment bottomSheet = getParentFragmentManager().findFragmentByTag(AlarmEditBottomSheetFragment.TAG);
         Fragment delayDialog = getParentFragmentManager().findFragmentByTag(AlarmDelayPickerDialogFragment.TAG);
 
-        return !(bottomSheet != null && bottomSheet.isAdded())
+        return !(isAlarmBottomSheetShowing())
             && !(delayDialog != null && delayDialog.isAdded())
             && !itemHolder.item.lock;
     }
@@ -1016,7 +1014,7 @@ public final class AlarmFragment extends DeskClockFragment
         boolean isStreamLow = mIsLowAlarmVolumeWarningEnabled && RingtoneUtils.isAlarmStreamLow(requireContext());
         boolean shouldShowBanner = hasActiveAlarms && isStreamLow && !mIsSearchMode;
         int targetBannerVisibility = shouldShowBanner ? VISIBLE : GONE;
-        boolean bannerWillChange = !isCustomAlarmVolumePlaying()
+        boolean bannerWillChange = !isAlarmVolumeDialogShowing()
             && mBinding.alarmVolumeWarningBanner.volumeWarningBanner.getVisibility() != targetBannerVisibility;
 
         // Determine the target visibility for the next alarm time text
@@ -1156,14 +1154,16 @@ public final class AlarmFragment extends DeskClockFragment
      *
      * @return True if the volume dialog is visible, false otherwise.
      */
-    private boolean isCustomAlarmVolumePlaying() {
-        Fragment bottomSheet = getParentFragmentManager().findFragmentByTag(AlarmEditBottomSheetFragment.TAG);
-        if (SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(VISIBLE_VOLUME) && bottomSheet != null && bottomSheet.isAdded()) {
-            Fragment volumeDialog = bottomSheet.getChildFragmentManager().findFragmentByTag(AlarmVolumeDialogFragment.TAG);
-            return volumeDialog != null && volumeDialog.isAdded();
+    private boolean isAlarmVolumeDialogShowing() {
+        final Fragment bottomSheet = getParentFragmentManager().findFragmentByTag(AlarmEditBottomSheetFragment.TAG);
+
+        if (bottomSheet == null || !bottomSheet.isAdded()) {
+            return false;
         }
 
-        return false;
+        final Fragment volumeDialog = bottomSheet.getChildFragmentManager().findFragmentByTag(AlarmVolumeDialogFragment.TAG);
+
+        return volumeDialog != null && volumeDialog.isAdded();
     }
 
     @SuppressLint("AlwaysShowAction")
@@ -1248,7 +1248,12 @@ public final class AlarmFragment extends DeskClockFragment
 
             @Override
             public boolean onQueryTextChange(@NonNull String newText) {
+                if (!isResumed()) {
+                    return true;
+                }
+
                 mCurrentSearchQuery = newText;
+
                 if (mItemAdapter != null) {
                     mItemAdapter.filter(newText);
                 }
@@ -1258,7 +1263,7 @@ public final class AlarmFragment extends DeskClockFragment
         };
 
         View.OnFocusChangeListener focusListener = (view, hasFocus) -> {
-            if (view == mActiveSearchView) {
+            if (view == mActiveSearchView && isResumed()) {
                 mIsSearchFocused = hasFocus;
             }
         };
@@ -1918,6 +1923,11 @@ public final class AlarmFragment extends DeskClockFragment
         if (isAdded()) {
             mAlarmTimeClickHandler.displayBottomSheetDialog(alarm, true);
         }
+    }
+
+    private boolean isAlarmBottomSheetShowing() {
+        Fragment bottomSheet = getParentFragmentManager().findFragmentByTag(AlarmEditBottomSheetFragment.TAG);
+        return bottomSheet != null && bottomSheet.isAdded();
     }
 
     public void removeItem(@NonNull AlarmItemHolder itemHolder) {

@@ -3,6 +3,7 @@
 package com.best.deskclock.dialogfragment;
 
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.format.DateFormat;
@@ -161,6 +162,15 @@ public class SpinnerTimePickerDialogFragment extends DialogFragment {
             null,
             CustomDialog.SoftInputMode.SHOW_KEYBOARD
         );
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface dialog) {
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the Dialog is dismissed.
+        Utils.ignoreNextMenuInvalidation(getActivity());
+
+        super.onDismiss(dialog);
     }
 
     @Override

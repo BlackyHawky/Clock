@@ -584,7 +584,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         stopUpdatingTime();
 
         // Hide side buttons and reset the search bar only if we're leaving the activity (not rotating the screen)
-        if (!requireActivity().isChangingConfigurations()) {
+        if (!requireActivity().isChangingConfigurations() && !isTimerBottomSheetShowing()) {
             resetSearch();
         }
     }
@@ -884,6 +884,10 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
             @Override
             public boolean onQueryTextChange(@NonNull String newText) {
+                if (!isResumed()) {
+                    return true;
+                }
+
                 mCurrentSearchQuery = newText;
 
                 onSearchQueryChanged(newText);
@@ -893,7 +897,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         };
 
         View.OnFocusChangeListener focusListener = (view, hasFocus) -> {
-            if (view == mActiveSearchView) {
+            if (view == mActiveSearchView && isResumed()) {
                 mIsSearchFocused = hasFocus;
             }
         };

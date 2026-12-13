@@ -6,6 +6,7 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -185,6 +186,15 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
                 Utils.showKeyboard(getDialog().getWindow(), mBinding.editHours);
             }
         }, Utils.UI_SETTLE_SHORT_DELAY_MS);
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface dialog) {
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the Dialog is dismissed.
+        Utils.ignoreNextMenuInvalidation(getActivity());
+
+        super.onDismiss(dialog);
     }
 
     @Override

@@ -8,10 +8,10 @@ package com.best.deskclock.utils;
 
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 import static android.app.PendingIntent.FLAG_UPDATE_CURRENT;
-
 import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -48,6 +48,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.best.deskclock.BuildConfig;
+import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -188,6 +189,25 @@ public class Utils {
 
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, view);
         controller.show(WindowInsetsCompat.Type.ime());
+    }
+
+    /**
+     * Call from {@code onDismiss()} of a {@link DialogFragment} displayed over a screen that has an active search bar.
+     * This prevents the loss of focus on the search bar and of the text entered into it.
+     *
+     * <p>Call it <b>before</b> {@code super.onDismiss(dialog)}. Each dialog needs its own call, including
+     * a dialog opened from another dialog, because the request is consumed by a single menu invalidation.</p>
+     *
+     * <p>This does nothing if {@code activity} is {@code null} or is not a {@link DeskClock}, so it can be called safely
+     * from dialogs shown by other activities, such as the settings.</p>
+     *
+     * @param activity the host activity of the dialog, usually {@code getActivity()}
+     * @see DeskClock#setIgnoreNextMenuInvalidation(boolean)
+     */
+    public static void ignoreNextMenuInvalidation(@Nullable Activity activity) {
+        if (activity instanceof DeskClock deskClock) {
+            deskClock.setIgnoreNextMenuInvalidation(true);
+        }
     }
 
     /**

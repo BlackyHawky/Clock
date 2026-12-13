@@ -461,9 +461,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
         // triggered when the bottom sheet is dismissed.
-        if (getActivity() instanceof DeskClock deskClock) {
-            deskClock.setIgnoreNextMenuInvalidation(true);
-        }
+        Utils.ignoreNextMenuInvalidation(getActivity());
 
         if (mActiveDialog != null && mActiveDialog.isShowing()) {
             mActiveDialog.dismiss();

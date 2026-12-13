@@ -10,6 +10,7 @@ import static android.view.View.VISIBLE;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -280,6 +281,17 @@ public class LabelDialogFragment extends DialogFragment {
                 Utils.showKeyboard(getDialog().getWindow(), mBinding.edit);
             }
         }, Utils.UI_SETTLE_SHORT_DELAY_MS);
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface dialog) {
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the Dialog is dismissed.
+        if (!isCity()) {
+            Utils.ignoreNextMenuInvalidation(getActivity());
+        }
+
+        super.onDismiss(dialog);
     }
 
     @Override

@@ -10,6 +10,7 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_TIMER
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -258,6 +259,15 @@ public class TimerButtonDialogFragment extends DialogFragment {
                 Utils.showKeyboard(getDialog().getWindow(), mBinding.editMinutes);
             }
         }, Utils.UI_SETTLE_SHORT_DELAY_MS);
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface dialog) {
+        // Prevent the search bar from collapsing by ignoring the automatic menu invalidation
+        // triggered when the Dialog is dismissed.
+        Utils.ignoreNextMenuInvalidation(getActivity());
+
+        super.onDismiss(dialog);
     }
 
     @Override

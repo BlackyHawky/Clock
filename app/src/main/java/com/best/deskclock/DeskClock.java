@@ -199,6 +199,13 @@ public class DeskClock extends BaseActivity implements FabContainer {
     private boolean mIgnoreNextMenuInvalidation = false;
 
     /**
+     * Clears {@link #mIgnoreNextMenuInvalidation} if no menu invalidation consumed it, so that a request made by
+     * {@link #setIgnoreNextMenuInvalidation(boolean)} cannot swallow a later invalidation that has nothing to do with
+     * the dialog.
+     */
+    private final Runnable mClearIgnoreMenuInvalidation = () -> mIgnoreNextMenuInvalidation = false;
+
+    /**
      * {@code true} when the user is actively scrolling between tabs.
      */
     private boolean mIsScrollingTabs = false;
@@ -1286,12 +1293,31 @@ public class DeskClock extends BaseActivity implements FabContainer {
     }
 
     /**
-     * Sets whether the activity should ignore the next menu invalidation.
+     * Sets whether the next menu invalidation must be ignored.
      *
-     * @param ignore {@code true} to ignore the next menu invalidation.
+     * <p>Rebuilding the toolbar menu collapses the {@code SearchView} of the Alarm and Timer screens, which clears the text
+     * typed by the user and its focus. Android requests such a rebuild when a dialog is dismissed, so callers
+     * arm this flag just before that happens.</p>
+     *
+     * <p>The flag is single-use: the next call to {@link #invalidateMenu()} or {@link #invalidateOptionsMenu()} is swallowed,
+     * whoever requested it, and the flag is then cleared. If no invalidation occurs within 500 ms, the flag is cleared
+     * automatically so that it cannot swallow an unrelated, legitimate invalidation later (for example when the
+     * selected tab changes). Calling this method again restarts the delay.</p>
+     *
+     * @param ignore {@code true} to ignore the next menu invalidation, {@code false} to cancel a pending request.
+     * @see Utils#ignoreNextMenuInvalidation(android.app.Activity)
      */
     public void setIgnoreNextMenuInvalidation(boolean ignore) {
         mIgnoreNextMenuInvalidation = ignore;
+
+        final View decorView = getWindow().getDecorView();
+        decorView.removeCallbacks(mClearIgnoreMenuInvalidation);
+
+        if (ignore) {
+            // The automatic invalidation follows the dismissal within a few frames: do not let a flag
+            // that was never consumed swallow a legitimate invalidation later.
+            decorView.postDelayed(mClearIgnoreMenuInvalidation, 500);
+        }
     }
 
     /**

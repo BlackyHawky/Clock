@@ -5,8 +5,10 @@ package com.best.deskclock.dialogfragment;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_DATE_PICKER_STYLE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.SPINNER_DATE_PICKER_STYLE;
 
+import android.annotation.SuppressLint;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -24,6 +26,7 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.RepeatingDayDecorator;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
@@ -184,7 +187,7 @@ public class DatePickerDialogFragment {
 
         MaterialDatePicker<Long> materialDatePicker = builder.build();
 
-        applyCustomFontToDatePicker(materialDatePicker, generalFont);
+        setupDatePicker(materialDatePicker, generalFont);
 
         materialDatePicker.show(fragmentManager, TAG_DATE_PICKER);
 
@@ -201,6 +204,8 @@ public class DatePickerDialogFragment {
                 listener.onDateSet(year, month, dayOfMonth);
             }
         });
+
+        materialDatePicker.addOnDismissListener(dialog -> Utils.ignoreNextMenuInvalidation(materialDatePicker.getActivity()));
     }
 
     public static void showMaterialDateRangePicker(@NonNull FragmentManager fragmentManager, @NonNull Alarm alarm, int firstDayOfWeek,
@@ -262,7 +267,7 @@ public class DatePickerDialogFragment {
 
         MaterialDatePicker<Pair<Long, Long>> materialDatePicker = builder.build();
 
-        applyCustomFontToDatePicker(materialDatePicker, generalFont);
+        setupDatePicker(materialDatePicker, generalFont);
 
         materialDatePicker.addOnPositiveButtonClickListener(selection -> {
             if (selection.first != null && selection.second != null) {
@@ -270,11 +275,14 @@ public class DatePickerDialogFragment {
             }
         });
 
+        materialDatePicker.addOnDismissListener(dialog -> Utils.ignoreNextMenuInvalidation(materialDatePicker.getActivity()));
+
         materialDatePicker.show(fragmentManager, TAG_DATE_RANGE_PICKER);
     }
 
-    private static void applyCustomFontToDatePicker(@NonNull MaterialDatePicker<?> picker, @Nullable Typeface generalFont) {
+    private static void setupDatePicker(@NonNull MaterialDatePicker<?> picker, @Nullable Typeface generalFont) {
         picker.getViewLifecycleOwnerLiveData().observeForever(new Observer<>() {
+            @SuppressLint("ClickableViewAccessibility")
             @Override
             public void onChanged(LifecycleOwner owner) {
                 if (owner == null) {
@@ -319,9 +327,31 @@ public class DatePickerDialogFragment {
                                 }
                             }
                         }
+
+                        @Override
+                        public void onFragmentDetached(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                            // The calendar and the text input of a Material date picker are child fragments: removing them triggers
+                            // a second menu invalidation after the one of the dialog itself. Arm the flag again to swallow it.
+                            Utils.ignoreNextMenuInvalidation(picker.getActivity());
+
+                            super.onFragmentDetached(fm, f);
+                        }
                     },
                     true
                 );
+
+                // The toggle between the calendar and the text input replaces a child fragment of the picker, which triggers a menu
+                // invalidation before onFragmentDetached(): arm the flag as soon as the user touches the toggle.
+                View modeToggle = root.findViewById(com.google.android.material.R.id.mtrl_picker_header_toggle);
+                if (modeToggle != null) {
+                    modeToggle.setOnTouchListener((v, event) -> {
+                        if (event.getAction() == MotionEvent.ACTION_UP) {
+                            Utils.ignoreNextMenuInvalidation(picker.getActivity());
+                        }
+
+                        return false;
+                    });
+                }
 
                 if (generalFont == null) {
                     picker.getViewLifecycleOwnerLiveData().removeObserver(this);
