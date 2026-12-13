@@ -73,6 +73,8 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     private boolean mWasSingleMode;
     private boolean mIsLoaded = false;
 
+    private final TimerDurationQuery.UnitWords mUnitWords;
+
     private final Drawable.ConstantState mBgStandard;
     private final Drawable.ConstantState mBgStart;  // Top (Portrait) or Left (Landscape)
     private final Drawable.ConstantState mBgMiddle; // Middle
@@ -124,6 +126,13 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         } else {
             mBgStart = mBgMiddle = mBgEnd = null;
         }
+
+        mUnitWords = TimerDurationQuery.UnitWords.of(
+            locale,
+            context.getString(R.string.label_hours), context.getString(R.string.hours_label),
+            context.getString(R.string.label_minutes), context.getString(R.string.minutes_label),
+            context.getString(R.string.label_seconds), context.getString(R.string.seconds_label)
+        );
 
         refreshTimersCache();
     }
@@ -603,12 +612,14 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
 
         final String cleanedQuery = Utils.removeSpecialCharacters(query).toLowerCase(mLocale);
+        final TimerDurationQuery durationQuery = TimerDurationQuery.parse(query, mUnitWords);
         final List<Timer> result = new ArrayList<>();
 
         for (Timer timer : timers) {
             final String label = timer.getLabel() != null ? timer.getLabel() : "";
 
-            if (Utils.removeSpecialCharacters(label).toLowerCase(mLocale).contains(cleanedQuery)) {
+            if (Utils.removeSpecialCharacters(label).toLowerCase(mLocale).contains(cleanedQuery)
+                || (durationQuery != null && durationQuery.matches(timer.getLength()))) {
                 result.add(timer);
             }
         }
