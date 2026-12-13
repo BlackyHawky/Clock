@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 
 import com.best.deskclock.R;
 
+import java.text.Normalizer;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -58,6 +59,39 @@ public class FormattedTextUtils {
         }
 
         return text;
+    }
+
+    /**
+     * Normalizes text for locale-aware matching.
+     *
+     * <p>Applies Unicode NFC normalization and locale-specific lowercasing, removes spaces and dots, and converts
+     * decimal digits from any supported script to ASCII.</p>
+     */
+    @NonNull
+    public static String normalizeWord(@NonNull String value, @NonNull Locale locale) {
+        final String normalized = Normalizer.normalize(
+            Normalizer.normalize(value, Normalizer.Form.NFC).toLowerCase(locale),
+            Normalizer.Form.NFC
+        );
+
+        final StringBuilder sb = new StringBuilder(normalized.length());
+
+        for (int i = 0; i < normalized.length();) {
+            final int c = normalized.codePointAt(i);
+            i += Character.charCount(c);
+
+            if (Character.isWhitespace(c) || Character.isSpaceChar(c) || c == '.') {
+                continue;
+            }
+
+            if (Character.isDigit(c)) {
+                sb.append((char) ('0' + Character.digit(c, 10)));
+            } else {
+                sb.appendCodePoint(c);
+            }
+        }
+
+        return Normalizer.normalize(sb, Normalizer.Form.NFC);
     }
 
     /**

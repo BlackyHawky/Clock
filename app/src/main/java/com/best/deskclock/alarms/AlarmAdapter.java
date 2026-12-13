@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.best.deskclock.R;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.databinding.AlarmItemBinding;
 import com.best.deskclock.provider.Alarm;
@@ -51,6 +52,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
     private boolean mIs24HourMode;
     private CharSequence mFormat12;
     private CharSequence mFormat24;
+    private final AlarmTimeQuery.TimeWords mTimeWords;
     private final SimpleDateFormat mDateFormatNoYear;
     private final SimpleDateFormat mDateFormatWithYear;
     private final boolean mUseExpressiveBackground;
@@ -102,6 +104,11 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
                     cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode())).getConstantState();
             mBgSingle = mBgTop = mBgMiddle = mBgBottom = null;
         }
+
+        mTimeWords = AlarmTimeQuery.TimeWords.of(
+            dateConfig.locale(),
+            context.getString(R.string.hours_label)
+        );
 
         generateTimeFormats();
     }
@@ -239,9 +246,11 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
             mItems = new ArrayList<>();
 
             String cleanedQuery = Utils.removeSpecialCharacters(query).toLowerCase(mDateFormat.locale());
+            final AlarmTimeQuery timeQuery = AlarmTimeQuery.parse(query, mTimeWords);
 
             for (AlarmItemHolder holder : mAllItems) {
-                if (holder.cleanedLabel.contains(cleanedQuery)) {
+                if (holder.cleanedLabel.contains(cleanedQuery)
+                    || (timeQuery != null && timeQuery.matchesTime(holder.item.hour, holder.item.minutes, mIs24HourMode))) {
                     mItems.add(holder);
                 }
             }
