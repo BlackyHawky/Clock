@@ -1068,7 +1068,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         // A pause is a contiguous date window; once a candidate lands inside it, advance the
         // search cursor to the end of the window instead of stepping through every date.
         for (int pausePass = 0; pausePass < 2; pausePass++) {
-            Calendar nextWeekday = daysOfWeek.isRepeating() ? getNextWeekdayOccurrence(after) : null;
+            Calendar nextWeekday = getNextWeekdayOccurrence(after);
             Calendar nextSelected = getNextSelectedOccurrence(after);
             Calendar next = earlier(nextWeekday, nextSelected);
 
@@ -1132,16 +1132,21 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
 
     @Nullable
     private Calendar getNextWeekdayOccurrence(@NonNull Calendar after) {
+        if (!daysOfWeek.isRepeating()) {
+            return null;
+        }
+
         Calendar date = inAlarmTimeZone(after);
-        int maxDays = 7 + combinedDays.getDeselectedDateCount() + combinedDays.getDismissedDateCount();
-        for (int offset = 0; offset < maxDays; offset++) {
+        // Skip directly to recurring weekdays. Exceptions are finite, but each can
+        // postpone an occurrence by a whole week rather than a single calendar day.
+        while (true) {
+            date.add(Calendar.DAY_OF_YEAR, daysOfWeek.getDistanceToNextDay(date));
             Calendar candidate = alarmTimeOnDate(date);
             if (candidate.after(after) && isWeekdayOccurrence(candidate)) {
                 return candidate;
             }
             date.add(Calendar.DAY_OF_YEAR, 1);
         }
-        return null;
     }
 
     private boolean isWeekdayOccurrence(@NonNull Calendar candidate) {

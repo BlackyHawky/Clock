@@ -986,19 +986,42 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 LogUtils.e("Found instance without matching alarm; deleting instance %s", instance);
                 continue;
             }
-            final Calendar priorAlarmTime = alarm.getPreviousAlarmTime(instance.getAlarmTime());
+            final Calendar instanceTime = instance.getAlarmTime();
+            final Calendar nextAlarmTime = alarm.getNextAlarmTime(currentTime);
+            if (alarm.enabled && alarm.daysOfWeek.isRepeating() && !alarm.combinedDays.isEmpty()
+                && instance.mAlarmState <= AlarmInstance.NOTIFICATION_STATE
+                && instance.mMissedAlarmCurrentCount == 0 && instanceTime.after(currentTime)
+                && nextAlarmTime.compareTo(instanceTime) != 0) {
+                // Older builds could store a placeholder a year out after a long run of
+                // exclusions. Replace it without treating the placeholder as a dismissed date.
+                boolean alreadyScheduled = AlarmInstance.getInstancesByAlarmId(contentResolver, alarm.id)
+                    .stream()
+                    .filter(other -> other.mId != instance.mId && other.mAlarmState < AlarmInstance.FIRED_STATE)
+                    .map(AlarmInstance::getAlarmTime)
+                    .anyMatch(time -> !time.before(currentTime) && !time.after(nextAlarmTime));
+                if (alreadyScheduled) {
+                    unregisterInstance(context, prefs, instance);
+                    AlarmInstance.deleteInstance(contentResolver, instance.mId);
+                } else {
+                    cancelScheduledInstanceStateChange(context, prefs, instance);
+                    instance.setAlarmTime(nextAlarmTime);
+                    instance.mTimeZone = alarm.timeZone;
+                    instance.updateInstance(contentResolver);
+                    registerInstance(context, prefs, instance, false);
+                }
+                continue;
+            }
+
+            final Calendar priorAlarmTime = alarm.getPreviousAlarmTime(instanceTime);
             final Calendar missedTTLTime = instance.getMissedTimeToLive();
             final boolean isCurrentCombinedOccurrence = !alarm.combinedDays.isEmpty()
-                && alarm.getNextAlarmTime(currentTime).getTimeInMillis()
-                == instance.getAlarmTime().getTimeInMillis();
+                && nextAlarmTime.getTimeInMillis() == instanceTime.getTimeInMillis();
             if (!isCurrentCombinedOccurrence
                 && ((priorAlarmTime != null && currentTime.before(priorAlarmTime))
                     || currentTime.after(missedTTLTime))) {
-                final Calendar oldAlarmTime = instance.getAlarmTime();
-                final Calendar newAlarmTime = alarm.getNextAlarmTime(currentTime);
                 final SimpleDateFormat logFormat = new SimpleDateFormat("MM/dd/yyyy hh:mm a", Locale.US);
-                final String oldTime = logFormat.format(oldAlarmTime.getTime());
-                final String newTime = logFormat.format(newAlarmTime.getTime());
+                final String oldTime = logFormat.format(instanceTime.getTime());
+                final String newTime = logFormat.format(nextAlarmTime.getTime());
 
                 LogUtils.i("A time change has caused an existing alarm scheduled to fire at %s to" +
                     " be replaced by a new alarm scheduled to fire at %s", oldTime, newTime);
