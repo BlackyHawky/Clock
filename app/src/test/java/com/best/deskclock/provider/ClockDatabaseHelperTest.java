@@ -11,6 +11,9 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import com.best.deskclock.data.CombinedDays;
+import com.best.deskclock.data.Weekdays;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -18,7 +21,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.io.File;
+import java.util.Calendar;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @RunWith(RobolectricTestRunner.class)
@@ -132,6 +137,38 @@ public class ClockDatabaseHelperTest {
             helper.close();
         } finally {
             file.delete();
+        }
+    }
+
+    @Test
+    public void upgradingPreviewVersion34KeepsOnlyEffectiveOverrides() {
+        ClockDatabaseHelper helper = new ClockDatabaseHelper(RuntimeEnvironment.getApplication());
+        try (SQLiteDatabase database = SQLiteDatabase.create(null)) {
+            helper.onCreate(database);
+            CombinedDays stored = new CombinedDays()
+                .addSelectedDate(2026, Calendar.DECEMBER, 14)
+                .addSelectedDate(2026, Calendar.DECEMBER, 15)
+                .addDeselectedDate(2026, Calendar.DECEMBER, 21)
+                .addDeselectedDate(2026, Calendar.DECEMBER, 22)
+                .addDismissedDate(2026, Calendar.DECEMBER, 15)
+                .addDismissedDate(2026, Calendar.DECEMBER, 16);
+            Alarm alarm = new Alarm();
+            alarm.daysOfWeek = Weekdays.fromCalendarDays(Calendar.MONDAY);
+            alarm.combinedDays = stored;
+            database.insertOrThrow(ClockDatabaseHelper.ALARMS_TABLE_NAME, null, alarm.createContentValues());
+            database.setVersion(34);
+
+            helper.onUpgrade(database, 34, 35);
+
+            try (Cursor cursor = database.rawQuery("SELECT combinedDays FROM alarm_templates", null)) {
+                assertTrue(cursor.moveToFirst());
+                CombinedDays cleaned = CombinedDays.fromJson(cursor.getString(0));
+                assertEquals(List.of("2026-12-15"), cleaned.getSelectedDates());
+                assertEquals(List.of("2026-12-21"), cleaned.getDeselectedDates());
+                assertEquals(List.of("2026-12-15"), cleaned.getDismissedDates());
+            }
+        } finally {
+            helper.close();
         }
     }
 
