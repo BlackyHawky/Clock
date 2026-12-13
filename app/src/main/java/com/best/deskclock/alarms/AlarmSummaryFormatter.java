@@ -24,10 +24,10 @@ import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
+import java.text.AttributedCharacterIterator;
 import java.text.DateFormatSymbols;
 import java.text.BreakIterator;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Formatter;
 import java.util.List;
@@ -73,12 +73,15 @@ final class AlarmSummaryFormatter {
         int availableWidth,
         @NonNull TextPaint paint) {
 
+        final int accentedDay = highlightNextWeekday && nextAlarm != null && isWithinWeek(now, nextAlarm)
+            ? nextAlarm.get(Calendar.DAY_OF_WEEK) : -1;
+        final List<DateStyle> dateStyles = getDateStyles(nextAlarm, now);
         CharSequence fallback = "";
         for (int weekdayNameLength : WEEKDAY_NAME_LENGTHS) {
-            for (DateStyle dateStyle : getDateStyles(nextAlarm, now)) {
+            for (DateStyle dateStyle : dateStyles) {
                 CharSequence candidate = buildSummary(context, weekdays, scheduleLabel, order,
                     combinedDays, nextAlarm, now, locale, weekdayNameLength, dateStyle,
-                    highlightNextWeekday);
+                    accentedDay);
                 fallback = candidate;
                 if (availableWidth > 0
                     && Layout.getDesiredWidth(candidate, paint) <= availableWidth) {
@@ -162,8 +165,7 @@ final class AlarmSummaryFormatter {
         @NonNull Calendar now,
         @NonNull Locale locale,
         int weekdayNameLength,
-        boolean abbreviateRelative,
-        boolean includeYear) {
+        boolean abbreviateRelative) {
         final Calendar today = atSameZone(now, nextAlarm);
         if (sameDate(nextAlarm, today)) {
             return abbreviateRelative
@@ -179,28 +181,29 @@ final class AlarmSummaryFormatter {
                 : context.getString(R.string.alarm_tomorrow);
         }
 
-        final String skeleton = context.getString(includeYear
-            ? R.string.abbrev_wday_month_day_with_year
-            : R.string.abbrev_wday_month_day_no_year);
+        final Calendar anniversary = (Calendar) today.clone();
+        anniversary.add(Calendar.YEAR, 1);
+        final boolean distantDate = sameDate(nextAlarm, anniversary) || nextAlarm.after(anniversary);
+
+        final String skeleton = distantDate ? "yMMMd" : context.getString(R.string.abbrev_wday_month_day_no_year);
         final String pattern = DateFormat.getBestDateTimePattern(locale, skeleton);
         final SimpleDateFormat dateFormat = new SimpleDateFormat(pattern, locale);
         dateFormat.setTimeZone(nextAlarm.getTimeZone());
         String date = dateFormat.format(nextAlarm.getTime());
-        date = FormattedTextUtils.capitalizeFirstLetter(date, locale);
 
-        if (weekdayNameLength == 2) {
-            final String weekdayPattern = DateFormat.getBestDateTimePattern(locale, "EEE");
-            final SimpleDateFormat weekdayFormat = new SimpleDateFormat(weekdayPattern, locale);
-            weekdayFormat.setTimeZone(nextAlarm.getTimeZone());
-            final String weekday = weekdayFormat.format(nextAlarm.getTime());
-            final int weekdayStart = date.indexOf(weekday);
-            if (weekdayStart >= 0) {
-                date = date.substring(0, weekdayStart)
-                    + shorten(weekday, 2, locale)
-                    + date.substring(weekdayStart + weekday.length());
+        if (!distantDate && weekdayNameLength == 2) {
+            final AttributedCharacterIterator fields = dateFormat.formatToCharacterIterator(nextAlarm.getTime());
+            for (char c = fields.first(); c != AttributedCharacterIterator.DONE; c = fields.next()) {
+                if (fields.getAttribute(java.text.DateFormat.Field.DAY_OF_WEEK) != null) {
+                    int start = fields.getIndex();
+                    int end = fields.getRunLimit(java.text.DateFormat.Field.DAY_OF_WEEK);
+                    date = date.substring(0, start) + shorten(date.substring(start, end), 2, locale)
+                        + date.substring(end);
+                    break;
+                }
             }
         }
-        return date;
+        return FormattedTextUtils.capitalizeFirstLetter(date, locale);
     }
 
     private static CharSequence buildSummary(
@@ -214,11 +217,9 @@ final class AlarmSummaryFormatter {
         Locale locale,
         int weekdayNameLength,
         DateStyle dateStyle,
-        boolean highlightNextWeekday) {
+        int accentedDay) {
 
         final SpannableStringBuilder result = new SpannableStringBuilder();
-        final int accentedDay = highlightNextWeekday && nextAlarm != null
-            ? nextAlarm.get(Calendar.DAY_OF_WEEK) : -1;
         final CharSequence weekdayText = scheduleLabel == null
             ? formatWeekdays(context, weekdays, order, locale, weekdayNameLength, accentedDay)
             : scheduleLabel;
@@ -236,7 +237,7 @@ final class AlarmSummaryFormatter {
 
         if (nextAlarm != null) {
             final int start = appendSegment(result, formatNextDate(context, nextAlarm, now, locale,
-                dateStyle.weekdayNameLength, dateStyle.abbreviateRelative, dateStyle.includeYear));
+                dateStyle.weekdayNameLength, dateStyle.abbreviateRelative));
             final int accentColor = MaterialColors.getColor(
                 context, com.google.android.material.R.attr.colorTertiary, Color.BLACK);
             result.setSpan(new ForegroundColorSpan(accentColor), start, result.length(),
@@ -257,33 +258,31 @@ final class AlarmSummaryFormatter {
         return start;
     }
 
+    private static boolean isWithinWeek(Calendar now, Calendar nextAlarm) {
+        long millisUntilAlarm = nextAlarm.getTimeInMillis() - now.getTimeInMillis();
+        if (millisUntilAlarm <= 0 || millisUntilAlarm >= DateUtils.WEEK_IN_MILLIS) {
+            return false;
+        }
+
+        // Across a daylight-saving change, seven civil days can be shorter than 168 hours.
+        Calendar previousWeek = (Calendar) nextAlarm.clone();
+        previousWeek.add(Calendar.DAY_OF_YEAR, -7);
+        return now.after(previousWeek);
+    }
+
     private static List<DateStyle> getDateStyles(@Nullable Calendar nextAlarm, Calendar now) {
-        final List<DateStyle> styles = new ArrayList<>();
         if (nextAlarm == null) {
-            styles.add(DateStyle.NONE);
-            return styles;
+            return List.of(new DateStyle(3, false));
         }
 
         final Calendar today = atSameZone(now, nextAlarm);
         final Calendar tomorrow = (Calendar) today.clone();
         tomorrow.add(Calendar.DAY_OF_MONTH, 1);
         if (sameDate(nextAlarm, today) || sameDate(nextAlarm, tomorrow)) {
-            styles.add(new DateStyle(3, false, false));
-            styles.add(new DateStyle(3, true, false));
-            return styles;
+            return List.of(new DateStyle(3, false), new DateStyle(3, true));
         }
 
-        final boolean differentYear = nextAlarm.get(Calendar.YEAR) != today.get(Calendar.YEAR);
-        if (differentYear) {
-            styles.add(new DateStyle(3, false, true));
-            styles.add(new DateStyle(2, false, true));
-            styles.add(new DateStyle(3, false, false));
-            styles.add(new DateStyle(2, false, false));
-        } else {
-            styles.add(new DateStyle(3, false, false));
-            styles.add(new DateStyle(2, false, false));
-        }
-        return styles;
+        return List.of(new DateStyle(3, false), new DateStyle(2, false));
     }
 
     @NonNull
@@ -342,7 +341,5 @@ final class AlarmSummaryFormatter {
         return value.substring(0, end);
     }
 
-    private record DateStyle(int weekdayNameLength, boolean abbreviateRelative, boolean includeYear) {
-        private static final DateStyle NONE = new DateStyle(3, false, false);
-    }
+    private record DateStyle(int weekdayNameLength, boolean abbreviateRelative) {}
 }
