@@ -9,8 +9,8 @@ android {
         applicationId = "com.qwibbler.salarm"
         minSdk = 23
         targetSdk = 36
-        versionCode = 2044
-        versionName = 'v0.5.0-beta.1'
+        versionCode = 2045
+        versionName = 'v0.5.0-beta.2'
         ndk {
             abiFilters = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
         }
