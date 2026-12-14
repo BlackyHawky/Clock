@@ -29,7 +29,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.text.InputType;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -38,8 +37,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -48,7 +45,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.SearchView;
-import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
@@ -94,6 +90,7 @@ import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.appbar.AppBarLayout;
@@ -220,13 +217,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
             );
         }
 
-        mToolbarSearchIcon = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_search);
-        if (mToolbarSearchIcon != null) {
-            DrawableCompat.setTint(
-                mToolbarSearchIcon,
-                MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-            );
-        }
+        mToolbarSearchIcon = SearchUtils.createToolbarSearchIcon(requireContext());
 
         // To manually manage insets
         WindowCompat.setDecorFitsSystemWindows(requireActivity().getWindow(), false);
@@ -321,9 +312,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
                 menu.clear();
 
                 if (shouldShowSearchMenu()) {
-                    MenuItem searchItem = menu.add(0, R.id.menu_settings_search, 0, android.R.string.search_go)
-                        .setIcon(mToolbarSearchIcon)
-                        .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW | MenuItem.SHOW_AS_ACTION_ALWAYS);
+                    MenuItem searchItem = menu.add(0, R.id.menu_settings_search, 0, android.R.string.search_go);
 
                     configureSearchBar(searchItem);
                 }
@@ -642,40 +631,16 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     private void configureSearchBar(@NonNull MenuItem searchItem) {
         mSearchMenuItem = searchItem;
 
-        final SearchView searchView = new SearchView(requireContext());
+        final SearchView searchView = SearchUtils.createSearchView(
+            requireContext(), android.R.string.search_go, mGeneralTypeface, mDisplayMetrics
+        );
         searchView.setId(R.id.menu_settings_search);
+
         mSearchView = searchView;
 
-        searchView.setLayoutParams(new Toolbar.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        searchView.setQueryHint(getString(android.R.string.search_go));
-        searchView.setIconifiedByDefault(false);
-        searchView.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        searchView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        searchView.setBackground(ThemeUtils.pillBackgroundFromAttr(
-            requireContext(), getResources().getDisplayMetrics(), com.google.android.material.R.attr.colorSecondaryContainer)
-        );
-
-        // Apply custom font to the search text and remove the "Autofill" menu
         TextView searchText = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
-        if (searchText != null) {
-            searchText.setTypeface(mGeneralTypeface);
 
-            ThemeUtils.disableAutofill(searchText);
-        }
-
-        // Use a rounded icon for the search icon
-        ImageView searchIcon = searchView.findViewById(androidx.appcompat.R.id.search_mag_icon);
-        if (searchIcon != null) {
-            searchIcon.setImageResource(R.drawable.ic_search);
-        }
-
-        // Hide the bottom bar of the search field
-        View searchPlate = searchView.findViewById(androidx.appcompat.R.id.search_plate);
-        if (searchPlate != null) {
-            searchPlate.setBackground(null);
-        }
-
-        searchItem.setActionView(searchView);
+        SearchUtils.setupSearchMenuItem(searchItem, mToolbarSearchIcon, searchView);
 
         MenuItem.OnActionExpandListener expandListener = new MenuItem.OnActionExpandListener() {
             @Override

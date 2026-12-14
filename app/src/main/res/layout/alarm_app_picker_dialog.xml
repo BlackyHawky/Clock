@@ -17,8 +17,8 @@
         android:layout_marginHorizontal="?attr/dialogPreferredPadding"
         android:layout_marginBottom="10dp"
         app:queryHint="@string/search_app_title"
-        app:searchIcon="@drawable/ic_search"
-        app:iconifiedByDefault="false" />
+        app:iconifiedByDefault="false"
+        tools:searchIcon="@drawable/ic_search" />
 
     <FrameLayout
         android:layout_width="match_parent"

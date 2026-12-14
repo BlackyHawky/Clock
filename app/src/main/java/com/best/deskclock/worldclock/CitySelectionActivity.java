@@ -11,22 +11,16 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_CITY_NOTE;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.text.InputType;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -39,6 +33,7 @@ import com.best.deskclock.databinding.CitiesActivityBinding;
 import com.best.deskclock.databinding.CityListHeaderMainTitleBinding;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.InsetsUtils;
+import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -85,34 +80,7 @@ public final class CitySelectionActivity extends BaseActivity {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
 
-        mSearchView = new SearchView(this);
-        mSearchView.setLayoutParams(new Toolbar.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        mSearchView.setQueryHint(getString(R.string.city_search_hint));
-        mSearchView.setIconifiedByDefault(false);
-        mSearchView.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        mSearchView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        mSearchView.setBackground(
-            ThemeUtils.pillBackgroundFromAttr(this, getDisplayMetrics(), com.google.android.material.R.attr.colorSecondaryContainer));
-
-        // Apply custom font to the search text and remove the "Autofill" menu
-        TextView searchText = mSearchView.findViewById(androidx.appcompat.R.id.search_src_text);
-        if (searchText != null) {
-            searchText.setTypeface(getGeneralTypeface());
-
-            ThemeUtils.disableAutofill(searchText);
-        }
-
-        // Use a rounded icon for the search icon
-        ImageView searchIcon = mSearchView.findViewById(androidx.appcompat.R.id.search_mag_icon);
-        if (searchIcon != null) {
-            searchIcon.setImageResource(R.drawable.ic_search);
-        }
-
-        // Hide the bottom bar of the search field
-        View searchPlate = mSearchView.findViewById(androidx.appcompat.R.id.search_plate);
-        if (searchPlate != null) {
-            searchPlate.setBackground(null);
-        }
+        mSearchView = SearchUtils.createSearchView(this, R.string.city_search_hint, getGeneralTypeface(), getDisplayMetrics());
 
         mBinding.toolbar.addView(mSearchView);
 
