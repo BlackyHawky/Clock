@@ -160,13 +160,7 @@ public class CustomDialog {
 
             // Soft input mode
             if (softInputMode == SoftInputMode.SHOW_KEYBOARD) {
-                //noinspection deprecation
-                int mode = !ThemeUtils.isTablet() && ThemeUtils.isPortrait()
-                    // For phones in portrait mode, resize the window to keep the dialog buttons visible.
-                    ? WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
-                    : WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE;
-
-                window.setSoftInputMode(mode);
+                window.setSoftInputMode(getShowKeyboardSoftInputMode());
             }
         }
 
@@ -205,6 +199,17 @@ public class CustomDialog {
         if (atBottom) {
             view.setScrollIndicators(View.SCROLL_INDICATOR_TOP);
         }
+    }
+
+    /**
+     * Soft input mode that shows the keyboard: on phones in portrait the window is resized to keep the dialog buttons
+     * visible, otherwise it is panned.
+     */
+    @SuppressWarnings("deprecation")
+    public static int getShowKeyboardSoftInputMode() {
+        return !ThemeUtils.isTablet() && ThemeUtils.isPortrait()
+            ? WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+            : WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE;
     }
 
     public interface OnDialogReady {

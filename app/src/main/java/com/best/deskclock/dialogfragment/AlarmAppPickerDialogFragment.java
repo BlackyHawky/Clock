@@ -16,13 +16,12 @@ import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.text.InputType;
+import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
 import android.widget.EdgeEffect;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -43,6 +42,7 @@ import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.AlarmAppPickerDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -71,6 +71,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
 
     private AlarmAppPickerDialogBinding mBinding;
 
+    private DisplayMetrics mDisplayMetrics;
     private AppListAdapter mAdapter;
     private boolean mIsSearchFocused = false;
 
@@ -104,6 +105,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext())));
         final Locale locale = Utils.getLocaleFromContext(requireContext());
+        mDisplayMetrics = getResources().getDisplayMetrics();
 
         mBinding = AlarmAppPickerDialogBinding.inflate(getLayoutInflater());
 
@@ -238,25 +240,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
     }
 
     private void bindSearchBar(@NonNull Typeface generalTypeface, @Nullable Bundle savedInstanceState) {
-        mBinding.searchView.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        mBinding.searchView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        mBinding.searchView.setBackground(ThemeUtils.pillBackgroundFromAttr(
-            requireContext(), getResources().getDisplayMetrics(), com.google.android.material.R.attr.colorSecondaryContainer)
-        );
-
-        // Apply custom font to the search text
-        final TextView searchText = mBinding.searchView.findViewById(androidx.appcompat.R.id.search_src_text);
-        if (searchText != null) {
-            searchText.setTypeface(generalTypeface);
-
-            ThemeUtils.disableAutofill(searchText);
-        }
-
-        // Hide the bottom bar of the search field
-        final View searchPlate = mBinding.searchView.findViewById(androidx.appcompat.R.id.search_plate);
-        if (searchPlate != null) {
-            searchPlate.setBackground(null);
-        }
+        SearchUtils.styleSearchView(mBinding.searchView, generalTypeface, mDisplayMetrics);
 
         mBinding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -287,13 +271,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
                 }
 
                 if (hasFocus) {
-                    //noinspection deprecation
-                    int mode = !ThemeUtils.isTablet() && ThemeUtils.isPortrait()
-                        // For phones in portrait mode, resize the window to keep the dialog buttons visible.
-                        ? WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
-                        : WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE;
-
-                    window.setSoftInputMode(mode);
+                    window.setSoftInputMode(CustomDialog.getShowKeyboardSoftInputMode());
                 } else {
                     window.setSoftInputMode(
                         WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);

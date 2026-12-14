@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.best.deskclock.DeskClock;
 import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
@@ -239,6 +240,13 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
 
     protected UiConfig.Haptics getHapticsConfig() {
         return new UiConfig.Haptics(mIsVibrationEnabled);
+    }
+
+    protected void applyToolbarTooltips() {
+        if (getActivity() instanceof DeskClock deskClock) {
+            deskClock.getToolBar().post(() ->
+                ThemeUtils.applyToolbarTooltips(deskClock.getToolBar(), mGeneralTypeface, mDisplayMetrics));
+        }
     }
 
 }
