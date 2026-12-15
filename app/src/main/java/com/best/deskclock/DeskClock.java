@@ -79,6 +79,7 @@ import com.best.deskclock.settings.SettingsActivity;
 import com.best.deskclock.setup.FirstLaunch;
 import com.best.deskclock.stopwatch.StopwatchFragment;
 import com.best.deskclock.stopwatch.StopwatchReceiver;
+import com.best.deskclock.timer.TimerFragment;
 import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uicomponents.FabContainer;
@@ -470,11 +471,11 @@ public class DeskClock extends BaseActivity implements FabContainer {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.menu_settings) {
             final Intent settingIntent = new Intent(this, SettingsActivity.class);
-            startActivity(settingIntent);
+            ThemeUtils.startActivityWithFadeTransition(this, settingIntent, isFadeTransitionEnabled());
             return true;
         } else if (item.getItemId() == R.id.menu_permission) {
             final Intent permissionManagementIntent = new Intent(this, PermissionsManagementActivity.class);
-            startActivity(permissionManagementIntent);
+            ThemeUtils.startActivityWithFadeTransition(this, permissionManagementIntent, isFadeTransitionEnabled());
             return true;
         }
 
@@ -1422,7 +1423,17 @@ public class DeskClock extends BaseActivity implements FabContainer {
         @Override
         public void onPageSelected(int position) {
             DeskClockFragment fragment = mFragmentTabPagerAdapter.getDeskClockFragment(position);
+
             fragment.selectTab();
+
+            // Re-evaluate the Timer's back callback whenever the selected tab changes, whether we arrive on the
+            // Timer tab or leave it. Otherwise, a callback left enabled while the timer setup view is displayed
+            // would stay active on the other tabs and prevent the predictive back-to-home animation.
+            // The fragment is only fetched if it already exists, to avoid instantiating it needlessly.
+            TimerFragment timerFragment = mFragmentTabPagerAdapter.getExistingTimerFragment();
+            if (timerFragment != null) {
+                timerFragment.updateBackCallback();
+            }
 
             if (fragment instanceof AlarmFragment alarmFragment) {
                 alarmFragment.hideSideButtonsOnlyAnimated();

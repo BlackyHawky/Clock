@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentFactory;
 import androidx.fragment.app.FragmentManager;
@@ -20,6 +21,7 @@ import androidx.viewpager.widget.PagerAdapter;
 
 import com.best.deskclock.DeskClock;
 import com.best.deskclock.base.DeskClockFragment;
+import com.best.deskclock.timer.TimerFragment;
 import com.best.deskclock.uidata.UiDataModel;
 
 import java.util.Map;
@@ -193,6 +195,21 @@ public final class FragmentTabPagerAdapter extends PagerAdapter {
 
     public void clearCache() {
         mFragmentCache.clear();
+    }
+
+    /**
+     * @return the timer fragment if it already exists, without creating it; {@code null} otherwise
+     */
+    @Nullable
+    public TimerFragment getExistingTimerFragment() {
+        final UiDataModel.Tab tab = UiDataModel.Tab.TIMERS;
+        Fragment fragment = mFragmentCache.get(tab);
+
+        if (fragment == null) {
+            fragment = mFragmentManager.findFragmentByTag(tab.name());
+        }
+
+        return fragment instanceof TimerFragment timerFragment ? timerFragment : null;
     }
 
 }

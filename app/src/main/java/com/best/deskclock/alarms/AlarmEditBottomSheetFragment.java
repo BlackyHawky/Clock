@@ -264,7 +264,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mPrefs = getDefaultSharedPreferences(requireContext());
         mIsVibrationEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
-        mIsFadeTransition = SettingsDAO.isFadeTransitionsEnabled(mPrefs);
+        mIsFadeTransition = SettingsDAO.isFadeTransitionEnabled(mPrefs);
         mGeneralTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
         mAlarmFont = ThemeUtils.loadFont(SettingsDAO.getAlarmFont(mPrefs));
         mAlarmBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getAlarmFont(mPrefs));
@@ -891,7 +891,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.chooseRingtone.setOnClickListener(v -> {
             Events.sendAlarmEvent(R.string.action_set_ringtone, R.string.label_deskclock);
             final Intent intent = RingtonePickerActivity.createAlarmRingtonePickerIntent(requireContext(), mAlarm);
-            mRingtonePickerLauncher.launch(intent);
+            mRingtonePickerLauncher.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), mIsFadeTransition));
         });
     }
 
@@ -1288,7 +1288,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.alarmBackgroundImageLayout.setOnClickListener(v -> {
             Events.sendAlarmEvent(R.string.action_set_background_image, R.string.label_deskclock);
-            FileUtils.selectFile(mImagePickerLauncher, false);
+            FileUtils.selectFile(requireContext(), mImagePickerLauncher, false, mIsFadeTransition);
         });
 
         mBinding.alarmBackgroundImageLayout.setVisibility(VISIBLE);
@@ -1860,7 +1860,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE, mAlarm.alert.toString());
             }
 
-            ThemeUtils.startActivityWithTransition(requireContext(), previewIntent, mIsFadeTransition);
+            ThemeUtils.startActivityWithFadeTransition(requireContext(), previewIntent, mIsFadeTransition);
         });
 
         view.setOnLongClickListener(v -> {

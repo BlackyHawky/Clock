@@ -253,7 +253,7 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     private void launchPreview() {
         Intent previewIntent = new Intent(requireContext(), TimerDisplayPreviewActivity.class);
 
-        ThemeUtils.startActivityWithTransition(requireContext(), previewIntent, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
+        ThemeUtils.startActivityWithFadeTransition(requireContext(), previewIntent, isFadeTransitionEnabled());
     }
 
 }

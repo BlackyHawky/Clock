@@ -26,7 +26,6 @@ import android.graphics.drawable.AnimatedStateListDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.ActionMode;
 import android.view.ContextThemeWrapper;
@@ -894,16 +893,44 @@ public class ThemeUtils {
     }
 
     /**
-     * Applies the appropriate enter transition (Fade or Slide) when creating an activity.
-     * Should be called in onCreate() before super.onCreate().
+     * Applies the fade effect to both the open and the close transitions of an activity.
+     *
+     * <p>Does nothing if the fade transition is disabled (the default system transitions are then used),
+     * or below Android 14, where {@link Activity#overrideActivityTransition} is not available. Below Android 14,
+     * the fade is handled by {@link #startActivityWithFadeTransition} and {@link #finishActivityWithFadeTransition}.
+     * Should be called in onCreate() before super.onCreate().</p>
      *
      * @param activity         The {@link Activity} being created
-     * @param isFadeTransition {@code true} if the enter transition is a fade effect; a slide effect otherwise
+     * @param isFadeTransition {@code true} to apply the fade effect; otherwise nothing is applied
+     */
+    public static void setActivityFadeTransitions(@NonNull Activity activity, boolean isFadeTransition) {
+        if (!isFadeTransition || !SdkUtils.isAtLeastAndroid14()) {
+            return;
+        }
+
+        activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.fade_in, R.anim.fade_out);
+
+        activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, R.anim.fade_in, R.anim.fade_out);
+    }
+
+    /**
+     * Applies the fade effect to the open transition of an activity, for example when it is opened from the launcher.
+     *
+     * <p>Does nothing if the fade transition is disabled (the default system transition is then used).
+     * Uses {@link Activity#overrideActivityTransition} on Android 14+ and the deprecated
+     * {@code overridePendingTransition} below.</p>
+     *
+     * @param activity         The activity to apply the transition to
+     * @param isFadeTransition {@code true} to apply the fade effect; otherwise nothing is applied
      */
     @SuppressWarnings("deprecation")
     public static void setActivityEnterTransition(@NonNull Activity activity, boolean isFadeTransition) {
-        int enterAnim = isFadeTransition ? R.anim.fade_in : R.anim.activity_slide_from_right;
-        int exitAnim = isFadeTransition ? R.anim.fade_out : R.anim.activity_slide_to_left;
+        if (!isFadeTransition) {
+            return;
+        }
+
+        int enterAnim = R.anim.fade_in;
+        int exitAnim = R.anim.fade_out;
 
         if (SdkUtils.isAtLeastAndroid14()) {
             activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, enterAnim, exitAnim);
@@ -913,38 +940,55 @@ public class ThemeUtils {
     }
 
     /**
-     * Starts an activity with the appropriate transition (Fade or Slide).
+     * Starts an activity with the fade transition if enabled, or with the default system transition otherwise.
      *
-     * @param context          The calling {@link Activity} or fragment
+     * @param context          The calling {@link Activity} or fragment context
      * @param intent           The intent of the activity to start
-     * @param isFadeTransition {@code true} if the transition is a fade effect; a slide effect otherwise
+     * @param isFadeTransition {@code true} to start the activity with the fade effect; {@code false} to use the
+     *                         default system transition
      */
-    public static void startActivityWithTransition(@NonNull Context context, @NonNull Intent intent, boolean isFadeTransition) {
-        int enterAnim = isFadeTransition ? R.anim.fade_in : R.anim.activity_slide_from_right;
-        int exitAnim = isFadeTransition ? R.anim.fade_out : R.anim.activity_slide_to_left;
+    public static void startActivityWithFadeTransition(@NonNull Context context, @NonNull Intent intent, boolean isFadeTransition) {
+        ActivityOptionsCompat options = getFadeActivityOptions(context, isFadeTransition);
 
-        Bundle options = ActivityOptionsCompat.makeCustomAnimation(context, enterAnim, exitAnim).toBundle();
-
-        context.startActivity(intent, options);
+        if (options != null) {
+            context.startActivity(intent, options.toBundle());
+        } else {
+            context.startActivity(intent);
+        }
     }
 
     /**
-     * Finishes an activity with the appropriate return transition (Fade or Slide).
+     * Returns the activity options that apply the fade effect to an activity launch.
+     *
+     * @param context          The context used to create the activity options
+     * @param isFadeTransition Whether the fade transition is enabled
+     * @return The activity options with the fade effect, or {@code null} if the fade transition is disabled
+     * (the default system transition is then used)
+     */
+    @Nullable
+    public static ActivityOptionsCompat getFadeActivityOptions(@NonNull Context context, boolean isFadeTransition) {
+        if (isFadeTransition) {
+            return ActivityOptionsCompat.makeCustomAnimation(context, R.anim.fade_in, R.anim.fade_out);
+        }
+
+        return null;
+    }
+
+    /**
+     * Finishes an activity with the fade return transition if enabled, or with the default system transition otherwise.
      *
      * @param activity         The {@link Activity} to finish
-     * @param isFadeTransition {@code true} if the transition is a fade effect; a slide effect otherwise
+     * @param isFadeTransition {@code true} to finish the activity with the fade effect; {@code false} to use the
+     *                         default system transition
      */
     @SuppressWarnings("deprecation")
-    public static void finishActivityWithTransition(@NonNull Activity activity, boolean isFadeTransition) {
-        activity.finish();
+    public static void finishActivityWithFadeTransition(@NonNull Activity activity, boolean isFadeTransition) {
+        if (isFadeTransition) {
+            activity.finish();
 
-        int enterAnim = isFadeTransition ? R.anim.fade_in : R.anim.activity_slide_from_left;
-        int exitAnim = isFadeTransition ? R.anim.fade_out : R.anim.activity_slide_to_right;
-
-        if (SdkUtils.isAtLeastAndroid14()) {
-            activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, enterAnim, exitAnim);
+            activity.overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
         } else {
-            activity.overridePendingTransition(enterAnim, exitAnim);
+            activity.finish();
         }
     }
 

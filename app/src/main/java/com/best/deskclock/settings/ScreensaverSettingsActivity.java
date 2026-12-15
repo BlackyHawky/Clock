@@ -433,7 +433,7 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
         private void launchPreview() {
             Intent previewIntent = new Intent(requireContext(), ScreensaverActivity.class);
 
-            ThemeUtils.startActivityWithTransition(requireContext(), previewIntent, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
+            ThemeUtils.startActivityWithFadeTransition(requireContext(), previewIntent, isFadeTransitionEnabled());
         }
 
         private boolean areCustomColorsEnabled() {

@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.util.DisplayMetrics;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -85,6 +86,7 @@ public class BaseActivity extends AppCompatActivity {
     private boolean mIsCardBackgroundDisplayed;
     private boolean mIsCardBorderDisplayed;
     private boolean mIsAmoled;
+    private boolean mIsFadeTransitionEnabled;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -102,8 +104,9 @@ public class BaseActivity extends AppCompatActivity {
         mIsCardBackgroundDisplayed = SettingsDAO.isCardBackgroundDisplayed(mPrefs);
         mIsCardBorderDisplayed = SettingsDAO.isCardBorderDisplayed(mPrefs);
         mIsAmoled = SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE);
+        mIsFadeTransitionEnabled = SettingsDAO.isFadeTransitionEnabled(mPrefs);
 
-        ThemeUtils.setActivityEnterTransition(this, SettingsDAO.isFadeTransitionsEnabled(mPrefs));
+        ThemeUtils.setActivityFadeTransitions(this, mIsFadeTransitionEnabled);
 
         applyThemeAndAccentColor();
 
@@ -114,6 +117,19 @@ public class BaseActivity extends AppCompatActivity {
         ThemeUtils.allowDisplayCutout(getWindow());
 
         super.onCreate(savedInstanceState);
+
+        if (mIsFadeTransitionEnabled && !SdkUtils.isAtLeastAndroid12_v2()) {
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                        getSupportFragmentManager().popBackStack();
+                    } else {
+                        ThemeUtils.finishActivityWithFadeTransition(BaseActivity.this, true);
+                    }
+                }
+            });
+        }
 
         registerThemeListener();
     }
@@ -323,7 +339,7 @@ public class BaseActivity extends AppCompatActivity {
             case KEY_CARD_BACKGROUND -> SettingsDAO.isCardBackgroundDisplayed(mPrefs);
             case KEY_CARD_BORDER -> SettingsDAO.isCardBorderDisplayed(mPrefs);
             case KEY_VIBRATIONS -> SettingsDAO.isVibrationsEnabled(mPrefs);
-            case KEY_FADE_TRANSITIONS -> SettingsDAO.isFadeTransitionsEnabled(mPrefs);
+            case KEY_FADE_TRANSITIONS -> SettingsDAO.isFadeTransitionEnabled(mPrefs);
             default -> null;
         };
     }
@@ -395,6 +411,10 @@ public class BaseActivity extends AppCompatActivity {
 
     protected final boolean isNight() {
         return mIsNight;
+    }
+
+    protected final boolean isFadeTransitionEnabled() {
+        return mIsFadeTransitionEnabled;
     }
 
     protected String getActiveAccentColor() {

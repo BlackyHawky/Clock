@@ -305,16 +305,26 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
 
         mAddButtonBinding.addRingtoneButton.setOnClickListener(v -> {
             stopPlayingRingtone(getSelectedRingtoneHolder(), false);
-            getActivityOnClick.launch(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+
+            final Intent selectRingtoneIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addFlags(FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
                 .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("audio/*"));
+                .setType("audio/*");
+
+            getActivityOnClick.launch(
+                selectRingtoneIntent, ThemeUtils.getFadeActivityOptions(this, isFadeTransitionEnabled())
+            );
         });
 
         mAddButtonBinding.addRingtoneButton.setOnLongClickListener(v -> {
             stopPlayingRingtone(getSelectedRingtoneHolder(), false);
-            getActivityOnLongClick.launch(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                .addFlags(FLAG_GRANT_READ_URI_PERMISSION | FLAG_GRANT_PERSISTABLE_URI_PERMISSION));
+
+            final Intent selectRingtoneIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .addFlags(FLAG_GRANT_READ_URI_PERMISSION | FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+
+            getActivityOnLongClick.launch(
+                selectRingtoneIntent, ThemeUtils.getFadeActivityOptions(this, isFadeTransitionEnabled())
+            );
 
             return true;
         });

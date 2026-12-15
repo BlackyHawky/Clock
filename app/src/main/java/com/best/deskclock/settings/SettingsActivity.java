@@ -26,7 +26,6 @@ import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -244,13 +243,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             setupPreferences();
 
             onRefreshPreferencesState();
-
-            requireActivity().getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                @Override
-                public void handleOnBackPressed() {
-                    ThemeUtils.finishActivityWithTransition(requireActivity(), SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
-                }
-            });
         }
 
         @Override
@@ -370,7 +362,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                             + "_backup_" + currentDateAndTime + ".zip")
                         .setType("application/zip");
 
-                    backupToFile.launch(intent);
+                    backupToFile.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), isFadeTransitionEnabled()));
                 },
                 getString(R.string.restore_button_title),
                 (d, w) -> {
@@ -378,7 +370,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                         .addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("application/zip");
 
-                    restoreFromFile.launch(intent);
+                    restoreFromFile.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), isFadeTransitionEnabled()));
                 },
                 (alertDialog -> alertDialog.setOnDismissListener(d -> mShowBackupRestoreDialog = false)),
                 CustomDialog.SoftInputMode.NONE

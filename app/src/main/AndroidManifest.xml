@@ -63,6 +63,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.DeskClock"
         android:localeConfig="@xml/locales_config"
+        android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
         tools:ignore="DataExtractionRules, UnusedTranslation">
 

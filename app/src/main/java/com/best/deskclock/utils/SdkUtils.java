@@ -100,6 +100,13 @@ public class SdkUtils {
     }
 
     /**
+     * @return {@code true} if the API version is before 32 (Snow Cone v2). {@code false} otherwise.
+     */
+    public static boolean isAtLeastAndroid12_v2() {
+        return isAtLeastVersion(Build.VERSION_CODES.S_V2);
+    }
+
+    /**
      * @return {@code true} if the API version is greater than or equal to 33 (Tiramisu).
      * {@code false} otherwise.
      */

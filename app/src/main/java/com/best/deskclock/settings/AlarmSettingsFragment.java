@@ -718,8 +718,10 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             case KEY_ALARM_FONT -> selectCustomFile(mAlarmFontPref, fontPickerLauncher, SettingsDAO.getAlarmFont(getPrefs()),
                 KEY_ALARM_FONT, true, false, null);
 
-            case KEY_DEFAULT_ALARM_RINGTONE ->
-                startActivity(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext()));
+            case KEY_DEFAULT_ALARM_RINGTONE -> {
+                final Intent ringtonePickerIntent = RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext());
+                ThemeUtils.startActivityWithFadeTransition(requireContext(), ringtonePickerIntent, isFadeTransitionEnabled());
+            }
         }
 
         return true;

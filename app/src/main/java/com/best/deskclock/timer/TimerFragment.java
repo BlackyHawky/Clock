@@ -132,6 +132,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     private TimerFragmentBinding mBinding;
 
+    private OnBackPressedCallback mBackCallback;
     private final TimerSettings mSettings = new TimerSettings();
     private String mTimerFontPath;
     private Typeface mTimerTimeTypeface;
@@ -146,6 +147,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     private EmptyViewController mEmptyViewController;
     private Drawable mToolbarSearchIcon;
     private boolean mIsSearchOffered;
+    private boolean mIsAnimatingView;
+    private boolean mBackRequestedDuringAnimation;
 
     /**
      * Updates the FABs in response to timers being added or removed.
@@ -320,19 +323,19 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             mTimerSetupState = BundleCompat.getSerializable(savedInstanceState, KEY_TIMER_SETUP_STATE, int[].class);
         }
 
-        requireActivity().getOnBackPressedDispatcher().addCallback(
-            getViewLifecycleOwner(), new OnBackPressedCallback(true) {
-                @Override
-                public void handleOnBackPressed() {
-                    if (isTabSelected() && mCurrentView != mBinding.timerContentView && hasTimers()) {
-                        animateToView(mBinding.timerContentView, false);
-                    } else {
-                        setEnabled(false);
-                        requireActivity().getOnBackPressedDispatcher().onBackPressed();
-                        setEnabled(true);
-                    }
+        mBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (mIsAnimatingView) {
+                    // Wait for the current view transition to end, then return to the timer list if needed.
+                    mBackRequestedDuringAnimation = true;
+                } else {
+                    animateToView(mBinding.timerContentView, false);
                 }
-            });
+            }
+        };
+
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), mBackCallback);
 
         boolean createTimer = false;
         int showTimerId = -1;
@@ -364,6 +367,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             // Search is only available while the timer list is displayed.
             mSearch.reset();
         }
+
+        updateBackCallback();
 
         return mBinding.getRoot();
     }
@@ -544,6 +549,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             } else if (createTimer) {
                 mCurrentView = getTimerCreationView();
             }
+
+            updateBackCallback();
         }
 
         final Timer targetTimer = (showTimerId != -1) ? getDataModel().getTimer(showTimerId) : null;
@@ -618,6 +625,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         mSearch.release();
 
+        mIsAnimatingView = false;
+        mBackRequestedDuringAnimation = false;
         mDefaultTabIndicator = null;
         mAreSettingsChanged = false;
         mEmptyViewController = null;
@@ -799,6 +808,21 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         return new UiConfig.Fonts(getGeneralTypeface(), getGeneralBoldTypeface(), null, getTimerBoldTypeface(), null, null);
     }
 
+    /**
+     * Enables the back callback only when this fragment has something to intercept: the Timer tab is selected,
+     * the timer setup view is displayed and at least one timer exists (so there is a list to go back to).
+     * Keeping the callback disabled otherwise lets the system handle Back, which is required for the
+     * predictive back-to-home animation.
+     */
+    public void updateBackCallback() {
+        if (mBackCallback != null && mBinding != null) {
+            mBackCallback.setEnabled(isTabSelected()
+                && hasTimers()
+                && (mIsAnimatingView || mCurrentView != mBinding.timerContentView)
+            );
+        }
+    }
+
     private void configureSearchBar(@NonNull MenuItem searchItem) {
         final SearchView searchView = SearchUtils.createSearchView(
             requireContext(), R.string.search_timer_title, getGeneralTypeface(), getDisplayMetrics()
@@ -832,6 +856,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         // The search action is only offered while the timer list is displayed.
         updateSearchAvailability();
 
+        updateBackCallback();
+
         // Update the fab and buttons.
         updateFab(updateTypes);
     }
@@ -854,6 +880,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         // The search action is only offered while the timer list is displayed.
         updateSearchAvailability();
 
+        updateBackCallback();
+
         // Start periodic updates for active timers.
         startUpdatingTime();
 
@@ -871,6 +899,10 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         if (mBinding == null || mCurrentView == toView) {
             return;
         }
+
+        mIsAnimatingView = true;
+        mBackRequestedDuringAnimation = false;
+        updateBackCallback();
 
         final boolean toTimers = toView == mBinding.timerContentView;
         if (toTimers) {
@@ -959,6 +991,18 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
                         if (!isAdded() || mBinding == null) {
                             return;
                         }
+
+                        mIsAnimatingView = false;
+
+                        if (mBackRequestedDuringAnimation) {
+                            mBackRequestedDuringAnimation = false;
+                            if (mCurrentView != mBinding.timerContentView) {
+                                animateToView(mBinding.timerContentView, false);
+                                return;
+                            }
+                        }
+
+                        updateBackCallback();
 
                         mBinding.timerContentView.setTranslationY(0f);
                         mBinding.timerSetupView.setTranslationY(0f);
@@ -1509,6 +1553,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
             updateLayoutForTimerCount();
 
+            updateBackCallback();
+
             // Scroll to the newly created or duplicated timer.
             int position = mAdapter.getTimerPosition(timer.getId());
             if (position != RecyclerView.NO_POSITION) {
@@ -1567,6 +1613,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             }
 
             updateLayoutForTimerCount();
+
+            updateBackCallback();
 
             updateCategoryBadges();
 

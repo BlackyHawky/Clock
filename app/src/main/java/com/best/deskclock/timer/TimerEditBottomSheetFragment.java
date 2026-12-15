@@ -98,6 +98,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     private Typeface mTimerBoldTypeface;
     private DisplayMetrics mDisplayMetrics;
     private boolean mIsVibrationEnabled;
+    private boolean mIsFadeTransition;
 
     private int mTimerId;
     private long mTimerTimeText;
@@ -155,6 +156,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
         mTimerBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getTimerDurationFont(mPrefs));
         mDisplayMetrics = getResources().getDisplayMetrics();
         mIsVibrationEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
+        mIsFadeTransition = SettingsDAO.isFadeTransitionEnabled(mPrefs);
 
         mCardStyleConfig = new UiConfig.CardStyle(
             SettingsDAO.isCardBackgroundDisplayed(mPrefs),
@@ -494,7 +496,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.chooseRingtone.setOnClickListener(v -> {
             Events.sendTimerEvent(R.string.action_set_ringtone, R.string.label_deskclock);
             final Intent intent = RingtonePickerActivity.createPerTimerRingtonePickerIntent(requireContext(), mTimerRingtoneUri);
-            mRingtonePickerLauncher.launch(intent);
+            mRingtonePickerLauncher.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), mIsFadeTransition));
         });
     }
 
