@@ -150,6 +150,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     private Typeface mGeneralTypeface;
     private Typeface mGeneralBoldTypeface;
     private boolean mIsVibrationEnabled;
+    private boolean mIsFadeTransitionEnabled;
     private int mAccentStyle;
 
     private RecyclerView mRecyclerView;
@@ -197,6 +198,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
         mGeneralTypeface = ThemeUtils.loadFont(fontPath);
         mGeneralBoldTypeface = ThemeUtils.boldTypeface(fontPath);
         mIsVibrationEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
+        mIsFadeTransitionEnabled = SettingsDAO.isFadeTransitionEnabled(mPrefs);
 
         mAccentStyle = ThemeUtils.getAccentStyle(requireContext(),
             SettingsDAO.isAutoNightAccentColorEnabled(mPrefs),
@@ -1034,7 +1036,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
 
         if (ThemeUtils.areSystemAnimationsDisabled(requireContext())) {
             fragmentTransaction.setTransition(FragmentTransaction.TRANSIT_NONE);
-        } else if (SettingsDAO.isFadeTransitionsEnabled(mPrefs)) {
+        } else if (mIsFadeTransitionEnabled) {
             fragmentTransaction.setCustomAnimations(
                 R.anim.fade_in, R.anim.fade_out,
                 R.anim.fade_in, R.anim.fade_out);
@@ -1069,7 +1071,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
 
         if (fontPath == null) {
             mKeepSearchOpenOnPause = true;
-            FileUtils.selectFile(launcher, isFontFile);
+            FileUtils.selectFile(requireContext(), launcher, isFontFile, mIsFadeTransitionEnabled);
         } else {
             mPendingFilePrefKey = prefKey;
             mPendingFilePath = fontPath;
@@ -1090,7 +1092,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
                 (d, w) -> {
                     mPendingFilePrefKey = null;
                     mKeepSearchOpenOnPause = true;
-                    FileUtils.selectFile(launcher, isFontFile);
+                    FileUtils.selectFile(requireContext(), launcher, isFontFile, mIsFadeTransitionEnabled);
                 },
                 null,
                 null,
@@ -1277,6 +1279,10 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
 
     protected final boolean isVibrationsEnabled() {
         return mIsVibrationEnabled;
+    }
+
+    protected final boolean isFadeTransitionEnabled() {
+        return mIsFadeTransitionEnabled;
     }
 
     protected final int getAccentStyle() {

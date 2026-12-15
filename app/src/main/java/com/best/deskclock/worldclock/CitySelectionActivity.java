@@ -17,7 +17,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
@@ -160,13 +159,6 @@ public final class CitySelectionActivity extends BaseActivity {
         applyWindowInsets();
 
         updateFastScrolling();
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                ThemeUtils.finishActivityWithTransition(CitySelectionActivity.this, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
-            }
-        });
     }
 
     @Override

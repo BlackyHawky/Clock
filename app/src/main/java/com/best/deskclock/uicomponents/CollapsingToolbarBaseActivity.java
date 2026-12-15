@@ -12,7 +12,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -22,9 +21,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.best.deskclock.base.BaseActivity;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.CollapsingToolbarBaseLayoutBinding;
-import com.best.deskclock.settings.SettingsActivity;
 import com.best.deskclock.utils.InsetsUtils;
-import com.best.deskclock.utils.ThemeUtils;
 import com.google.android.material.appbar.AppBarLayout;
 
 /**
@@ -69,17 +66,6 @@ public abstract class CollapsingToolbarBaseActivity extends BaseActivity {
         setSupportActionBar(mBaseBinding.actionBar);
 
         applyWindowInsets();
-
-        // Exclude SettingsActivity as this is handled in SettingsFragment.
-        if (!(this instanceof SettingsActivity)) {
-            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                @Override
-                public void handleOnBackPressed() {
-                    ThemeUtils.finishActivityWithTransition(
-                        CollapsingToolbarBaseActivity.this, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
-                }
-            });
-        }
     }
 
     @Override

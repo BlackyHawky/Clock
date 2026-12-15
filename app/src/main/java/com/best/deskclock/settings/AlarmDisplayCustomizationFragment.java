@@ -353,7 +353,7 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
         previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_HOUR, now.get(Calendar.HOUR_OF_DAY));
         previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_MINUTE, now.get(Calendar.MINUTE));
 
-        ThemeUtils.startActivityWithTransition(requireContext(), previewIntent, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
+        ThemeUtils.startActivityWithFadeTransition(requireContext(), previewIntent, isFadeTransitionEnabled());
     }
 
     private boolean isAmoledMode() {

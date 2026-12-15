@@ -611,7 +611,10 @@ public class TimerSettingsFragment extends BaseSettingsScreenFragment
             case KEY_TIMER_DURATION_FONT -> selectCustomFile(mTimerDurationFontPref, fontPickerLauncher,
                 SettingsDAO.getTimerDurationFont(getPrefs()), KEY_TIMER_DURATION_FONT, true, false, null);
 
-            case KEY_TIMER_RINGTONE -> startActivity(RingtonePickerActivity.createTimerRingtonePickerIntentForSettings(context));
+            case KEY_TIMER_RINGTONE -> {
+                final Intent ringtonePickerIntent = RingtonePickerActivity.createTimerRingtonePickerIntentForSettings(requireContext());
+                ThemeUtils.startActivityWithFadeTransition(requireContext(), ringtonePickerIntent, isFadeTransitionEnabled());
+            }
         }
 
         return true;

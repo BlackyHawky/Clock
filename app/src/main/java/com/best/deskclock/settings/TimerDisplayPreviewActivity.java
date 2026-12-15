@@ -33,7 +33,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -67,7 +66,6 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
     private ExpiredTimersActivityBinding mBinding;
 
     private UiConfig.CardStyle mCardStyleConfig;
-    private boolean mIsFadeTransition;
     private String mTimerFontPath;
     private Typeface mTimerTimeTypeface;
     private boolean mAreTimerButtonPositionsInverted;
@@ -92,7 +90,6 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
         mCardStyleConfig = getCardStyleConfig();
 
         mTimerFontPath = SettingsDAO.getTimerDurationFont(getPrefs());
-        mIsFadeTransition = SettingsDAO.isFadeTransitionsEnabled(getPrefs());
         mAreTimerButtonPositionsInverted = SettingsDAO.areTimerButtonPositionsInverted(getPrefs());
         mIsIndicatorStateDisplayed = SettingsDAO.isTimerStateIndicatorDisplayed(getPrefs());
         mColorPaused = SettingsDAO.getPausedTimerIndicatorColor(getPrefs());
@@ -153,13 +150,6 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
         ThemeUtils.hideSystemBars(getWindow(), getWindow().getDecorView());
 
         applyWindowInsets();
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                finishActivity();
-            }
-        });
     }
 
     @Override
@@ -416,6 +406,6 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
     }
 
     private void finishActivity() {
-        ThemeUtils.finishActivityWithTransition(this, mIsFadeTransition);
+        ThemeUtils.finishActivityWithFadeTransition(this, isFadeTransitionEnabled());
     }
 }

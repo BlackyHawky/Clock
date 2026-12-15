@@ -50,7 +50,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -94,7 +93,6 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     private Typeface mAlarmTypeface;
     private Typeface mAlarmBoldTypeface;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
-    private boolean mIsFadeTransition;
     private float mAlarmTitleFontSize;
     private int mAlarmTitleColor;
     private int mAlarmButtonColor;
@@ -159,7 +157,6 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         mAreSnoozedOrDismissedAlarmVibrationsEnabled = SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(getPrefs());
         mAlarmFontPath = SettingsDAO.getAlarmFont(getPrefs());
-        mIsFadeTransition = SettingsDAO.isFadeTransitionsEnabled(getPrefs());
         mIsSwipeActionEnabled = SettingsDAO.isSwipeActionEnabled(getPrefs());
         mIsSnoozeSelectorDisplayed = SettingsDAO.isSnoozeSelectorDisplayed(getPrefs());
         mAlarmTitleFontSize = SettingsDAO.getAlarmTitleFontSize(getPrefs());
@@ -279,13 +276,6 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         updateSnoozeText();
 
         initRingtoneTitle();
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                finishActivity();
-            }
-        });
     }
 
     @Override
@@ -1362,7 +1352,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     }
 
     private void finishActivity() {
-        ThemeUtils.finishActivityWithTransition(this, mIsFadeTransition);
+        ThemeUtils.finishActivityWithFadeTransition(this, isFadeTransitionEnabled());
     }
 
 }

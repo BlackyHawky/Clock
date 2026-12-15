@@ -521,9 +521,9 @@ public final class SettingsDAO {
     }
 
     /**
-     * @return {@code true} if the fade transitions are enabled. {@code false} otherwise.
+     * @return {@code true} if the fade transition are enabled. {@code false} otherwise.
      */
-    public static boolean isFadeTransitionsEnabled(@NonNull SharedPreferences prefs) {
+    public static boolean isFadeTransitionEnabled(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_interface_customization.xml
         return prefs.getBoolean(KEY_FADE_TRANSITIONS, DEFAULT_FADE_TRANSITIONS);
     }

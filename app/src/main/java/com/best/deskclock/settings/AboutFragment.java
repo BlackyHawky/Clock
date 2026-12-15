@@ -58,6 +58,7 @@ import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.SdkUtils;
+import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
 import java.io.BufferedOutputStream;
@@ -219,7 +220,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                             .replace(" ", "_") + "_log_" + currentDateAndTime)
                         .setType("application/zip");
 
-                    exportLogs.launch(intent);
+                    exportLogs.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), isFadeTransitionEnabled()));
                     return true;
                 } else if (item.getItemId() == R.id.menu_reset_settings) {
                     showResetSettingsDialog();
