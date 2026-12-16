@@ -122,6 +122,22 @@ public class Utils {
     }
 
     /**
+     * @return {@code true} if the app is a Debug build; {@code false} otherwise.
+     */
+    @SuppressWarnings("SameReturnValue")
+    public static boolean isDebugBuild() {
+        return BuildConfig.IS_DEBUG_BUILD;
+    }
+
+    /**
+     * @return {@code true} if the app is a Nightly build; {@code false} otherwise.
+     */
+    @SuppressWarnings("SameReturnValue")
+    public static boolean isNightlyBuild() {
+        return BuildConfig.IS_NIGHTLY_BUILD;
+    }
+
+    /**
      * Update and return the PendingIntent corresponding to the given {@code intent}.
      *
      * @param context the Context in which the PendingIntent should start the activity
@@ -229,9 +245,9 @@ public class Utils {
      */
     @StringRes
     public static int getStringResByBuildType(@StringRes int resId, @StringRes int resDebugId, @StringRes int resNightlyId) {
-        if (BuildConfig.IS_DEBUG_BUILD) {
+        if (isDebugBuild()) {
             return resDebugId;
-        } else if (BuildConfig.IS_NIGHTLY_BUILD) {
+        } else if (isNightlyBuild()) {
             return resNightlyId;
         } else {
             return resId;
@@ -316,7 +332,7 @@ public class Utils {
      */
     public static void applyAppLanguage(@NonNull String languageCode, boolean isResettingApp) {
         if (isResettingApp) {
-            if (BuildConfig.IS_DEBUG_BUILD || BuildConfig.IS_NIGHTLY_BUILD) {
+            if (isDebugBuild() || isNightlyBuild()) {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(DEBUG_LANGUAGE_CODE));
             } else {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());

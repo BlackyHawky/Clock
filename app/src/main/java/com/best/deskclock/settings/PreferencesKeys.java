@@ -25,7 +25,7 @@ public class PreferencesKeys {
     public static final String KEY_WIDGETS_SETTINGS = "key_widgets_settings";
     public static final String KEY_PERMISSIONS_MANAGEMENT = "key_permissions_management";
     public static final String KEY_BACKUP_RESTORE_PREFERENCES = "key_backup_restore_preferences";
-    public static final String KEY_WIDGET_COLOR_CATEGORY = "key_widget_color_category";
+    public static final String KEY_DISPLAY_OVERVIEW_SCREEN = "key_display_overview_screen";
 
     // ***********
     // ** ABOUT **
@@ -388,6 +388,7 @@ public class PreferencesKeys {
     public static final String KEY_ANALOG_WIDGET_CLOCK_DIAL = "key_analog_widget_clock_dial";
     public static final String KEY_ANALOG_WIDGET_WITH_SECOND_HAND = "key_analog_widget_with_second_hand";
     public static final String KEY_ANALOG_WIDGET_CLOCK_SECOND_HAND = "key_analog_widget_clock_second_hand";
+    public static final String KEY_WIDGET_COLOR_CATEGORY = "key_widget_color_category";
     public static final String KEY_ANALOG_WIDGET_DEFAULT_DIAL_COLOR = "key_analog_widget_default_dial_color";
     public static final String KEY_ANALOG_WIDGET_CUSTOM_DIAL_COLOR = "key_analog_widget_custom_dial_color";
     public static final String KEY_ANALOG_WIDGET_DEFAULT_HOUR_HAND_COLOR = "key_analog_widget_default_hour_hand_color";

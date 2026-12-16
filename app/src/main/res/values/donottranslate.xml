@@ -126,7 +126,7 @@
 
     <!-- Label names for Debug mode. -->
     <!-- App title for the debug version. -->
-    <string name="app_label_debug">Clock debug</string>
+    <string name="app_label_debug">Clock Debug</string>
     <!-- Settings title for the debug version. -->
     <string name="setting_debug_title">Settings debug version</string>
     <string name="debug_category_title">Debug</string>
@@ -138,10 +138,11 @@
     <string name="log_dialog_message">Do you want to delete local log entries after backup?</string>
     <string name="enable_local_logging_title">Enable local logging</string>
     <string name="enable_local_logging_summary">This setting may cause slowdowns; disable it to remove Debug mode</string>
+    <string name="display_overview_screen_title">Display the overview screen</string>
 
     <!-- Label names for Nightly mode. -->
     <!-- App title for the nightly version. -->
-    <string name="app_label_nightly">Clock nightly</string>
+    <string name="app_label_nightly">Clock Nightly</string>
     <!-- Settings title for the nightly version. -->
     <string name="setting_nightly_title">Settings nightly version</string>
 

@@ -31,14 +31,16 @@
             android:id="@+id/first_launch_app_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
             android:gravity="center"
             android:textStyle="bold"
-            android:textSize="18sp"
+            android:textSize="20sp"
             tools:text="@string/app_label" />
 
         <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
             android:gravity="center"
             android:text="@string/app_slogan"
             android:textSize="16sp" />
@@ -47,6 +49,7 @@
             android:id="@+id/first_launch_app_version"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
             android:gravity="center"
             android:text="@string/first_launch_version"
             android:textSize="16sp"
@@ -57,30 +60,31 @@
     <com.google.android.material.divider.MaterialDivider
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="22dp"
+        android:layout_marginHorizontal="20dp"
         app:dividerColor="?attr/colorOutline" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/first_launch_content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:overScrollMode="never"
         android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="22dp"
+            android:layout_marginHorizontal="20dp"
             android:orientation="vertical">
 
             <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="20dp"
+                android:paddingVertical="14dp"
                 android:gravity="center"
                 android:text="@string/first_launch_main_feature_title"
                 android:textStyle="bold"
-                android:textSize="20sp" />
+                android:textSize="18sp" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/first_launch_main_features_text"
@@ -98,48 +102,62 @@
             <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="20dp"
+                android:paddingVertical="14dp"
                 android:gravity="center"
                 android:text="@string/first_launch_important_info_title"
                 android:textStyle="bold"
-                android:textSize="20sp" />
+                android:textSize="18sp" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/first_launch_important_info_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingBottom="10dp"
                 android:textSize="16sp"
                 tools:text="@string/first_launch_important_info_message" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="10dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/later_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/first_launch_button_later"
-                    android:textStyle="bold"
-                    android:includeFontPadding="false"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/now_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/first_launch_button_now"
-                    android:textStyle="bold"
-                    android:includeFontPadding="false"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
         </LinearLayout>
 
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        app:dividerColor="?attr/colorOutline" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/first_launch_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginVertical="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/later_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/first_launch_button_later"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintHorizontal_chainStyle="spread_inside"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/now_button"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/now_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/first_launch_button_now"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintStart_toEndOf="@id/later_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </LinearLayout>

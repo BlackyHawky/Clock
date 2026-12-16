@@ -10,7 +10,10 @@ import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.graphics.Insets;
 import androidx.core.text.HtmlCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,20 +24,33 @@ import com.best.deskclock.R;
 import com.best.deskclock.base.BaseActivity;
 import com.best.deskclock.databinding.FirstLaunchActivityBinding;
 import com.best.deskclock.settings.PermissionsManagementActivity;
+import com.best.deskclock.settings.SettingsActivity;
+import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class FirstLaunch extends BaseActivity {
 
+    private static final String KEY_SHOW_DIALOG_TO_QUIT = "show_dialog_to_quit";
+
     private FirstLaunchActivityBinding mBinding;
+
+    private AlertDialog mActiveDialog = null;
+
+    private boolean mShowDialogToQuit = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (savedInstanceState != null) {
+            mShowDialogToQuit = savedInstanceState.getBoolean(KEY_SHOW_DIALOG_TO_QUIT);
+        }
+
         mBinding = FirstLaunchActivityBinding.inflate(getLayoutInflater());
+
+        boolean isPreviewedFromSettings = getIntent().getBooleanExtra(SettingsActivity.EXTRA_PREVIEW_FROM_SETTINGS, false);
 
         setContentView(mBinding.getRoot());
 
@@ -47,16 +63,26 @@ public class FirstLaunch extends BaseActivity {
         setupImportantInfoMessage();
 
         mBinding.nowButton.setOnClickListener(v -> {
+            if (isPreviewedFromSettings) {
+                finish();
+                return;
+            }
+
             getPrefs().edit().putBoolean(KEY_IS_FIRST_LAUNCH, false).apply();
-            finish();
             startActivity(new Intent(this, DeskClock.class));
             startActivity(new Intent(this, PermissionsManagementActivity.class));
+            finish();
         });
 
         mBinding.laterButton.setOnClickListener(v -> {
+            if (isPreviewedFromSettings) {
+                finish();
+                return;
+            }
+
             getPrefs().edit().putBoolean(KEY_IS_FIRST_LAUNCH, false).apply();
-            finish();
             startActivity(new Intent(this, DeskClock.class));
+            finish();
         });
 
         applyWindowInsets();
@@ -70,7 +96,28 @@ public class FirstLaunch extends BaseActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        outState.putBoolean(KEY_SHOW_DIALOG_TO_QUIT, mShowDialogToQuit);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (mShowDialogToQuit && (mActiveDialog == null || !mActiveDialog.isShowing())) {
+            showDialogToQuit();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        if (mActiveDialog != null && mActiveDialog.isShowing()) {
+            mActiveDialog.dismiss();
+            mActiveDialog = null;
+        }
+
         mBinding = null;
 
         super.onDestroy();
@@ -88,7 +135,7 @@ public class FirstLaunch extends BaseActivity {
 
             v.setPadding(bars.left, bars.top, bars.right, 0);
 
-            mBinding.firstLaunchContent.setPadding(0, 0, 0, bars.bottom);
+            mBinding.firstLaunchButtons.setPadding(0, 0, 0, bars.bottom);
         });
     }
 
@@ -113,14 +160,29 @@ public class FirstLaunch extends BaseActivity {
      * Shows a dialog asking the user whether to quit the application.
      */
     private void showDialogToQuit() {
-        new MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.first_launch_dialog_title))
-            .setIcon(R.drawable.ic_logout)
-            .setMessage(getString(R.string.first_launch_dialog_message))
-            .setPositiveButton(android.R.string.ok, (dialog, which) -> finishAffinity())
-            .setNegativeButton(android.R.string.cancel, null)
-            .setCancelable(false)
-            .show();
+        mShowDialogToQuit = true;
+
+        mActiveDialog = CustomDialog.create(
+            this,
+            null,
+            AppCompatResources.getDrawable(this, R.drawable.ic_logout),
+            getString(R.string.first_launch_dialog_title),
+            getString(R.string.first_launch_dialog_message),
+            null,
+            getString(android.R.string.ok),
+            (d, w) -> finish(),
+            getString(android.R.string.cancel),
+            null,
+            null,
+            null,
+            (alertDialog -> {
+                alertDialog.setCancelable(false);
+                alertDialog.setOnDismissListener(d -> mShowDialogToQuit = false);
+            }),
+            CustomDialog.SoftInputMode.NONE
+        );
+
+        mActiveDialog.show();
     }
 
     /**

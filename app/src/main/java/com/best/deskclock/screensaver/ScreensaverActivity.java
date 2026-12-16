@@ -133,7 +133,7 @@ public class ScreensaverActivity extends BaseActivity {
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     @Override
-    public void onStart() {
+    protected void onStart() {
         super.onStart();
 
         final IntentFilter filter = new IntentFilter();
@@ -152,7 +152,7 @@ public class ScreensaverActivity extends BaseActivity {
     }
 
     @Override
-    public void onResume() {
+    protected void onResume() {
         super.onResume();
 
         ScreensaverUtils.refreshAlarmAndDate(
@@ -179,7 +179,7 @@ public class ScreensaverActivity extends BaseActivity {
     }
 
     @Override
-    public void onPause() {
+    protected void onPause() {
         super.onPause();
 
         getUiDataModel().removePeriodicCallback(mMidnightUpdater);
@@ -192,7 +192,7 @@ public class ScreensaverActivity extends BaseActivity {
     }
 
     @Override
-    public void onStop() {
+    protected void onStop() {
         unregisterReceiver(mIntentReceiver);
         unregisterReceiver(mBatteryReceiver);
         super.onStop();

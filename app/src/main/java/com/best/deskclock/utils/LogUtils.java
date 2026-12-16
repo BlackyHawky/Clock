@@ -7,7 +7,6 @@
 package com.best.deskclock.utils;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Build;
 import android.util.Log;
 
@@ -165,10 +164,12 @@ public class LogUtils {
 
         private boolean isLoggingEnabled() {
             Context context = DeskClockApplication.getAppContext();
-            if (context == null) return false;
+            if (context == null) {
+                return false;
+            }
 
-            SharedPreferences prefs = DeskClockApplication.getDefaultSharedPreferences(context);
-            return BuildConfig.DEBUG || SettingsDAO.isDebugSettingsDisplayed(prefs);
+            return Utils.isDebugBuild()
+                || SettingsDAO.isDebugSettingsDisplayed(DeskClockApplication.getDefaultSharedPreferences(context));
         }
 
         @NonNull
