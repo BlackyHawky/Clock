@@ -42,6 +42,7 @@ import com.best.deskclock.base.BaseSettingsScreenFragment;
 import com.best.deskclock.base.KeepAliveService;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.provider.Alarm;
+import com.best.deskclock.setup.FirstLaunch;
 import com.best.deskclock.tiles.AlarmTileService;
 import com.best.deskclock.tiles.StopwatchTileService;
 import com.best.deskclock.tiles.TimerTileService;
@@ -76,6 +77,8 @@ import java.util.zip.ZipOutputStream;
  * Application settings
  */
 public final class SettingsActivity extends CollapsingToolbarBaseActivity {
+
+    public static final String EXTRA_PREVIEW_FROM_SETTINGS = "extra_preview_from_settings";
 
     @Override
     protected String getActivityTitle() {
@@ -113,6 +116,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         Preference mPermissionsManagement;
         Preference mPermissionMessage;
         Preference mBackupRestorePref;
+        Preference mDisplayOverviewScreenPref;
 
         private AlertDialog mRestartDialog;
 
@@ -235,6 +239,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
             mPermissionMessage = findPreference(KEY_PERMISSION_MESSAGE);
             mBackupRestorePref = findPreference(KEY_BACKUP_RESTORE_PREFERENCES);
+            mDisplayOverviewScreenPref = findPreference(KEY_DISPLAY_OVERVIEW_SCREEN);
 
             if (savedInstanceState != null) {
                 mShowBackupRestoreDialog = savedInstanceState.getBoolean(KEY_SHOW_BACKUP_RESTORE_DIALOG, false);
@@ -288,6 +293,12 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                     new PermissionsManagementActivity.PermissionsManagementFragment()
                 );
                 case KEY_BACKUP_RESTORE_PREFERENCES -> showBackupRestoreDialog();
+                case KEY_DISPLAY_OVERVIEW_SCREEN -> {
+                    final Intent setupScreenIntent = new Intent(requireContext(), FirstLaunch.class)
+                        .putExtra(EXTRA_PREVIEW_FROM_SETTINGS, true);
+
+                    ThemeUtils.startActivityWithFadeTransition(requireContext(), setupScreenIntent, isFadeTransitionEnabled());
+                }
             }
 
             return true;
@@ -301,6 +312,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_TIMER_SETTINGS -> SettingsDAO.isTimerTabVisible(getPrefs());
                 case KEY_STOPWATCH_SETTINGS -> SettingsDAO.isStopwatchTabVisible(getPrefs());
                 case KEY_PERMISSION_MESSAGE -> PermissionUtils.areEssentialPermissionsNotGranted(requireContext());
+                case KEY_DISPLAY_OVERVIEW_SCREEN -> Utils.isDebugBuild();
                 default -> super.isPreferenceVisible(pref, key);
             };
         }
@@ -328,6 +340,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mPermissionsManagement.setOnPreferenceClickListener(this);
 
             mBackupRestorePref.setOnPreferenceClickListener(this);
+
+            mDisplayOverviewScreenPref.setOnPreferenceClickListener(this);
 
             final SpannableStringBuilder builderPermissionMessage = new SpannableStringBuilder();
             final String messagePermission = requireContext().getString(R.string.settings_permission_message);

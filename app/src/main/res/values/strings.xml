@@ -1528,30 +1528,30 @@
     <string name="permission_dialog_revoke_title">Revoke access</string>
     <string name="revoke_permission_dialog_message">Are you sure you want to revoke this permission?</string>
     <!-- Ignore Battery Optimization Permission -->
-    <string name="ignore_battery_optimizations_title">IGNORE BATTERY OPTIMIZATIONS</string>
+    <string name="ignore_battery_optimizations_title">Ignore Battery Optimizations</string>
     <string name="ignore_battery_optimizations_dialog_title">Battery Optimizations</string>
     <string name="ignore_battery_optimizations_dialog_text">By default, the Android system configures all user-installed apps to be optimized to save battery life.
         \n\nWhile this is acceptable for many apps, this app is an alarm app and often causes issues if configured to optimize battery. Once enabled, the Android system can kill the app at any time and/or cancel alarms it has scheduled, which would adversely affect the app\'s operation.
         \n\nWe recommend whitelisting this app from battery optimizations.</string>
     <!-- Notifications Permission -->
-    <string name="notifications_permission_title">ENABLE NOTIFICATIONS</string>
+    <string name="notifications_permission_title">Enable Notifications</string>
     <string name="notifications_dialog_title">Notifications</string>
     <string name="notifications_dialog_text">In addition to setting alarms, this app also has a timer and a stopwatch mode.
         \n\nIn order for notifications to appear correctly for all modules and especially for the alarm to be triggered, we recommend activating notifications for this application.</string>
     <!-- Full screen notifications permission -->
-    <string name="FSN_permission_title">ENABLE FULL SCREEN NOTIFICATIONS</string>
+    <string name="FSN_permission_title">Enable Full Screen Notifications</string>
     <string name="FSN_dialog_title">Full Screen Notifications</string>
     <string name="FSN_dialog_text">Since Android 14, in order for the alarm to be triggered when the screen is off, it\'s imperative that \"Full Screen Notifications\" permission is enabled.</string>
     <!-- Shown on lock screen permission (Xiaomi) -->
-    <string name="show_lockscreen_permission_title">SHOW ON LOCK SCREEN</string>
+    <string name="show_lockscreen_permission_title">Show On Lock Screen</string>
     <string name="show_lockscreen_dialog_title">Show on lock screen</string>
     <string name="show_lockscreen_dialog_text">On Xiaomi devices, you should manually enable the \"Show on lock screen\" permission from the device settings in order for the application to work properly.</string>
     <!-- "Do Not Disturb" permission -->
-    <string name="dnd_permission_title">DO NOT DISTURB</string>
+    <string name="dnd_permission_title">Disable Do Not Disturb</string>
     <string name="dnd_dialog_title">Do Not Disturb</string>
     <string name="dnd_dialog_text">This permission allows the app to automatically turn off \"Do Not Disturb\" mode when your alarm goes off.\n\nWe recommend enabling it so you don\'t miss important calls or messages after waking up.</string>
     <!-- "Display over other apps" permission, used to show alarms on the cover screen of a foldable -->
-    <string name="cover_screen_permission_title">SHOW ALARMS ON THE COVER SCREEN</string>
+    <string name="cover_screen_permission_title">Show Alarms On The Cover Screen</string>
     <string name="cover_screen_dialog_title">Show alarms on the cover screen</string>
     <string name="cover_screen_dialog_text">On some flip phones, the alarm screen does not appear on the cover screen when the phone is closed. You only get a notification.\n\nThe \"Display over other apps\" permission lets the app open the alarm screen on the cover screen when the phone is closed, so you can snooze or dismiss the alarm without opening the phone.\n\nTap this card to open the system settings, then find this app in the list to allow or revoke the permission.</string>
     <!-- Foreground service -->
@@ -1567,7 +1567,7 @@
     <!-- Menu item About -->
     <string name="about_title">About</string>
     <!-- App slogan -->
-    <string name="app_slogan">100% FOSS Clock, based on AOSP</string>
+    <string name="app_slogan">100% FOSS Clock, based on AOSP DeskClock</string>
     <!-- Version for about screen -->
     <string name="version">Version</string>
     <!-- Version text [CHAR LIMIT=30] -->
@@ -1591,7 +1591,7 @@
     <!-- License for about screen -->
     <string name="license">Open-source license</string>
     <!-- License dialog message in about screen -->
-    <string name="license_dialog_message">Read the licence:\n\n%s</string>
+    <string name="license_dialog_message">Read the license:\n\n%s</string>
     <!-- License link for about screen -->
     <string name="gnu_gpl">GNU General Public License v3.0</string>
     <!-- Title button to reset all settings -->
@@ -1661,7 +1661,7 @@
     <!-- ************************* -->
 
     <string name="first_launch_version">Version %s</string>
-    <string name="first_launch_main_feature_title">MAIN FEATURES</string>
+    <string name="first_launch_main_feature_title">Main Features</string>
     <string name="first_launch_button_now">Now</string>
     <string name="first_launch_button_later">Later</string>
     <string name="first_launch_main_feature_message">
@@ -1679,15 +1679,15 @@
         ► %s</string>
     <!-- Title of the link to the web page inserted in the main features message -->
     <string name="first_launch_main_feature_link">… and much more!</string>
-    <string name="first_launch_important_info_title">IMPORTANT INFORMATION</string>
+    <string name="first_launch_important_info_title">Important Information</string>
     <string name="first_launch_important_info_message">
         To ensure that the application works properly, &lt;b&gt;some of your device settings must be changed:&lt;/b&gt; &lt;br&gt; &lt;br&gt;
-        • &lt;b&gt;BATTERY OPTIMIZATION;&lt;/b&gt; &lt;br&gt; &lt;br&gt;
-        • &lt;b&gt;NOTIFICATIONS;&lt;/b&gt; &lt;br&gt; &lt;br&gt;
+        • &lt;b&gt;Battery Optimization;&lt;/b&gt; &lt;br&gt; &lt;br&gt;
+        • &lt;b&gt;Notifications;&lt;/b&gt; &lt;br&gt; &lt;br&gt;
         %s
         &lt;i&gt;Depending on the Android version of your device, some of these settings are already optimized (e.g. notifications).&lt;/i&gt; &lt;br&gt; &lt;br&gt;
-        You can change them now or later in the permission management settings:</string>
-    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;FULL SCREEN NOTIFICATIONS;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
+        You can change them now or later in the \"Permissions management\" settings.</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;Full Screen Notifications;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
     <string name="first_launch_dialog_title">Quit</string>
     <string name="first_launch_dialog_message">Are you sure you want to leave the application?</string>
 

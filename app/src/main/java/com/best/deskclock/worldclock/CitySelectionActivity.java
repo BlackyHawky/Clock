@@ -162,7 +162,7 @@ public final class CitySelectionActivity extends BaseActivity {
     }
 
     @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         outState.putString(KEY_SEARCH_QUERY, mSearchView.getQuery().toString());
@@ -170,7 +170,7 @@ public final class CitySelectionActivity extends BaseActivity {
     }
 
     @Override
-    public void onResume() {
+    protected void onResume() {
         super.onResume();
 
         // Recompute the contents of the adapter before displaying on screen.
@@ -179,7 +179,7 @@ public final class CitySelectionActivity extends BaseActivity {
     }
 
     @Override
-    public void onPause() {
+    protected void onPause() {
         super.onPause();
 
         // Save the selected cities.

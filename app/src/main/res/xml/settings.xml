@@ -100,6 +100,13 @@
             android:icon="@drawable/ic_backup_restore"
             app:singleLineTitle="false" />
 
+        <Preference
+            android:key="key_display_overview_screen"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/display_overview_screen_title"
+            android:icon="@drawable/ic_text_ad"
+            app:singleLineTitle="false" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

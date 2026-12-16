@@ -197,7 +197,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
                 menu.clear();
 
-                if (BuildConfig.DEBUG || SettingsDAO.isDebugSettingsDisplayed(getPrefs())) {
+                if (Utils.isDebugBuild() || SettingsDAO.isDebugSettingsDisplayed(getPrefs())) {
                     menu.add(0, R.id.menu_bug_report, 0, R.string.log_backup_icon_title)
                         .setIcon(R.drawable.ic_bug_report)
                         .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
@@ -342,9 +342,9 @@ public class AboutFragment extends BaseSettingsScreenFragment
         switch (prefKey) {
             case KEY_ABOUT_WHATS_NEW -> {
                 String version = BuildConfig.VERSION_NAME;
-                if (BuildConfig.IS_DEBUG_BUILD) {
+                if (Utils.isDebugBuild()) {
                     version = version.replace("-debug", "");
-                } else if (BuildConfig.IS_NIGHTLY_BUILD) {
+                } else if (Utils.isNightlyBuild()) {
                     version = version.replace(BuildConfig.VERSION_NAME, "nightly" + "-" + BuildConfig.COMMIT_NUMBER);
                 }
                 link = "https://github.com/BlackyHawky/Clock/releases/tag/" + version;
@@ -423,7 +423,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
             R.string.app_label, R.string.app_label_debug, R.string.app_label_nightly)
         );
 
-        if (BuildConfig.IS_DEBUG_BUILD) {
+        if (Utils.isDebugBuild()) {
             mVersionPref.setSelectable(false);
             mVersionPref.setOnPreferenceClickListener(null);
         } else {
@@ -535,13 +535,13 @@ public class AboutFragment extends BaseSettingsScreenFragment
      * Applies the default accent color and locale for debug and nightly builds.
      */
     private void applyDebugAndNightlyDefaults(@NonNull SharedPreferences.Editor editor) {
-        if (BuildConfig.IS_DEBUG_BUILD) {
+        if (Utils.isDebugBuild()) {
             editor.putString(KEY_ACCENT_COLOR, RED_ACCENT_COLOR);
-        } else if (BuildConfig.IS_NIGHTLY_BUILD) {
+        } else if (Utils.isNightlyBuild()) {
             editor.putString(KEY_ACCENT_COLOR, PURPLE_ACCENT_COLOR);
         }
 
-        if (BuildConfig.IS_DEBUG_BUILD || BuildConfig.IS_NIGHTLY_BUILD) {
+        if (Utils.isDebugBuild() || Utils.isNightlyBuild()) {
             editor.putString(KEY_LANGUAGE_CODE, DEBUG_LANGUAGE_CODE);
         }
     }

@@ -291,7 +291,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
     }
 
     @Override
-    public void onNewIntent(@NonNull Intent newIntent) {
+    protected void onNewIntent(@NonNull Intent newIntent) {
         super.onNewIntent(newIntent);
 
         // Fragments may query the latest intent for information, so update the intent.
@@ -301,6 +301,10 @@ public class DeskClock extends BaseActivity implements FabContainer {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (isFirstLaunch()) {
+            return;
+        }
 
         restoreStateAfterDebugDeployment();
 
@@ -319,10 +323,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
         }
 
         mBinding = DeskClockBinding.inflate(getLayoutInflater());
-
-        if (isFirstLaunch()) {
-            return;
-        }
 
         mFontPath = SettingsDAO.getGeneralFont(getPrefs());
         final String digitalClockFont = SettingsDAO.getDigitalClockFont(getPrefs());
@@ -545,7 +545,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
     }
 
     private void restoreStateAfterDebugDeployment() {
-        if (!BuildConfig.IS_DEBUG_BUILD) {
+        if (!Utils.isDebugBuild()) {
             return;
         }
 
