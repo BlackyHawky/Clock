@@ -1,0 +1,7 @@
+- Naprawiono problem z uruchamianiem alarmów na urządzeniach z systemem HyperOS.
+- W przypadku większości urządzeń korzystanie z ustawienia „Wyświetl powiadomienie na pierwszym planie” nie powinno być już konieczne.
+- Ekran alarmu jest teraz wyświetlany na zewnętrznym ekranie składanych telefonów typu „flip”.
+- Naprawiono przycisk „Zatrzymaj” w widoku wygasłych minutników (w przypadku widoku kompaktowego).
+
+Szczegółowy opis wszystkich zmian znajduje się tutaj:
+https://github.com/BlackyHawky/Clock/releases/tag/2.40

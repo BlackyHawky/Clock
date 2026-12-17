@@ -1,0 +1,9 @@
+- Oprava problému se spouštěním budíků, který se objevil ve verzi 2.40 (netýkalo se to všech zařízení).
+
+- Připomenutí hlavních změn ve verzi 2.40:
+- Budíky nyní fungují spolehlivěji na moderních zařízeních, v systému HyperOS atd.
+- Nastavení „Zobrazit oznámení na popředí“ by na většině zařízení již nemělo být nutné.
+- Obrazovka budíku se může zobrazit na krycím displeji složených véčkových telefonů.
+
+Úplný seznam změn:
+https://github.com/BlackyHawky/Clock/releases/tag/2.41

@@ -1,0 +1,7 @@
+- Oprava spouštění budíku na zařízeních s HyperOS.
+- U většiny zařízení by již nemělo být nutné používat nastavení „Zobrazit oznámení v popředí“.
+- Zobrazení obrazovky budíku na displeji krytu u skládacích telefonů.
+- Oprava tlačítka „Zastavit“ u kompaktních časovačů v zobrazení vypršených časovačů.
+
+Všechny změny jsou popsány zde:
+https://github.com/BlackyHawky/Clock/releases/tag/2.40

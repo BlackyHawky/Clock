@@ -789,4 +789,14 @@
     <string name="display_date_uppercase_title">Wyświetlaj datę wielkimi literami</string>
     <string name="date_and_next_alarm_size_title">Rozmiar daty i następnego alarmu</string>
     <string name="slide_zone_height_title">Wysokość strefy slajdu</string>
+    <string name="description_lock_icon">Zablokowano</string>
+    <string name="description_sync_alarm_icon">Zsynchronizowano</string>
+    <string name="description_time_zone_icon">Strefa czasowa</string>
+    <string name="metric_notifications_title">Włącz powiadomienia w stylu metrycznym</string>
+    <string name="status_icons_to_display_title">Ikony stanu wyświetlane na kartach alarmów</string>
+    <string name="search_timer_title">Szukaj minutnika</string>
+    <string name="enable_timer_sorting_by_category_title">Sortuj minutniki według kategorii</string>
+    <string name="display_active_timer_badge_title">Wyświetlaj plakietkę, gdy minutniki są aktywne</string>
+    <string name="delete_timers_with_category_title">Usuwaj minutniki podczas usuwania kategorii</string>
+    <string name="delete_timers_with_category_summary">Jeśli opcja jest wyłączona, minutniki zostaną przeniesione do kategorii domyślnej</string>
 </resources>

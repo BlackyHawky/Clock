@@ -789,4 +789,9 @@
     <string name="city_digital_clock_size_title">Velikost digitálních hodin měst</string>
     <string name="city_analog_clock_size_title">Velikost analogových hodin měst</string>
     <string name="slide_zone_height_title">Výška posuvné zóny</string>
+    <string name="description_lock_icon">Uzamčeno</string>
+    <string name="description_sync_alarm_icon">Synchronizováno</string>
+    <string name="description_time_zone_icon">Časové pásmo</string>
+    <string name="metric_notifications_title">Povolit oznámení v metrickém stylu</string>
+    <string name="status_icons_to_display_title">Stavové ikony k zobrazení na kartách budíků</string>
 </resources>

@@ -174,7 +174,7 @@
     <string name="C173" msgid="6620286361619640304"><xliff:g id="SEPARATOR">=</xliff:g>Хелзинки<xliff:g id="TIMEZONE">|Europe/Helsinki</xliff:g></string>
     <string name="C174" msgid="2279016324825973473"><xliff:g id="SEPARATOR">=</xliff:g>Остров Ман<xliff:g id="TIMEZONE">|Europe/Isle_of_Man</xliff:g></string>
     <string name="C175" msgid="3290185117135612679"><xliff:g id="SEPARATOR">=</xliff:g>Истанбул<xliff:g id="TIMEZONE">|Europe/Istanbul</xliff:g></string>
-    <string name="C176" msgid="8375703098860926099"><xliff:g id="SEPARATOR">=</xliff:g>Киев<xliff:g id="TIMEZONE">|Europe/Kiev</xliff:g></string>
+    <string name="C176" msgid="8375703098860926099">К<xliff:g id="separator">=</xliff:g>Киев<xliff:g id="timezone">|Europe/Kiev</xliff:g></string>
     <string name="C177" msgid="6500868250597874838"><xliff:g id="SEPARATOR">=</xliff:g>Лисабон<xliff:g id="TIMEZONE">|Europe/Lisbon</xliff:g></string>
     <string name="C178" msgid="8805696770032311110"><xliff:g id="SEPARATOR">=</xliff:g>Лондон<xliff:g id="TIMEZONE">|Europe/London</xliff:g></string>
     <string name="C179" msgid="3767343883668628062"><xliff:g id="SEPARATOR">=</xliff:g>Люксембург<xliff:g id="TIMEZONE">|Europe/Luxembourg</xliff:g></string>
@@ -229,7 +229,7 @@
     <string name="C230" msgid="5521643115321121383">С<xliff:g id="SEPARATOR">=</xliff:g>Сан Хосе<xliff:g id="TIMEZONE">|America/Los_Angeles</xliff:g></string>
     <string name="C232" msgid="4714655032274833316"><xliff:g id="SEPARATOR">=</xliff:g>Сиатъл<xliff:g id="TIMEZONE">|America/Los_Angeles</xliff:g></string>
     <string name="C233" msgid="7162834873553109876"><xliff:g id="SEPARATOR">=</xliff:g>Сейнт Луис<xliff:g id="TIMEZONE">|America/Chicago</xliff:g></string>
-    <string name="C234" msgid="8431913494781960891"><xliff:g id="SEPARATOR">=</xliff:g>Вашингтон, окръг Колумбия<xliff:g id="TIMEZONE">|America/New_York</xliff:g></string>
+    <string name="C234" msgid="8431913494781960891">В<xliff:g id="separator">=</xliff:g>Вашингтон, окръг Колумбия<xliff:g id="timezone">|America/New_York</xliff:g></string>
     <string name="C235" msgid="8650421942456856419"><xliff:g id="SEPARATOR">=</xliff:g>Хюстън<xliff:g id="TIMEZONE">|America/Chicago</xliff:g></string>
     <string name="C236" msgid="3687627401939103862"><xliff:g id="SEPARATOR">=</xliff:g>Сан Антонио<xliff:g id="TIMEZONE">|America/Chicago</xliff:g></string>
     <string name="C237" msgid="4443158977093108877"><xliff:g id="SEPARATOR">=</xliff:g>Джаксънвил<xliff:g id="TIMEZONE">|America/New_York</xliff:g></string>
