@@ -10,7 +10,6 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
-import android.database.Cursor;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -33,7 +32,7 @@ import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.DialogMultiListPreferenceCustomBinding;
-import com.best.deskclock.provider.ClockContract;
+import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.ThemeUtils;
@@ -42,7 +41,9 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -184,27 +185,18 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         ContentResolver cr = appContext.getContentResolver();
 
         AppExecutors.getDiskIO().execute(() -> {
+            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
             List<Long> ids = new ArrayList<>();
             List<String> names = new ArrayList<>();
 
+            // Add the default category first.
             ids.add(CategoryUtils.DEFAULT_CATEGORY_ID);
             names.add(appContext.getString(R.string.label_default));
 
-            try (Cursor cursor = cr.query(
-                ClockContract.CategoryColumns.CONTENT_URI,
-                new String[]{ClockContract.CategoryColumns._ID, ClockContract.CategoryColumns.NAME},
-                null,
-                null,
-                ClockContract.CategoryColumns.SORT_ORDER + " ASC"
-            )) {
-                if (cursor != null && cursor.moveToFirst()) {
-                    int idIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns._ID);
-                    int nameIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns.NAME);
-                    do {
-                        ids.add(cursor.getLong(idIndex));
-                        names.add(cursor.getString(nameIndex));
-                    } while (cursor.moveToNext());
-                }
+            // Add custom categories in SORT_ORDER.
+            for (Map.Entry<Long, String> entry : categories.entrySet()) {
+                ids.add(entry.getKey());
+                names.add(entry.getValue());
             }
 
             AppExecutors.getMainThread().post(() -> {

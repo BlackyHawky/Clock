@@ -50,7 +50,6 @@ import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationStartDelayDialogFragment;
 import com.best.deskclock.dialogfragment.VolumeCrescendoDurationDialogFragment;
 import com.best.deskclock.provider.Alarm;
-import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.ringtone.RingtonePickerActivity;
 import com.best.deskclock.settings.custompreference.AlarmMathHardnessLevelPreference;
 import com.best.deskclock.settings.custompreference.AlarmNotificationReminderPreference;
@@ -74,7 +73,9 @@ import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -936,6 +937,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         ContentResolver cr = appContext.getContentResolver();
 
         AppExecutors.getDiskIO().execute(() -> {
+            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
             List<CharSequence> entriesList = new ArrayList<>();
             List<CharSequence> valuesList = new ArrayList<>();
 
@@ -943,50 +945,39 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             entriesList.add(appContext.getString(R.string.label_default));
             valuesList.add(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
 
-            // Retrieve custom categories
-            try (Cursor cursor = cr.query(
-                ClockContract.CategoryColumns.CONTENT_URI,
-                new String[]{ClockContract.CategoryColumns._ID, ClockContract.CategoryColumns.NAME},
-                null,
-                null,
-                ClockContract.CategoryColumns.SORT_ORDER + " ASC"
-            )) {
-                if (cursor != null && cursor.moveToFirst()) {
-                    int idIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns._ID);
-                    int nameIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns.NAME);
-
-                    do {
-                        entriesList.add(cursor.getString(nameIndex));
-                        valuesList.add(String.valueOf(cursor.getLong(idIndex)));
-                    } while (cursor.moveToNext());
-                }
+            // Add custom categories.
+            for (Map.Entry<Long, String> entry : categories.entrySet()) {
+                entriesList.add(entry.getValue());
+                valuesList.add(String.valueOf(entry.getKey()));
             }
 
             AppExecutors.getMainThread().post(() -> {
-                if (isAdded() && entriesList.size() > 1) {
-                    CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
-                    CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
+                if (!isAdded() || entriesList.size() <= 1) {
+                    return;
+                }
 
-                    mDefaultCategoryPref.setEntries(entries);
-                    mDefaultCategoryPref.setEntryValues(entryValues);
+                CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
+                CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
 
-                    // If the category no longer exists, it reverts to "Default".
-                    String currentValue = mDefaultCategoryPref.getValue();
-                    boolean valueExists = false;
-                    for (CharSequence value : entryValues) {
-                        if (value.toString().equals(currentValue)) {
-                            valueExists = true;
-                            break;
-                        }
+                mDefaultCategoryPref.setEntries(entries);
+                mDefaultCategoryPref.setEntryValues(entryValues);
+
+                // If the category no longer exists, it reverts to "Default".
+                String currentValue = mDefaultCategoryPref.getValue();
+                boolean valueExists = false;
+                for (CharSequence value : entryValues) {
+                    if (value.toString().equals(currentValue)) {
+                        valueExists = true;
+                        break;
                     }
+                }
 
-                    if (!valueExists) {
-                        mDefaultCategoryPref.setValue(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
-                    }
+                if (!valueExists) {
+                    mDefaultCategoryPref.setValue(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
+                }
 
-                    if (mEnableAlarmSortingByCategoryPref.isChecked()) {
-                        invalidatePreferencesVisibility();
-                    }
+                if (mEnableAlarmSortingByCategoryPref.isChecked()) {
+                    invalidatePreferencesVisibility();
                 }
             });
         });

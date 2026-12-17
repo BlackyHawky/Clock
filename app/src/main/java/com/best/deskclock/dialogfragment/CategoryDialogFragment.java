@@ -7,7 +7,6 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 import android.app.Dialog;
 import android.content.ContentResolver;
 import android.content.res.ColorStateList;
-import android.database.Cursor;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -32,10 +31,9 @@ import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.DialogEditTextBinding;
-import com.best.deskclock.provider.ClockContract;
+import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.CategoryUtils;
-import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
@@ -305,19 +303,14 @@ public class CategoryDialogFragment extends DialogFragment {
         return false;
     }
 
-    private boolean doesCategoryExistInDb(@NonNull ContentResolver cr, @NonNull String name) {
-        try (Cursor cursor = cr.query(
-            ClockContract.CategoryColumns.CONTENT_URI,
-            new String[]{ClockContract.CategoryColumns._ID},
-            ClockContract.CategoryColumns.NAME + " = ? COLLATE NOCASE",
-            new String[]{name},
-            null
-        )) {
-            return cursor != null && cursor.getCount() > 0;
-        } catch (Exception e) {
-            LogUtils.e(TAG, "Error checking for duplicate category name", e);
-            return false;
+    private boolean doesCategoryExistInDb(@NonNull ContentResolver contentResolver, @NonNull String name) {
+        for (String categoryName : Alarm.getCategories(contentResolver).values()) {
+            if (categoryName.equalsIgnoreCase(name)) {
+                return true;
+            }
         }
+
+        return false;
     }
 
     private void updateDialogForInvalidInput() {

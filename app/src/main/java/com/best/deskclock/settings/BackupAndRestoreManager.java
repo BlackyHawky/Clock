@@ -66,6 +66,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -194,22 +195,13 @@ public class BackupAndRestoreManager {
         JSONArray alarmsArray = new JSONArray();
         JSONArray alarmsWithDateArray = new JSONArray();
         JSONArray categoriesArray = new JSONArray();
+        LinkedHashMap<Long, String> categories = Alarm.getCategories(context.getContentResolver());
 
-        try (Cursor cursor = context.getContentResolver().query(
-            ClockContract.CategoryColumns.CONTENT_URI,
-            new String[]{ClockContract.CategoryColumns._ID, ClockContract.CategoryColumns.NAME},
-            null, null, ClockContract.CategoryColumns.SORT_ORDER + " ASC"
-        )) {
-            if (cursor != null && cursor.moveToFirst()) {
-                int idIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns._ID);
-                int nameIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns.NAME);
-                do {
-                    JSONObject categoryObject = new JSONObject();
-                    categoryObject.put("id", cursor.getLong(idIndex));
-                    categoryObject.put("name", cursor.getString(nameIndex));
-                    categoriesArray.put(categoryObject);
-                } while (cursor.moveToNext());
-            }
+        for (Map.Entry<Long, String> entry : categories.entrySet()) {
+            JSONObject categoryObject = new JSONObject();
+            categoryObject.put("id", entry.getKey());
+            categoryObject.put("name", entry.getValue());
+            categoriesArray.put(categoryObject);
         }
 
         jsonObject.put("Alarm categories", categoriesArray);
@@ -469,45 +461,41 @@ public class BackupAndRestoreManager {
             Alarm.deleteAlarm(contentResolver, alarm.id);
         }
 
+        // Delete all custom categories, preserving the default category.
+        LinkedHashMap<Long, String> existingCategories = Alarm.getCategories(contentResolver);
+        for (long categoryId : existingCategories.keySet()) {
+            if (categoryId != CategoryUtils.DEFAULT_CATEGORY_ID) {
+                Alarm.deleteCategory(contentResolver, categoryId);
+            }
+        }
+
+        // Map original category IDs to newly created category IDs.
         Map<Long, Long> categoryIdMapping = new HashMap<>();
         categoryIdMapping.put(CategoryUtils.DEFAULT_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID);
 
         if (jsonObject.has("Alarm categories")) {
             JSONArray categoriesArray = jsonObject.getJSONArray("Alarm categories");
+
             for (int i = 0; i < categoriesArray.length(); i++) {
                 JSONObject catObj = categoriesArray.getJSONObject(i);
+
                 long oldId = catObj.optLong("id", -1);
                 String name = catObj.optString("name", "");
 
-                if (oldId != -1 && !TextUtils.isEmpty(name)) {
-                    long newId = -1;
+                if (oldId == -1
+                    || oldId == CategoryUtils.DEFAULT_CATEGORY_ID
+                    || TextUtils.isEmpty(name)) {
+                    continue;
+                }
 
-                    // Check if a category with this name already exists.
-                    try (Cursor cursor = contentResolver.query(
-                        ClockContract.CategoryColumns.CONTENT_URI,
-                        new String[]{ClockContract.CategoryColumns._ID},
-                        ClockContract.CategoryColumns.NAME + "=?",
-                        new String[]{name}, null
-                    )) {
-                        if (cursor != null && cursor.moveToFirst()) {
-                            // If it exists, retrieve its current ID.
-                            newId = cursor.getLong(0);
-                        }
-                    }
+                ContentValues values = new ContentValues();
+                values.put(ClockContract.CategoryColumns.NAME, name);
 
-                    // If it does not exist, create it.
-                    if (newId == -1) {
-                        ContentValues values = new ContentValues();
-                        values.put(ClockContract.CategoryColumns.NAME, name);
-                        Uri newUri = contentResolver.insert(ClockContract.CategoryColumns.CONTENT_URI, values);
-                        if (newUri != null) {
-                            newId = ContentUris.parseId(newUri);
-                        }
-                    }
+                Uri newUri = contentResolver.insert(ClockContract.CategoryColumns.CONTENT_URI, values);
 
-                    if (newId != -1) {
-                        categoryIdMapping.put(oldId, newId);
-                    }
+                if (newUri != null) {
+                    long newId = ContentUris.parseId(newUri);
+                    categoryIdMapping.put(oldId, newId);
                 }
             }
         }
