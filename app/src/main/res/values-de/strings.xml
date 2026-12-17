@@ -310,7 +310,7 @@
     <string name="settings_vibration_summary">Nur einige Buttons der Benutzeroberfläche sind betroffen (z. B. der Button für Start/Pause des Timers oder die Umschalt-Buttons)</string>
     <string name="clock_settings_summary">Anpassungen von Stil, Schriftart, Zeitzone sowie Datum und Uhrzeit des Geräts</string>
     <string name="about_title">Über</string>
-    <string name="permission_requirement_title">Erfordernis: </string>
+    <string name="permission_requirement_title">Erfordernis:</string>
     <string name="next_alarm_color_title">Farbe des nächsten Weckers</string>
     <string name="screensaver_brightness_title">Helligkeit</string>
     <string name="screensaver_bold_digital_clock_title">Digitaluhr <b>fett</b></string>
