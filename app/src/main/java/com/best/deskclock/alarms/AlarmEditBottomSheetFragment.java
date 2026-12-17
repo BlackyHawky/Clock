@@ -21,7 +21,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -63,7 +62,6 @@ import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.databinding.AlarmEditBottomSheetBinding;
 import com.best.deskclock.databinding.DeskClockBinding;
-import com.best.deskclock.dialogfragment.CategorySelectionDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmDelayPickerDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmMathHardnessLevelDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmMissedRepeatLimitDialogFragment;
@@ -72,6 +70,7 @@ import com.best.deskclock.dialogfragment.AlarmTaskDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmVolumeDialogFragment;
 import com.best.deskclock.dialogfragment.AutoSilenceDurationDialogFragment;
 import com.best.deskclock.dialogfragment.BlurIntensityDialogFragment;
+import com.best.deskclock.dialogfragment.CategorySelectionDialogFragment;
 import com.best.deskclock.dialogfragment.DatePickerDialogFragment;
 import com.best.deskclock.dialogfragment.LabelDialogFragment;
 import com.best.deskclock.dialogfragment.MaterialTimePickerDialogFragment;
@@ -83,7 +82,6 @@ import com.best.deskclock.dialogfragment.VolumeCrescendoDurationDialogFragment;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
-import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.ringtone.RingtonePickerActivity;
 import com.best.deskclock.settings.AlarmDisplayPreviewActivity;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -116,6 +114,7 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -827,45 +826,31 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         ContentResolver cr = appContext.getContentResolver();
 
         AppExecutors.getDiskIO().execute(() -> {
-            boolean hasCustomCategories = false;
-
-            try (Cursor cursor = cr.query(
-                ClockContract.CategoryColumns.CONTENT_URI,
-                new String[]{ClockContract.CategoryColumns._ID},
-                null,
-                null,
-                null
-            )) {
-                if (cursor != null && cursor.getCount() > 0) {
-                    hasCustomCategories = true;
-                }
-            }
-
-            final boolean isCategorySelectable = hasCustomCategories;
+            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
 
             AppExecutors.getMainThread().post(() -> {
                 if (mBinding == null || !isAdded()) {
                     return;
                 }
 
-                if (isCategorySelectable) {
-                    updateCategoryText(appContext, cr, mAlarm.categoryIds);
-
-                    mBinding.alarmCategoryLayout.setOnClickListener(v -> {
-                        Events.sendAlarmEvent(R.string.action_set_category, R.string.label_deskclock);
-
-                        final CategorySelectionDialogFragment fragment =
-                            CategorySelectionDialogFragment.newInstance(mAlarm.categoryIds, false);
-                        CategorySelectionDialogFragment.show(getChildFragmentManager(), fragment);
-                    });
-
-                    mBinding.alarmCategoryLayout.setVisibility(VISIBLE);
-                } else {
+                if (categories.isEmpty()) {
                     mBinding.alarmCategoryLayout.setVisibility(GONE);
                     mBinding.alarmCategoryLayout.setOnClickListener(null);
-
                     mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+                    return;
                 }
+
+                updateCategoryText(appContext, categories, mAlarm.categoryIds);
+
+                mBinding.alarmCategoryLayout.setOnClickListener(v -> {
+                    Events.sendAlarmEvent(R.string.action_set_category, R.string.label_deskclock);
+
+                    final CategorySelectionDialogFragment fragment =
+                        CategorySelectionDialogFragment.newInstance(mAlarm.categoryIds, false);
+                    CategorySelectionDialogFragment.show(getChildFragmentManager(), fragment);
+                });
+
+                mBinding.alarmCategoryLayout.setVisibility(VISIBLE);
             });
         });
     }
@@ -1717,71 +1702,33 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.scheduleAlarm.setText(getString(text));
     }
 
-    private void updateCategoryText(@NonNull Context appContext, @NonNull ContentResolver contentResolver, long[] categoryIds) {
+    private void updateCategoryText(@NonNull Context appContext, @NonNull LinkedHashMap<Long, String> categories, long[] categoryIds) {
         if (categoryIds == null || categoryIds.length == 0) {
             mBinding.categoryValue.setText(R.string.label_default);
             mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
             return;
         }
 
-        AppExecutors.getDiskIO().execute(() -> {
-            List<String> names = new ArrayList<>();
-            List<String> queryIds = new ArrayList<>();
-            boolean hasDefault = false;
+        List<String> names = new ArrayList<>();
 
-            // Separate the "0" (Default) ID from the actual IDs stored in the database.
-            for (long id : categoryIds) {
-                if (id == CategoryUtils.DEFAULT_CATEGORY_ID) {
-                    hasDefault = true;
-                } else {
-                    queryIds.add(String.valueOf(id));
-                }
-            }
-
-            if (hasDefault) {
+        for (long id : categoryIds) {
+            if (id == CategoryUtils.DEFAULT_CATEGORY_ID) {
                 names.add(appContext.getString(R.string.label_default));
-            }
+            } else {
+                String name = categories.get(id);
 
-            // If there are custom categories, retrieve them all in a single query.
-            if (!queryIds.isEmpty()) {
-                StringBuilder placeholders = new StringBuilder();
-                for (int i = 0; i < queryIds.size(); i++) {
-                    placeholders.append("?");
-                    if (i < queryIds.size() - 1) {
-                        placeholders.append(",");
-                    }
-                }
-
-                try (Cursor cursor = contentResolver.query(
-                    ClockContract.CategoryColumns.CONTENT_URI,
-                    new String[]{ClockContract.CategoryColumns.NAME},
-                    ClockContract.CategoryColumns._ID + " IN (" + placeholders + ")",
-                    queryIds.toArray(new String[0]),
-                    ClockContract.CategoryColumns.SORT_ORDER + " ASC" // Respect the sort order
-                )) {
-                    if (cursor != null && cursor.moveToFirst()) {
-                        int nameIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns.NAME);
-                        do {
-                            names.add(cursor.getString(nameIndex));
-                        } while (cursor.moveToNext());
-                    }
+                if (name != null) {
+                    names.add(name);
                 }
             }
+        }
 
-            // Assemble the final text (e.g., "Default, Work, Sport")
-            final String finalNames = TextUtils.join(", ", names);
-
-            AppExecutors.getMainThread().post(() -> {
-                if (mBinding != null && isAdded()) {
-                    if (names.isEmpty()) {
-                        mBinding.categoryValue.setText(R.string.label_default);
-                        mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
-                    } else {
-                        mBinding.categoryValue.setText(finalNames);
-                    }
-                }
-            });
-        });
+        if (names.isEmpty()) {
+            mBinding.categoryValue.setText(R.string.label_default);
+            mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
+        } else {
+            mBinding.categoryValue.setText(TextUtils.join(", ", names));
+        }
     }
 
     private void duplicateAlarm(@NonNull View view) {
