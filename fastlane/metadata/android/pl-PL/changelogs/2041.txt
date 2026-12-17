@@ -1,0 +1,9 @@
+- Naprawiono problem z wyzwalaniem alarmów, który pojawił się w wersji 2.40 (problem dotyczył tylko niektórych urządzeń).
+
+- Przypomnienie o najważniejszych zmianach wprowadzonych w wersji 2.40:
+- Alarmy działają teraz bardziej niezawodnie na nowoczesnych urządzeniach, w systemie HyperOS itp.
+- Ustawienie „Wyświetl powiadomienie na pierwszym planie” nie powinno być już potrzebne na większości urządzeń.
+- Ekran alarmu może być teraz wyświetlany na zewnętrznym ekranie składanych telefonów typu „flip”.
+
+Pełna lista zmian:
+https://github.com/BlackyHawky/Clock/releases/tag/2.41

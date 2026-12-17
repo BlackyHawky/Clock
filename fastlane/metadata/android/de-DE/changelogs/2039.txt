@@ -1,0 +1,4 @@
+Einige Fehler wurden behoben und wichtige neue Funktionen für Wecker hinzugefügt.
+
+Alle Änderungen sind hier im Detail aufgeführt:
+https://github.com/BlackyHawky/Clock/releases/tag/2.35
