@@ -11,8 +11,10 @@ import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_TITLE;
 import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_URI;
 import static com.best.deskclock.data.SettingsDAO.KEY_SELECTED_ALARM_RINGTONE_URI;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ALARM_BACKGROUND_IMAGE;
+import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ALARM_FEATURES_TO_DISPLAY;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_MATH_HARDNESS_LEVEL;
+import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_TIMER_FEATURES_TO_DISPLAY;
 import static com.best.deskclock.settings.PreferencesKeys.*;
 
 import android.annotation.SuppressLint;
@@ -88,9 +90,11 @@ public class BackupAndRestoreManager {
         Map<String, String> strings = new HashMap<>();
         Map<String, Integer> ints = new HashMap<>();
         Map<String, Long> longs = new HashMap<>();
+        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(prefs);
+        Set<String> alarmFeatures = prefs.getStringSet(KEY_ALARM_FEATURES_TO_DISPLAY, DEFAULT_ALARM_FEATURES_TO_DISPLAY);
+        Set<String> timerFeatures = prefs.getStringSet(KEY_TIMER_FEATURES_TO_DISPLAY, DEFAULT_TIMER_FEATURES_TO_DISPLAY);
         Set<String> timerIds = prefs.getStringSet(TIMER_IDS, Collections.emptySet());
         Set<String> timerCategoryIds = prefs.getStringSet(TIMER_CATEGORY_IDS, Collections.emptySet());
-        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(prefs);
 
         for (Map.Entry<String, ?> entry : settings.entrySet()) {
             if (entry.getKey() != null) {
@@ -173,6 +177,12 @@ public class BackupAndRestoreManager {
 
         // Convert the Map of visible tabs to a JSONArray
         jsonObject.put("Visible tabs", new JSONArray(visibleTabs));
+
+        // Convert the Map of alarm features to display in the editing panel to a JSONArray
+        jsonObject.put("Alarm features", new JSONArray(alarmFeatures));
+
+        // Convert the Map of timer features to display in the editing panel to a JSONArray
+        jsonObject.put("Timer features", new JSONArray(timerFeatures));
 
         // Convert the Map of timers IDs to a JSONArray
         jsonObject.put("Timers IDs", new JSONArray(timerIds));
@@ -389,6 +399,24 @@ public class BackupAndRestoreManager {
                 visibleTabs.add(visibleTabsArray.getString(i));
             }
             editor.putStringSet(KEY_VISIBLE_TABS, visibleTabs);
+        }
+
+        if (jsonObject.has("Alarm features")) {
+            JSONArray alarmFeaturesArray = jsonObject.getJSONArray("Alarm features");
+            Set<String> alarmFeatures = new HashSet<>();
+            for (int i = 0; i < alarmFeaturesArray.length(); i++) {
+                alarmFeatures.add(alarmFeaturesArray.getString(i));
+            }
+            editor.putStringSet(KEY_ALARM_FEATURES_TO_DISPLAY, alarmFeatures);
+        }
+
+        if (jsonObject.has("Timer features")) {
+            JSONArray timerFeaturesArray = jsonObject.getJSONArray("Timer features");
+            Set<String> timerFeatures = new HashSet<>();
+            for (int i = 0; i < timerFeaturesArray.length(); i++) {
+                timerFeatures.add(timerFeaturesArray.getString(i));
+            }
+            editor.putStringSet(KEY_TIMER_FEATURES_TO_DISPLAY, timerFeatures);
         }
 
         if (jsonObject.has("Timers IDs")) {
