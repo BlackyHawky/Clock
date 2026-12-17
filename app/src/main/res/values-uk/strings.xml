@@ -351,9 +351,7 @@
     <string name="whats_new_dialog_message">Дізнайтеся, що нового:
 \n
 \n%s</string>
-    <string name="license_dialog_message">Ознайомитися з ліцензією:
-\n
-\n%s</string>
+    <string name="license_dialog_message">Ознайомитися з ліцензією: \n \n%s</string>
     <string name="github_dialog_message">Відвідайте сторінку проєкту на GitHub:
 \n
 \n%s</string>
