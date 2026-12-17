@@ -451,8 +451,6 @@ public class BackupAndRestoreManager {
             editor.remove(TIMER_CATEGORY_IDS);
         }
 
-        editor.commit();
-
         final ContentResolver contentResolver = context.getContentResolver();
         // Clear the alarm list before restoring to avoid adding duplicates
         final List<Alarm> alarms = Alarm.getAlarms(contentResolver, null);
@@ -470,8 +468,15 @@ public class BackupAndRestoreManager {
         }
 
         // Map original category IDs to newly created category IDs.
+        // Custom category IDs may change during restoration because the database
+        // automatically assigns new IDs when categories are inserted.
         Map<Long, Long> categoryIdMapping = new HashMap<>();
         categoryIdMapping.put(CategoryUtils.DEFAULT_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID);
+
+        // Retrieve the default category ID saved in the backup.
+        // It must be remapped because its original ID may change when the category is recreated in the database.
+        String defaultCategoryId = strings.optString(KEY_DEFAULT_ALARM_CATEGORY, String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
+        long previousDefaultCategoryId = Long.parseLong(defaultCategoryId);
 
         if (jsonObject.has("Alarm categories")) {
             JSONArray categoriesArray = jsonObject.getJSONArray("Alarm categories");
@@ -499,6 +504,18 @@ public class BackupAndRestoreManager {
                 }
             }
         }
+
+        // Restore the default category selection using its new database ID.
+        // Otherwise, AlarmFragment could reference a non-existent category ID,
+        // resulting in no selected category tab and an empty alarm list.
+        Long restoredDefaultCategoryId = categoryIdMapping.get(previousDefaultCategoryId);
+
+        editor.putString(KEY_DEFAULT_ALARM_CATEGORY, String.valueOf(restoredDefaultCategoryId != null
+            ? restoredDefaultCategoryId
+            : CategoryUtils.DEFAULT_CATEGORY_ID)
+        );
+
+        editor.commit();
 
         if (jsonObject.has("Alarms")) {
             JSONArray alarmsArray = jsonObject.getJSONArray("Alarms");
