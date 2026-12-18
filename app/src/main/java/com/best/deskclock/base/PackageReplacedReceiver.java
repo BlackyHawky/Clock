@@ -7,6 +7,7 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_BACKGROUND_COLOR;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_FEATURES_TO_DISPLAY;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_SKIP_MISSED_ALARM_NOTIFICATION_FEATURE_MIGRATED;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SCREENSAVER_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_FEATURES_TO_DISPLAY;
@@ -209,6 +210,12 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
         hasChanges |= migrateAndRemoveOldKey(prefs, editor, currentFeatures, "key_enable_per_alarm_math_hardness_level", VISIBLE_MATH_HARDNESS_LEVEL);
         hasChanges |= migrateAndRemoveOldKey(prefs, editor, currentFeatures, "key_enable_per_alarm_vibration_pattern", VISIBLE_VIBRATION_PATTERN);
         hasChanges |= migrateAndRemoveOldKey(prefs, editor, currentFeatures, "key_enable_per_alarm_background_image", VISIBLE_BACKGROUND_IMAGE);
+
+        if (!prefs.getBoolean(KEY_SKIP_MISSED_ALARM_NOTIFICATION_FEATURE_MIGRATED, false)) {
+            currentFeatures.add(VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION);
+            editor.putBoolean(KEY_SKIP_MISSED_ALARM_NOTIFICATION_FEATURE_MIGRATED, true);
+            hasChanges = true;
+        }
 
         if (hasChanges) {
             editor.putStringSet(KEY_ALARM_FEATURES_TO_DISPLAY, currentFeatures);

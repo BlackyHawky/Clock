@@ -513,6 +513,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindSnoozeDurationValue();
         bindSnoozeDurationNote();
         bindMissedAlarmRepeatLimit();
+        bindSkipMissedAlarmNotification();
         bindAlarmHardnessLevel();
         bindCrescendoDuration();
         bindAlarmVolume();
@@ -1140,6 +1141,23 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         });
 
         mBinding.missedAlarmRepeatLimitLayout.setVisibility(VISIBLE);
+    }
+
+    private void bindSkipMissedAlarmNotification() {
+        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION)) {
+            mBinding.skipMissedAlarmNotificationOnOff.setVisibility(GONE);
+            mBinding.skipMissedAlarmNotificationOnOff.setOnCheckedChangeListener(null);
+            return;
+        }
+
+        mBinding.skipMissedAlarmNotificationOnOff.setOnCheckedChangeListener(null);
+        mBinding.skipMissedAlarmNotificationOnOff.setChecked(mAlarm.skipMissedAlarmNotification);
+        mBinding.skipMissedAlarmNotificationOnOff.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            Utils.performHapticFeedback(buttonView, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            mAlarm.skipMissedAlarmNotification = isChecked;
+        });
+
+        mBinding.skipMissedAlarmNotificationOnOff.setVisibility(VISIBLE);
     }
 
     private void bindAlarmHardnessLevel() {

@@ -540,6 +540,10 @@ public final class AlarmNotifications {
         updateMissedAlarmGroupNotification(context, id, null);
     }
 
+    static boolean shouldShowMissedNotification(@NonNull AlarmInstance instance) {
+        return !instance.mSkipMissedAlarmNotification;
+    }
+
     /**
      * Updates the notification for an existing alarm.
      */
@@ -550,7 +554,11 @@ public final class AlarmNotifications {
             case AlarmInstance.NOTIFICATION_STATE -> showUpcomingNotification(context, instance, languageCode, globalIntentId);
             case AlarmInstance.FIRED_STATE -> showAlarmNotification(context, instance, languageCode, globalIntentId);
             case AlarmInstance.SNOOZE_STATE -> showSnoozeNotification(context, instance, languageCode, globalIntentId);
-            case AlarmInstance.MISSED_STATE -> showMissedNotification(context, instance, languageCode);
+            case AlarmInstance.MISSED_STATE -> {
+                if (shouldShowMissedNotification(instance)) {
+                    showMissedNotification(context, instance, languageCode);
+                }
+            }
             default -> LogUtils.d("No notification to update");
         }
     }

@@ -479,6 +479,10 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                 boolean missedAlarmRepeatLimitHidden = oldSelectedSecondaryFeatures.contains(VISIBLE_MISSED_ALARM_REPEAT_LIMIT)
                     && !newSelectedSecondaryFeatures.contains(VISIBLE_MISSED_ALARM_REPEAT_LIMIT);
 
+                boolean skipMissedAlarmNotificationHidden =
+                    oldSelectedSecondaryFeatures.contains(VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION)
+                        && !newSelectedSecondaryFeatures.contains(VISIBLE_SKIP_MISSED_ALARM_NOTIFICATION);
+
                 boolean mathHardnessHidden = oldSelectedSecondaryFeatures.contains(VISIBLE_MATH_HARDNESS_LEVEL)
                     && !newSelectedSecondaryFeatures.contains(VISIBLE_MATH_HARDNESS_LEVEL);
 
@@ -499,8 +503,8 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 if (timeZoneHidden || scheduleHidden || pauseHidden || vibrateHidden || vibrationPatternHidden || flashHidden
                     || deleteOccasionalHidden ||dndHidden || autoSilenceHidden || snoozeDurationHidden
-                    || missedAlarmRepeatLimitHidden || mathHardnessHidden || crescendoDurationHidden || volumeHidden || taskHidden
-                    || backgroundImageHidden|| lockHidden) {
+                    || missedAlarmRepeatLimitHidden || skipMissedAlarmNotificationHidden || mathHardnessHidden
+                    || crescendoDurationHidden || volumeHidden || taskHidden || backgroundImageHidden || lockHidden) {
 
                     final int alarmVolume = mAudioManager.getStreamVolume(AudioManager.STREAM_ALARM);
 
@@ -583,6 +587,11 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                             if (missedAlarmRepeatLimitHidden
                                 && alarm.missedAlarmRepeatLimit != SettingsDAO.getMissedAlarmRepeatLimit(getPrefs())) {
                                 alarm.missedAlarmRepeatLimit = SettingsDAO.getMissedAlarmRepeatLimit(getPrefs());
+                                alarmChanged = true;
+                            }
+
+                            if (skipMissedAlarmNotificationHidden && alarm.skipMissedAlarmNotification) {
+                                alarm.skipMissedAlarmNotification = false;
                                 alarmChanged = true;
                             }
 

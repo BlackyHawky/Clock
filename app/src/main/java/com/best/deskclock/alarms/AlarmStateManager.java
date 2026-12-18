@@ -540,6 +540,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         ContentResolver contentResolver = context.getContentResolver();
 
         final int maxMissedAlarmRepeatCount = instance.mMissedAlarmRepeatLimit;
+        final boolean shouldShowMissedNotification = AlarmNotifications.shouldShowMissedNotification(instance);
 
         if (instance.mSnoozeDuration != ALARM_SNOOZE_DURATION_DISABLED) {
             // If the "Silence after" or the "Repeat missed alarms" feature has been set to "Never"
@@ -577,7 +578,9 @@ public final class AlarmStateManager extends BroadcastReceiver {
         instance.updateInstance(contentResolver);
 
         // Setup instance notification and scheduling timers
-        AlarmNotifications.showMissedNotification(context, instance, SettingsDAO.getLanguageCode(prefs));
+        if (shouldShowMissedNotification) {
+            AlarmNotifications.showMissedNotification(context, instance, SettingsDAO.getLanguageCode(prefs));
+        }
         scheduleInstanceStateChange(context, prefs, instance.getMissedTimeToLive(), instance, AlarmInstance.DISMISSED_STATE);
 
         cancelPowerOffAlarm(context, instance);

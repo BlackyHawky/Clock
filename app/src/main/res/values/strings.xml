@@ -1011,6 +1011,8 @@
     <string name="display_time_remaining_until_next_alarm_title">Display the time remaining until the next alarm</string>
     <!-- Setting title for changing the "Repeat missed alarms" setting. -->
     <string name="missed_alarm_repeat_limit_title">Repeat missed alarms</string>
+    <!-- Setting title for skipping the notification when an alarm is missed. -->
+    <string name="skip_missed_alarm_notification_title">Skip missed alarm notification</string>
     <!-- Setting title for changing the "Repeat missed alarms" setting to 1 ring. -->
     <string name="missed_alarm_repeat_limit_1_time">1 time</string>
     <!-- Setting title for changing the "Repeat missed alarms" setting to 3 rings. -->
