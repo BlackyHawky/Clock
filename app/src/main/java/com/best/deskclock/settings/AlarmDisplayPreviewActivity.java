@@ -37,7 +37,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.hardware.camera2.CameraManager;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -77,6 +76,7 @@ import com.best.deskclock.utils.ClockUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
+import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
@@ -1257,7 +1257,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         final Drawable musicIcon;
 
         if (previewRingtoneStr == null) {
-            ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            ringtoneUri = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI;
         } else {
             ringtoneUri = previewRingtoneStr.isEmpty() ? null : Uri.parse(previewRingtoneStr);
         }

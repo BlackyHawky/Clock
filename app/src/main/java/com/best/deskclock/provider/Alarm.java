@@ -14,7 +14,6 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -404,7 +403,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         if (c.isNull(RINGTONE_INDEX)) {
             // Should we be saving this with the current ringtone or leave it null
             // so it changes when user changes default ringtone?
-            alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            alert = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI;
         } else {
             alert = Uri.parse(c.getString(RINGTONE_INDEX));
         }

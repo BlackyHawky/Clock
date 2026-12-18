@@ -31,6 +31,7 @@ import android.util.ArrayMap;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import com.best.deskclock.R;
 import com.best.deskclock.settings.PreferencesKeys;
@@ -48,6 +49,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -65,6 +67,16 @@ public final class RingtoneModel {
      * Maps ringtone uri to ringtone title; looking up a title from scratch is expensive.
      */
     private final Map<Uri, String> mRingtoneTitles = new ArrayMap<>(16);
+
+    private String mDefaultAlarmRingtoneTitle;
+
+    /**
+     * The last known language tag.
+     * Used to detect locale changes and invalidate the cached default ringtone title.
+     */
+    private String mCachedLocaleTag;
+
+    private boolean mIsDefaultAlarmRingtoneTitleCached;
 
     /**
      * Clears data structures containing data that is locale-sensitive.
@@ -214,31 +226,69 @@ public final class RingtoneModel {
     }
 
     void loadRingtoneTitles() {
-        // Early return if the cache is already primed.
-        if (mIsCachePrimed) {
+        checkLocaleCache();
+
+        final boolean loadMediaTitles;
+        final boolean loadDefaultTitle;
+
+        loadMediaTitles = !mIsCachePrimed;
+        loadDefaultTitle = !mIsDefaultAlarmRingtoneTitleCached;
+
+        if (!loadMediaTitles && !loadDefaultTitle) {
             return;
         }
 
-        final RingtoneManager ringtoneManager = new RingtoneManager(mContext);
-        ringtoneManager.setType(STREAM_ALARM);
+        final Map<Uri, String> loadedTitles = new ArrayMap<>(16);
+        boolean success = false;
 
         // Cache a title for each system ringtone.
-        try (Cursor cursor = ringtoneManager.getCursor()) {
-            for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-                final String ringtoneTitle = cursor.getString(TITLE_COLUMN_INDEX);
-                final Uri ringtoneUri = ringtoneManager.getRingtoneUri(cursor.getPosition());
-                mRingtoneTitles.put(ringtoneUri, ringtoneTitle);
-            }
+        if (loadMediaTitles) {
+            final RingtoneManager ringtoneManager = new RingtoneManager(mContext);
+            ringtoneManager.setType(STREAM_ALARM);
 
+            try (Cursor cursor = ringtoneManager.getCursor()) {
+                for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
+                    final String ringtoneTitle = cursor.getString(TITLE_COLUMN_INDEX);
+                    final Uri ringtoneUri = ringtoneManager.getRingtoneUri(cursor.getPosition());
+
+                    loadedTitles.put(ringtoneUri, ringtoneTitle);
+                }
+
+                success = true;
+            } catch (Exception exception) {
+                LogUtils.e("Error loading ringtone title cache", exception);
+            }
+        }
+
+        String defaultTitle = null;
+
+        if (loadDefaultTitle) {
+            final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
+            final Context localizedContext = Utils.getLocalizedContext(mContext, languageCode);
+
+            final Ringtone defaultRingtone = RingtoneManager.getRingtone(localizedContext, RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI);
+
+            if (defaultRingtone != null) {
+                defaultTitle = defaultRingtone.getTitle(localizedContext);
+            }
+        }
+
+        if (success) {
+            mRingtoneTitles.putAll(loadedTitles);
             mIsCachePrimed = true;
-        } catch (Throwable throwable) {
-            // best attempt only
-            LogUtils.e("Error loading ringtone title cache", throwable);
+        }
+
+        if (loadDefaultTitle && !TextUtils.isEmpty(defaultTitle)) {
+            mDefaultAlarmRingtoneTitle = defaultTitle;
+            mIsDefaultAlarmRingtoneTitleCached = true;
         }
     }
 
     String getRingtoneTitle(@NonNull Uri uri) {
-        final Context localizedContext = Utils.getLocalizedContext(mContext, SettingsDAO.getLanguageCode(mPrefs));
+        checkLocaleCache();
+
+        final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
+        final Context localizedContext = Utils.getLocalizedContext(mContext, languageCode);
 
         // Special case: no ringtone has a title of "random" or "random_custom.
         if (RANDOM_RINGTONE.equals(uri) || RANDOM_CUSTOM_RINGTONE.equals(uri)) {
@@ -256,34 +306,62 @@ public final class RingtoneModel {
             return customRingtone.getTitle();
         }
 
-        // Check the cache.
-        String title = mRingtoneTitles.get(uri);
-
-        if (title == null) {
-            title = uri.getQueryParameter("title");
-
-            if (TextUtils.isEmpty(title) && ContentResolver.SCHEME_FILE.equals(uri.getScheme())) {
-                title = getFileRingtoneTitle(uri);
+        // Resolve the default ringtone URI before checking the cache.
+        if (RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.equals(uri)) {
+            if (mIsDefaultAlarmRingtoneTitleCached && !TextUtils.isEmpty(mDefaultAlarmRingtoneTitle)) {
+                return mDefaultAlarmRingtoneTitle;
             }
 
-            if (TextUtils.isEmpty(title)) {
+            final Ringtone ringtone = RingtoneManager.getRingtone(localizedContext, uri);
+
+            final String defaultTitle = ringtone != null ? ringtone.getTitle(localizedContext) : null;
+
+            if (!TextUtils.isEmpty(defaultTitle)) {
+                mDefaultAlarmRingtoneTitle = defaultTitle;
+                mIsDefaultAlarmRingtoneTitleCached = true;
+            }
+
+            return TextUtils.isEmpty(defaultTitle)
+                ? localizedContext.getString(R.string.unknown_ringtone_title)
+                : defaultTitle;
+        }
+
+        // Check the cache.
+        final String title;
+
+        title = mRingtoneTitles.get(uri);
+
+        String resolvedTitle = title;
+
+        if (TextUtils.isEmpty(resolvedTitle)) {
+            resolvedTitle = uri.getQueryParameter("title");
+
+            if (TextUtils.isEmpty(resolvedTitle) && ContentResolver.SCHEME_FILE.equals(uri.getScheme())) {
+                resolvedTitle = getFileRingtoneTitle(uri);
+            }
+
+            if (TextUtils.isEmpty(resolvedTitle)) {
                 // This is slow because a media player is created during Ringtone object creation.
-                final Ringtone ringtone = RingtoneManager.getRingtone(mContext, uri);
+                final Ringtone ringtone = RingtoneManager.getRingtone(localizedContext, uri);
+
                 if (ringtone == null) {
                     LogUtils.e("No ringtone for uri: %s", uri);
                     return localizedContext.getString(R.string.unknown_ringtone_title);
                 }
 
                 // Cache the title for later use.
-                title = ringtone.getTitle(mContext);
+                resolvedTitle = ringtone.getTitle(localizedContext);
             }
 
-            if (!TextUtils.isEmpty(title) && DeviceUtils.isUserUnlocked(mContext)) {
-                mRingtoneTitles.put(uri, title);
+            // Cache the title using the resolved URI.
+            if (!TextUtils.isEmpty(resolvedTitle) && DeviceUtils.isUserUnlocked(mContext)) {
+                mRingtoneTitles.put(uri, resolvedTitle);
             }
         }
 
-        return !TextUtils.isEmpty(title) ? title : localizedContext.getString(R.string.unknown_ringtone_title);
+        return TextUtils.isEmpty(resolvedTitle)
+            ? localizedContext.getString(R.string.unknown_ringtone_title)
+            : resolvedTitle;
     }
 
     @Nullable
@@ -347,6 +425,37 @@ public final class RingtoneModel {
     }
 
     /**
+     * Checks whether the application locale has changed and invalidates the cached default ringtone title if necessary.
+     *
+     * <p>The default ringtone title is locale-sensitive because Android provides a localized title (e.g. "Default (Home)").
+     * MediaStore ringtone titles are not affected by the application locale and are therefore kept cached.</p>
+     */
+    private void checkLocaleCache() {
+        String currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags();
+
+        if (currentTag.isEmpty()) {
+            currentTag = Locale.getDefault().toLanguageTag();
+        }
+
+        if (mCachedLocaleTag == null) {
+            mCachedLocaleTag = currentTag;
+        } else if (!mCachedLocaleTag.equals(currentTag)) {
+            mCachedLocaleTag = currentTag;
+
+            // Only the default ringtone title is locale-sensitive.
+            mDefaultAlarmRingtoneTitle = null;
+            mIsDefaultAlarmRingtoneTitleCached = false;
+        }
+    }
+
+    private void invalidateRingtoneTitlesCache() {
+        mRingtoneTitles.clear();
+        mDefaultAlarmRingtoneTitle = null;
+        mIsCachePrimed = false;
+        mIsDefaultAlarmRingtoneTitleCached = false;
+    }
+
+    /**
      * This receiver is notified when system settings change. Cached information built on
      * those system settings must be cleared.
      */
@@ -361,7 +470,7 @@ public final class RingtoneModel {
             super.onChange(selfChange);
 
             // Titles such as "Default ringtone (Oxygen)" are wrong after default ringtone changes.
-            mRingtoneTitles.clear();
+            invalidateRingtoneTitlesCache();
         }
     }
 
@@ -372,7 +481,7 @@ public final class RingtoneModel {
         @Override
         public void onReceive(@NonNull Context context, @NonNull Intent intent) {
             // Titles such as "Default ringtone (Oxygen)" are wrong after locale changes.
-            mRingtoneTitles.clear();
+            invalidateRingtoneTitlesCache();
         }
     }
 }
