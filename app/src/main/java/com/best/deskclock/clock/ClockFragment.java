@@ -345,7 +345,7 @@ public final class ClockFragment extends DeskClockFragment {
         updateMainClock();
 
         if (mCityAdapter != null) {
-            mCityAdapter.updateConfiguration(requireContext(), mSettings, getFontsConfig(), getScreenConfig(), getCardStyleConfig());
+            mCityAdapter.updateConfiguration(requireContext(), mSettings, getFontsConfig(), getCardStyleConfig());
         }
 
         if (mTouchHelperCallback != null) {

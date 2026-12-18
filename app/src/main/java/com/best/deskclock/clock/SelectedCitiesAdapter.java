@@ -73,7 +73,7 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         mSettings = clockSettings;
         mWasShowingHomeClock = clockSettings.showHomeClock;
 
-        calculateBackgrounds(context, screen, cardStyle);
+        calculateBackgrounds(context, cardStyle);
     }
 
     public UiConfig.Fonts getFonts() { return mFonts; }
@@ -215,7 +215,7 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     @SuppressLint("NotifyDataSetChanged")
     public void updateConfiguration(@NonNull Context context, @NonNull ClockSettings settings, @NonNull UiConfig.Fonts fonts,
-                                    @NonNull UiConfig.Screen screen, @NonNull UiConfig.CardStyle cardStyle) {
+                                    @NonNull UiConfig.CardStyle cardStyle) {
 
         boolean layoutChanged = mWasShowingHomeClock != settings.showHomeClock;
 
@@ -223,7 +223,7 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         mSettings = settings;
         mFonts = fonts;
-        calculateBackgrounds(context, screen, cardStyle);
+        calculateBackgrounds(context, cardStyle);
 
         if (getItemCount() == 0) {
             return;
@@ -236,29 +236,30 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
     }
 
-    private void calculateBackgrounds(@NonNull Context context, @NonNull UiConfig.Screen screen, @NonNull UiConfig.CardStyle cardStyle) {
+    private void calculateBackgrounds(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle) {
         boolean enableRipple = mSettings.isCityNoteEnabled || SORT_CITIES_MANUALLY.equals(mSettings.citySorting);
 
-        mBgSingle = createCardState(context, screen, cardStyle, 0, 1, enableRipple);
+        mBgSingle = createCardState(context, cardStyle, 0, 1, enableRipple);
         // position=0, totalCount=3 -> Top
-        mBgTop = createCardState(context, screen, cardStyle, 0, 3, enableRipple);
+        mBgTop = createCardState(context, cardStyle, 0, 3, enableRipple);
         // position=1, totalCount=3 -> Middle
-        mBgMiddle = createCardState(context, screen, cardStyle, 1, 3, enableRipple);
+        mBgMiddle = createCardState(context, cardStyle, 1, 3, enableRipple);
         // position=2, totalCount=3 -> Bottom
-        mBgBottom = createCardState(context, screen, cardStyle, 2, 3, enableRipple);
+        mBgBottom = createCardState(context, cardStyle, 2, 3, enableRipple);
     }
 
-    private Drawable.ConstantState createCardState(@NonNull Context context, @NonNull UiConfig.Screen screen,
-                                                   @NonNull UiConfig.CardStyle cardStyle, int position, int totalCount,
-                                                   boolean enableRipple) {
+    private Drawable.ConstantState createCardState(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle, int position,
+                                                   int totalCount, boolean enableRipple) {
 
         Drawable background = ThemeUtils.expressiveCardBackground(
-            context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-            cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), position, totalCount
+            context,
+            cardStyle,
+            position,
+            totalCount
         );
 
         if (enableRipple) {
-            background = ThemeUtils.rippleDrawable(context, background);
+            background = ThemeUtils.rippleDrawable(background, cardStyle.rippleColorPrimary());
         }
 
         return background.getConstantState();

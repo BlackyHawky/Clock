@@ -379,8 +379,7 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
     private void setTimerBackground() {
         View child = mBinding.expiredTimersList.getChildAt(0);
 
-        child.setBackground(ThemeUtils.cardBackground(this, getDisplayMetrics(), mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(), mCardStyleConfig.isAmoledDarkMode()));
+        child.setBackground(ThemeUtils.cardBackground(this, mCardStyleConfig));
 
         final boolean isTabletOrPortrait = isTablet() || isPortrait();
 

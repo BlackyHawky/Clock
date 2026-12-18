@@ -14,6 +14,7 @@ import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -32,6 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.IntentCompat;
 import androidx.core.os.BundleCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
@@ -64,6 +66,7 @@ import com.best.deskclock.utils.Utils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -93,10 +96,14 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
     private DataModel mDataModel;
     private SharedPreferences mPrefs;
+    private boolean mHasVibrator;
+    private boolean mHasBackFlash;
     private UiConfig.CardStyle mCardStyleConfig;
     private Typeface mGeneralTypeface;
     private Typeface mTimerBoldTypeface;
     private DisplayMetrics mDisplayMetrics;
+    private Set<String> mTimerFeaturesToDisplay;
+    private Integer mNoBackGroundColor;
     private boolean mIsVibrationEnabled;
     private boolean mIsFadeTransition;
 
@@ -152,17 +159,31 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mDataModel = DataModel.getDataModel();
         mPrefs = getDefaultSharedPreferences(requireContext());
+        mHasVibrator = DeviceUtils.hasVibrator(requireContext());
+        mHasBackFlash = DeviceUtils.hasBackFlash(requireContext());
         mGeneralTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
         mTimerBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getTimerDurationFont(mPrefs));
         mDisplayMetrics = getResources().getDisplayMetrics();
+        mTimerFeaturesToDisplay = SettingsDAO.getTimerFeaturesToDisplay(mPrefs);
         mIsVibrationEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
         mIsFadeTransition = SettingsDAO.isFadeTransitionEnabled(mPrefs);
 
         mCardStyleConfig = new UiConfig.CardStyle(
             SettingsDAO.isCardBackgroundDisplayed(mPrefs),
             SettingsDAO.isCardBorderDisplayed(mPrefs),
-            SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE)
+            SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE),
+            dpToPx(4, mDisplayMetrics),
+            dpToPx(18, mDisplayMetrics),
+            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, Color.BLACK),
+            MaterialColors.getColor(requireContext(), android.R.attr.colorBackground, Color.BLACK),
+            Color.BLACK,
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ripple_color_primary)),
+            (int) dpToPx(2, mDisplayMetrics),
+            MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
         );
+
+        mNoBackGroundColor = MaterialColors.getColor(
+            requireContext(), com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
 
         setupFragmentResultListeners();
     }
@@ -266,21 +287,30 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         ThemeUtils.applyFontToTextViews(mBinding.getRoot(), mGeneralTypeface);
 
+        // Header
         bindTimerTimeText();
+
+        // First group
         bindLabel();
         bindCategory();
         bindAddTimeButtonValue();
         bindRemoveTimeButtonValue();
         bindRingtone();
+
+        // Second group
         bindVibrator();
         bindVibrationPattern();
         bindFlash();
         bindTurnOffMedia();
         bindDeleteTimerAfterUse();
         bindSecondGroupSpace();
+
+        // Third group
         bindAutoSilenceValue();
         bindCrescendoDuration();
         bindThirdGroupSpace();
+
+        // Bottom buttons
         bindDeleteButton();
         bindDuplicateButton();
         bindSaveButton();
@@ -396,7 +426,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_ADD_TIME)) {
+        if (!mTimerFeaturesToDisplay.contains(VISIBLE_ADD_TIME)) {
             mBinding.addTimeButtonLayout.setVisibility(GONE);
             mBinding.addTimeButtonLayout.setOnClickListener(null);
             mBinding.addTimeButton.setOnClickListener(null);
@@ -431,7 +461,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_REMOVE_TIME)) {
+        if (!mTimerFeaturesToDisplay.contains(VISIBLE_REMOVE_TIME)) {
             mBinding.removeTimeButtonLayout.setVisibility(GONE);
             mBinding.removeTimeButtonLayout.setOnClickListener(null);
             mBinding.removeTimeButton.setOnClickListener(null);
@@ -505,7 +535,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!DeviceUtils.hasVibrator(requireContext()) || !SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_TIMER_VIBRATE)) {
+        if (!mHasVibrator || !mTimerFeaturesToDisplay.contains(VISIBLE_TIMER_VIBRATE)) {
             mBinding.vibrateOnOff.setVisibility(GONE);
             mBinding.vibrateOnOff.setOnCheckedChangeListener(null);
             return;
@@ -531,7 +561,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!mVibrate || !SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_TIMER_VIBRATION_PATTERN)) {
+        if (!mVibrate || !mTimerFeaturesToDisplay.contains(VISIBLE_TIMER_VIBRATION_PATTERN)) {
             mBinding.vibrationPatternLayout.setVisibility(GONE);
             mBinding.vibrationPatternLayout.setOnClickListener(null);
             return;
@@ -563,7 +593,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!DeviceUtils.hasBackFlash(requireContext()) || !SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_TIMER_FLASH)) {
+        if (!mHasBackFlash || !mTimerFeaturesToDisplay.contains(VISIBLE_TIMER_FLASH)) {
             mBinding.flashOnOff.setVisibility(GONE);
             mBinding.flashOnOff.setOnCheckedChangeListener(null);
             return;
@@ -584,7 +614,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_TURN_OFF_MEDIA)) {
+        if (!mTimerFeaturesToDisplay.contains(VISIBLE_TURN_OFF_MEDIA)) {
             mBinding.turnOffMedia.setVisibility(GONE);
             mBinding.turnOffMedia.setOnCheckedChangeListener(null);
             return;
@@ -605,8 +635,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (SettingsDAO.isSingleTimerModeEnabled(mPrefs)
-            || !SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_DELETE_TIMER_AFTER_USE)) {
+        if (SettingsDAO.isSingleTimerModeEnabled(mPrefs) || !mTimerFeaturesToDisplay.contains(VISIBLE_DELETE_TIMER_AFTER_USE)) {
             mBinding.deleteTimerAfterUse.setVisibility(GONE);
             mBinding.deleteTimerAfterUse.setOnCheckedChangeListener(null);
             return;
@@ -623,16 +652,13 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindSecondGroupSpace() {
-        if (mBinding.vibrateOnOff.getVisibility() == VISIBLE
+        mBinding.secondGroupSpace.setVisibility(mBinding.vibrateOnOff.getVisibility() == VISIBLE
             || mBinding.vibrationPatternLayout.getVisibility() == VISIBLE
             || mBinding.flashOnOff.getVisibility() == VISIBLE
             || mBinding.turnOffMedia.getVisibility() == VISIBLE
-            || mBinding.deleteTimerAfterUse.getVisibility() == VISIBLE) {
-            mBinding.secondGroupSpace.setVisibility(VISIBLE);
-            return;
-        }
-
-        mBinding.secondGroupSpace.setVisibility(GONE);
+            || mBinding.deleteTimerAfterUse.getVisibility() == VISIBLE
+            ? VISIBLE : GONE
+        );
     }
 
     private void bindAutoSilenceValue() {
@@ -640,7 +666,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_TIMER_AUTO_SILENCE)) {
+        if (!mTimerFeaturesToDisplay.contains(VISIBLE_TIMER_AUTO_SILENCE)) {
             mBinding.autoSilenceDurationLayout.setVisibility(GONE);
             mBinding.autoSilenceDurationLayout.setOnClickListener(null);
             return;
@@ -662,7 +688,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        if (!SettingsDAO.getTimerFeaturesToDisplay(mPrefs).contains(VISIBLE_TIMER_CRESCENDO_DURATION)) {
+        if (!mTimerFeaturesToDisplay.contains(VISIBLE_TIMER_CRESCENDO_DURATION)) {
             mBinding.crescendoDurationLayout.setVisibility(GONE);
             mBinding.crescendoDurationLayout.setOnClickListener(null);
             return;
@@ -682,12 +708,10 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindThirdGroupSpace() {
-        if (mBinding.autoSilenceDurationLayout.getVisibility() == VISIBLE || mBinding.crescendoDurationLayout.getVisibility() == VISIBLE) {
-            mBinding.thirdGroupSpace.setVisibility(VISIBLE);
-            return;
-        }
-
-        mBinding.thirdGroupSpace.setVisibility(GONE);
+        mBinding.thirdGroupSpace.setVisibility(mBinding.autoSilenceDurationLayout.getVisibility() == VISIBLE
+            || mBinding.crescendoDurationLayout.getVisibility() == VISIBLE
+            ? VISIBLE : GONE
+        );
     }
 
     private void bindDeleteButton() {
@@ -920,10 +944,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void updateAllGroupBackgrounds() {
         ThemeUtils.applyExpressiveBackgroundsToGroup(
             requireContext(),
-            mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(),
-            mCardStyleConfig.isAmoledDarkMode(),
+            mCardStyleConfig,
+            mNoBackGroundColor,
             mBinding.timerLabel,
             mBinding.timerCategoryLayout,
             mBinding.addTimeButtonLayout,
@@ -935,10 +957,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         ThemeUtils.applyExpressiveBackgroundsToGroup(
             requireContext(),
-            mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(),
-            mCardStyleConfig.isAmoledDarkMode(),
+            mCardStyleConfig,
+            mNoBackGroundColor,
             mBinding.autoSilenceDurationLayout,
             mBinding.crescendoDurationLayout
         );
@@ -947,10 +967,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void updateSecondGroup() {
         ThemeUtils.applyExpressiveBackgroundsToGroup(
             requireContext(),
-            mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(),
-            mCardStyleConfig.isAmoledDarkMode(),
+            mCardStyleConfig,
+            mNoBackGroundColor,
             mBinding.vibrateOnOff,
             mBinding.vibrationPatternLayout,
             mBinding.flashOnOff,

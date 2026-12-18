@@ -3,6 +3,7 @@
 package com.best.deskclock.uidata;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.util.DisplayMetrics;
 
@@ -86,14 +87,30 @@ public class UiConfig {
     /**
      * Groups theme and card styling configurations used across the application.
      *
-     * @param isBackgroundDisplayed {@code true} if the card background color should be displayed.
-     * @param isBorderDisplayed     {@code true} if a border stroke should be drawn around the cards.
-     * @param isAmoledDarkMode      {@code true} if the pure black AMOLED dark mode is currently active.
+     * @param isBackgroundDisplayed  {@code true} if the card background color should be displayed.
+     * @param isBorderDisplayed      {@code true} if a border stroke should be drawn around the cards.
+     * @param isAmoledDarkMode       {@code true} if the pure black AMOLED dark mode is currently active.
+     * @param smallRadius            the small corner radius of the card.
+     * @param largeRadius            the large corner radius of the card.
+     * @param surfaceBackgroundColor the card color when the card background is displayed.
+     * @param dayBackgroundColor     the card color when the card background is hidden in day mode.
+     * @param nightBackgroundcolor   the card color when the card background is hidden in AMOLED mode.
+     * @param rippleColorPrimary     the color of the ripple effect.
+     * @param strokeWidth            the stroke width around the card.
+     * @param strokeColor            the stroke color around the card.
      */
     public record CardStyle(
         boolean isBackgroundDisplayed,
         boolean isBorderDisplayed,
-        boolean isAmoledDarkMode
+        boolean isAmoledDarkMode,
+        float smallRadius,
+        float largeRadius,
+        int surfaceBackgroundColor,
+        int dayBackgroundColor,
+        int nightBackgroundcolor,
+        @NonNull ColorStateList rippleColorPrimary,
+        int strokeWidth,
+        int strokeColor
     ) {}
 
     /**
@@ -111,7 +128,8 @@ public class UiConfig {
     public record ButtonTimeConfig(
         boolean isZero,
         @NonNull String text,
-        @NonNull String contentDescription) {}
+        @NonNull String contentDescription
+    ) {}
 
     /**
      * Formats total seconds into a ButtonTimeConfig object containing text and content description.

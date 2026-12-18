@@ -84,24 +84,19 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
 
         if (mUseExpressiveBackground) {
             // Phone in portrait mode: generate the 4 expressive shapes with their ripple effect
-            mBgSingle = ThemeUtils.rippleDrawable(context,
-                ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                    cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 0, 1)).getConstantState();
-            mBgTop = ThemeUtils.rippleDrawable(context,
-                ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                    cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 0, 3)).getConstantState();
-            mBgMiddle = ThemeUtils.rippleDrawable(context,
-                ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                    cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 1, 3)).getConstantState();
-            mBgBottom = ThemeUtils.rippleDrawable(context,
-                ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                    cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 2, 3)).getConstantState();
+            mBgSingle = ThemeUtils.rippleDrawable(
+                ThemeUtils.expressiveCardBackground(context, cardStyle, 0, 1), cardStyle.rippleColorPrimary()).getConstantState();
+            mBgTop = ThemeUtils.rippleDrawable(
+                ThemeUtils.expressiveCardBackground(context, cardStyle, 0, 3), cardStyle.rippleColorPrimary()).getConstantState();
+            mBgMiddle = ThemeUtils.rippleDrawable(
+                ThemeUtils.expressiveCardBackground(context, cardStyle, 1, 3), cardStyle.rippleColorPrimary()).getConstantState();
+            mBgBottom = ThemeUtils.rippleDrawable(
+                ThemeUtils.expressiveCardBackground(context, cardStyle, 2, 3), cardStyle.rippleColorPrimary()).getConstantState();
             mBgStandard = null;
         } else {
             // Tablet / Landscape: all cards are standard
-            mBgStandard = ThemeUtils.rippleDrawable(
-                context, ThemeUtils.cardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                    cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode())).getConstantState();
+            mBgStandard = ThemeUtils.rippleDrawable(ThemeUtils.cardBackground(context, cardStyle), cardStyle.rippleColorPrimary())
+                .getConstantState();
             mBgSingle = mBgTop = mBgMiddle = mBgBottom = null;
         }
 

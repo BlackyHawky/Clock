@@ -6,6 +6,7 @@ import static androidx.core.util.TypedValueCompat.dpToPx;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
@@ -58,7 +59,10 @@ public class RingtoneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         mTipPadding = (int) dpToPx(20, screen.metrics());
         mIsAutoPlayEnabled = isAutoPlayEnabled;
 
+        ColorStateList rippleColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ripple_color_primary));
         int colorSelected = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.BLACK);
+        float largeRadius = dpToPx(18, screen.metrics());
+
         int colorUnselected;
         if (ThemeUtils.isNight(context.getResources()) && isAmoledDarkMode) {
             colorUnselected = Color.BLACK;
@@ -99,8 +103,8 @@ public class RingtoneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             mStopIcon = null;
         }
 
-        mBgSelectedState = ThemeUtils.rippleDrawable(context, screen.metrics(), colorSelected).getConstantState();
-        mBgUnselectedState = ThemeUtils.rippleDrawable(context, screen.metrics(), colorUnselected).getConstantState();
+        mBgSelectedState = ThemeUtils.rippleDrawable(rippleColor, colorSelected, largeRadius).getConstantState();
+        mBgUnselectedState = ThemeUtils.rippleDrawable(rippleColor, colorUnselected, largeRadius).getConstantState();
 
         // Loading for the AddButtonTipViewHolder
         mAboutIcon = AppCompatResources.getDrawable(context, R.drawable.ic_about);

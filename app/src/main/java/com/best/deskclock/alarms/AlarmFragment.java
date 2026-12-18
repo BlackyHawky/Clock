@@ -245,7 +245,7 @@ public final class AlarmFragment extends DeskClockFragment
     private final TabLayout.OnTabSelectedListener mAlarmTabListener = new TabLayout.OnTabSelectedListener() {
         @Override
         public void onTabSelected(@NonNull TabLayout.Tab tab) {
-            CategoryUtils.updateTabTypeface(tab, getGeneralBoldTypeface(), getGeneralTypeface(), true);
+            CategoryUtils.updateTabTypeface(tab, getFontsConfig(), true);
 
             Object tag = tab.getTag();
             if (tag instanceof Long) {
@@ -274,7 +274,7 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         @Override public void onTabUnselected(@NonNull TabLayout.Tab tab) {
-            CategoryUtils.updateTabTypeface(tab, getGeneralBoldTypeface(), getGeneralTypeface(), false);
+            CategoryUtils.updateTabTypeface(tab, getFontsConfig(), false);
         }
 
         @Override public void onTabReselected(@NonNull TabLayout.Tab tab) {
@@ -897,7 +897,7 @@ public final class AlarmFragment extends DeskClockFragment
 
         if (mAreSortedByCategory && mAreCategoryNavigationButtonsDisplayed) {
             CategoryUtils.configureCategoryNavigationButtons(
-                requireContext(), left, right, mBinding.alarmCategoryTabs, getGeneralTypeface(), getDisplayMetrics()
+                requireContext(), left, right, mBinding.alarmCategoryTabs, getFontsConfig(), getScreenConfig()
             );
             return;
         }
@@ -1328,7 +1328,7 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         CategoryUtils.prepareCategoryTabsHeader(requireContext(), getParentFragmentManager(), mBinding.addCategoryButton,
-            mBinding.alarmCategoryTabsContainer, mBinding.alarmRecyclerView, getGeneralTypeface(), getDisplayMetrics(), false
+            mBinding.alarmCategoryTabsContainer, mBinding.alarmRecyclerView, getFontsConfig(), getScreenConfig(), false
         );
 
         Context appContext = requireContext().getApplicationContext();
@@ -1344,8 +1344,7 @@ public final class AlarmFragment extends DeskClockFragment
 
                 CategoryUtils.populateCategoryTabs(requireContext(), mBinding.alarmCategoryTabs, mDefaultTabIndicator,
                     mBinding.alarmCategoryTabsContainer, mBinding.addCategoryButton, categories, mCurrentCategoryId, getCardStyleConfig(),
-                    getGeneralBoldTypeface(), getGeneralTypeface(), getDisplayMetrics(), isLandscape() && !isTablet(),
-                    getFabClearancePx(), mAlarmTabListener
+                    getScreenConfig(), getFontsConfig(), getFabClearancePx(), mAlarmTabListener
                 );
             });
         });
@@ -1366,7 +1365,7 @@ public final class AlarmFragment extends DeskClockFragment
             mBinding.alarmRecyclerView.setAlpha(1f);
         }
 
-        CategoryUtils.selectTab(mBinding.alarmCategoryTabs, targetCategoryId, getGeneralBoldTypeface(), getGeneralTypeface(), !animate);
+        CategoryUtils.selectTab(mBinding.alarmCategoryTabs, getFontsConfig(), targetCategoryId, !animate);
 
         if (!animate) {
             mCursorLoader = LoaderManager.getInstance(this).restartLoader(0, null, this);
@@ -1592,7 +1591,7 @@ public final class AlarmFragment extends DeskClockFragment
 
         CategoryUtils.updateCategoryBadges(
             mBinding.alarmCategoryTabs,
-            getDisplayMetrics(),
+            getScreenConfig(),
             activeAlarmsCount,
             mIsEnabledAlarmBadgeDisplayed
         );

@@ -46,7 +46,6 @@ import androidx.annotation.AttrRes;
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.view.menu.ActionMenuItemView;
 import androidx.appcompat.widget.ActionMenuView;
 import androidx.appcompat.widget.Toolbar;
@@ -61,6 +60,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.best.deskclock.R;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.uicomponents.CustomTooltip;
+import com.best.deskclock.uidata.UiConfig;
 import com.google.android.material.color.MaterialColors;
 
 import java.io.File;
@@ -491,7 +491,6 @@ public class ThemeUtils {
      * @param displayMetrics the display metrics containing screen size and density
      */
     public static void applyToolbarTooltips(@NonNull Toolbar toolbar, @NonNull Typeface typeface, @NonNull DisplayMetrics displayMetrics) {
-
         for (int i = 0; i < toolbar.getChildCount(); i++) {
             View child = toolbar.getChildAt(i);
 
@@ -533,35 +532,39 @@ public class ThemeUtils {
     /**
      * Apply a Material Expressive background to a group of views.
      */
-    public static void applyExpressiveBackgroundsToGroup(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                                         boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed,
-                                                         boolean isAmoledDarkMode, @NonNull View... views) {
+    public static void applyExpressiveBackgroundsToGroup(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle,
+                                                         @ColorInt Integer noBackgroundColor, @NonNull View... views) {
 
-        List<View> visibleViews = new ArrayList<>();
+        int totalCount = 0;
+
         for (View view : views) {
             if (view.getVisibility() == View.VISIBLE) {
-                visibleViews.add(view);
+                totalCount++;
             }
         }
 
-        int totalCount = visibleViews.size();
         if (totalCount == 0) {
             return;
         }
 
-        Integer backgroundColor = null;
-        if (!isCardBackgroundDisplayed) {
-            backgroundColor = MaterialColors.getColor(
-                context, com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
-        }
+        int position = 0;
 
-        for (int i = 0; i < totalCount; i++) {
-            View view = visibleViews.get(i);
+        for (View view : views) {
+            if (view.getVisibility() != View.VISIBLE) {
+                continue;
+            }
 
-            Drawable cardBackground = expressiveCardBackgroundWithColor(context, displayMetrics, isCardBackgroundDisplayed,
-                isCardBorderDisplayed, isAmoledDarkMode, i, totalCount, backgroundColor);
+            Drawable cardBackground = expressiveCardBackgroundWithColor(
+                context,
+                cardStyle,
+                position,
+                totalCount,
+                !cardStyle.isBackgroundDisplayed() ? noBackgroundColor : null
+            );
 
-            view.setBackground(rippleDrawable(context, cardBackground));
+            view.setBackground(rippleDrawable(cardBackground, cardStyle.rippleColorPrimary()));
+
+            position++;
         }
     }
 
@@ -569,88 +572,73 @@ public class ThemeUtils {
      * @return a Material card.
      */
     @NonNull
-    public static Drawable cardBackground(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                          boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed, boolean isAmoledDarkMode) {
-
+    public static Drawable cardBackground(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle) {
         final GradientDrawable gradientDrawable = new GradientDrawable();
-        final float radius = dpToPx(18, displayMetrics);
+        gradientDrawable.setCornerRadius(cardStyle.largeRadius());
 
-        gradientDrawable.setCornerRadius(radius);
-
-        return applyCardStyle(
-            context, displayMetrics, isCardBackgroundDisplayed, isCardBorderDisplayed, isAmoledDarkMode, gradientDrawable, null);
+        return applyCardStyle(context, cardStyle, gradientDrawable, null);
     }
 
     /**
      * @return a Material Expressive card.
      */
     @NonNull
-    public static Drawable expressiveCardBackground(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                                    boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed,
-                                                    boolean isAmoledDarkMode, int position, int totalCount) {
+    public static Drawable expressiveCardBackground(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle, int position,
+                                                    int totalCount) {
 
-        return buildExpressiveCard(context, displayMetrics, isCardBackgroundDisplayed, isCardBorderDisplayed, isAmoledDarkMode, position,
-            totalCount, false, null);
+        return buildExpressiveCard(context, cardStyle, position, totalCount, false, null);
     }
 
     /**
      * @return a Material Expressive card with a custom background color.
      */
     @NonNull
-    public static Drawable expressiveCardBackgroundWithColor(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                                             boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed,
-                                                             boolean isAmoledDarkMode, int position, int totalCount,
-                                                             @ColorInt Integer color) {
+    public static Drawable expressiveCardBackgroundWithColor(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle,
+                                                             int position, int totalCount, @ColorInt Integer color) {
 
-        return buildExpressiveCard(context, displayMetrics, isCardBackgroundDisplayed, isCardBorderDisplayed, isAmoledDarkMode, position,
-            totalCount, false, color);
+        return buildExpressiveCard(context, cardStyle, position, totalCount, false, color);
     }
 
     /**
      * @return a Material Expressive card for the landscape mode.
      */
     @NonNull
-    public static Drawable expressiveCardBackgroundForLandscape(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                                                boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed,
-                                                                boolean isAmoledDarkMode, int position, int totalCount) {
+    public static Drawable expressiveCardBackgroundForLandscape(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle,
+                                                                int position, int totalCount) {
 
-        return buildExpressiveCard(context, displayMetrics, isCardBackgroundDisplayed, isCardBorderDisplayed, isAmoledDarkMode, position,
-            totalCount, true, null);
+        return buildExpressiveCard(context, cardStyle, position, totalCount, true, null);
     }
 
     /**
      * Convenience method for creating a Material Expressive card.
      */
     @NonNull
-    private static Drawable buildExpressiveCard(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                                boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed, boolean isAmoledDarkMode,
-                                                int position, int totalCount, boolean isHorizontal, @ColorInt Integer color) {
+    private static Drawable buildExpressiveCard(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle, int position,
+                                                int totalCount, boolean isHorizontal, @ColorInt Integer color) {
 
-        final float largeRadius = dpToPx(18, displayMetrics);
-        final float smallRadius = dpToPx(4, displayMetrics);
         final GradientDrawable gradientDrawable = new GradientDrawable();
 
         if (totalCount <= 1) {
-            gradientDrawable.setCornerRadius(largeRadius);
+            gradientDrawable.setCornerRadius(cardStyle.largeRadius());
         } else if (position == 0) {
             // First horizontal item
             if (isHorizontal) {
                 if (isRTL(context)) {
                     // RTL : rounded on the right, square on the left
                     gradientDrawable.setCornerRadii(new float[]{
-                        smallRadius, smallRadius, largeRadius, largeRadius,
-                        largeRadius, largeRadius, smallRadius, smallRadius});
+                        cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.largeRadius(), cardStyle.largeRadius(),
+                        cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.smallRadius(), cardStyle.smallRadius()});
                 } else {
                     // LTR : rounded on the left, square on the right
                     gradientDrawable.setCornerRadii(new float[]{
-                        largeRadius, largeRadius, smallRadius, smallRadius,
-                        smallRadius, smallRadius, largeRadius, largeRadius});
+                        cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.smallRadius(), cardStyle.smallRadius(),
+                        cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.largeRadius(), cardStyle.largeRadius()});
                 }
             } else {
                 // First vertical item: rounded at the top, square at the bottom
                 gradientDrawable.setCornerRadii(new float[]{
-                    largeRadius, largeRadius, largeRadius, largeRadius,
-                    smallRadius, smallRadius, smallRadius, smallRadius});
+                    cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.largeRadius(),
+                    cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.smallRadius()});
             }
         } else if (position == totalCount - 1) {
             // Last horizontal item
@@ -658,27 +646,26 @@ public class ThemeUtils {
                 if (isRTL(context)) {
                     // RTL : square on the right, rounded on the left
                     gradientDrawable.setCornerRadii(new float[]{
-                        largeRadius, largeRadius, smallRadius, smallRadius,
-                        smallRadius, smallRadius, largeRadius, largeRadius});
+                        cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.smallRadius(), cardStyle.smallRadius(),
+                        cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.largeRadius(), cardStyle.largeRadius()});
                 } else {
                     // LTR : square on the left, rounded on the right
                     gradientDrawable.setCornerRadii(new float[]{
-                        smallRadius, smallRadius, largeRadius, largeRadius,
-                        largeRadius, largeRadius, smallRadius, smallRadius});
+                        cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.largeRadius(), cardStyle.largeRadius(),
+                        cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.smallRadius(), cardStyle.smallRadius()});
                 }
             } else {
                 // Last vertical item: square at the top, rounded at the bottom
                 gradientDrawable.setCornerRadii(new float[]{
-                    smallRadius, smallRadius, smallRadius, smallRadius,
-                    largeRadius, largeRadius, largeRadius, largeRadius});
+                    cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.smallRadius(), cardStyle.smallRadius(),
+                    cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.largeRadius(), cardStyle.largeRadius()});
             }
         } else {
             // Middle item: completely square
-            gradientDrawable.setCornerRadius(smallRadius);
+            gradientDrawable.setCornerRadius(cardStyle.smallRadius());
         }
 
-        return applyCardStyle(
-            context, displayMetrics, isCardBackgroundDisplayed, isCardBorderDisplayed, isAmoledDarkMode, gradientDrawable, color);
+        return applyCardStyle(context, cardStyle, gradientDrawable, color);
     }
 
     /**
@@ -686,27 +673,24 @@ public class ThemeUtils {
      * according to user preferences.
      */
     @NonNull
-    private static Drawable applyCardStyle(@NonNull Context context, @NonNull DisplayMetrics displayMetrics,
-                                           boolean isCardBackgroundDisplayed, boolean isCardBorderDisplayed, boolean isAmoledDarkMode,
+    private static Drawable applyCardStyle(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle,
                                            @NonNull GradientDrawable drawable, @ColorInt Integer color) {
 
         if (color != null) {
             drawable.setColor(color);
-        } else if (isCardBackgroundDisplayed) {
-            drawable.setColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.BLACK));
+        } else if (cardStyle.isBackgroundDisplayed()) {
+            drawable.setColor(cardStyle.surfaceBackgroundColor());
         } else {
-            if (isNight(context.getResources()) && isAmoledDarkMode) {
-                drawable.setColor(Color.BLACK);
+            if (isNight(context.getResources()) && cardStyle.isAmoledDarkMode()) {
+                drawable.setColor(cardStyle.nightBackgroundcolor());
             } else {
-                drawable.setColor(MaterialColors.getColor(context, android.R.attr.colorBackground, Color.BLACK));
+                drawable.setColor(cardStyle.dayBackgroundColor());
             }
         }
 
-        if (isCardBorderDisplayed) {
+        if (cardStyle.isBorderDisplayed()) {
             drawable.setShape(GradientDrawable.RECTANGLE);
-            drawable.setStroke((int) dpToPx(2, displayMetrics), MaterialColors.getColor(
-                context, androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
-            );
+            drawable.setStroke(cardStyle.strokeWidth(), cardStyle.strokeColor());
         }
 
         return drawable;
@@ -752,23 +736,22 @@ public class ThemeUtils {
      * Convenience method to create ripple drawable.
      */
     @NonNull
-    public static RippleDrawable rippleDrawable(@NonNull Context context, @NonNull DisplayMetrics displayMetrics, @ColorInt int color) {
+    public static RippleDrawable rippleDrawable(@NonNull ColorStateList rippleColorPrimary, @ColorInt int color, float largeRadius) {
         final GradientDrawable gradientDrawable = new GradientDrawable();
-        gradientDrawable.setCornerRadius((int) dpToPx(18, displayMetrics));
+        gradientDrawable.setCornerRadius((int) largeRadius);
         gradientDrawable.setColor(color);
 
-        return rippleDrawable(context, gradientDrawable);
+        return rippleDrawable(gradientDrawable, rippleColorPrimary);
     }
 
     /**
      * Convenience method to create ripple drawable.
      */
     @NonNull
-    public static RippleDrawable rippleDrawable(@NonNull Context context, @NonNull Drawable background) {
-        ColorStateList rippleColor = AppCompatResources.getColorStateList(context, R.color.ripple_color_primary);
-
-        return new RippleDrawable(rippleColor, background, null);
+    public static RippleDrawable rippleDrawable(@NonNull Drawable background, @NonNull ColorStateList rippleColorPrimary) {
+        return new RippleDrawable(rippleColorPrimary, background, null);
     }
+
 
     /**
      * Convenience method to create a pill-shaped ripple drawable using the default system ripple color.

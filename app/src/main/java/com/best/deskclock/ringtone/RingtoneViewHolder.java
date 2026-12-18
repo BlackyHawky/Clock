@@ -6,7 +6,6 @@
 
 package com.best.deskclock.ringtone;
 
-import android.content.Context;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
@@ -25,7 +24,7 @@ public class RingtoneViewHolder extends RecyclerView.ViewHolder {
 
     private final RingtoneAdapter mAdapter;
 
-    private final Drawable mRingtoneIcon;
+    private Drawable mRingtoneIcon;
     private final Drawable mErrorIcon;
     private final Drawable mSilentIcon;
     private final Drawable mRandomIcon;
@@ -36,11 +35,7 @@ public class RingtoneViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
 
         mBinding = RingtoneItemSoundBinding.bind(itemView);
-        Context context = mBinding.getRoot().getContext();
         mAdapter = adapter;
-
-        // Do not move the animated icon into the adapter, because each row needs its own instance to animate without affecting the others.
-        mRingtoneIcon = AppCompatResources.getDrawable(context, R.drawable.ic_ringtone_active_animated);
 
         mRandomIcon = adapter.getRandomIcon();
         mErrorIcon = adapter.getErrorIcon();
@@ -104,7 +99,7 @@ public class RingtoneViewHolder extends RecyclerView.ViewHolder {
         if (getItemViewType() == RingtoneAdapter.VIEW_TYPE_CUSTOM_SOUND) {
             CustomRingtoneHolder customHolder = (CustomRingtoneHolder) itemHolder;
             if (customHolder.isReadable()) {
-                mBinding.ringtoneImage.setImageDrawable(mRingtoneIcon);
+                mBinding.ringtoneImage.setImageDrawable(getRingtoneIcon());
             } else {
                 mBinding.ringtoneImage.setImageDrawable(mErrorIcon);
             }
@@ -113,8 +108,22 @@ public class RingtoneViewHolder extends RecyclerView.ViewHolder {
         } else if (itemHolder.isRandom()) {
             mBinding.ringtoneImage.setImageDrawable(mRandomIcon);
         } else {
-            mBinding.ringtoneImage.setImageDrawable(mRingtoneIcon);
+            mBinding.ringtoneImage.setImageDrawable(getRingtoneIcon());
         }
+    }
+
+    @NonNull
+    private Drawable getRingtoneIcon() {
+        // Do not move the animated icon into the adapter, because each row needs its own instance to animate without affecting the others.
+        if (mRingtoneIcon == null) {
+            mRingtoneIcon = AppCompatResources.getDrawable(mBinding.getRoot().getContext(), R.drawable.ic_ringtone_active_animated);
+
+            if (mRingtoneIcon == null) {
+                throw new IllegalStateException("Ringtone drawable not found");
+            }
+        }
+
+        return mRingtoneIcon;
     }
 
 }

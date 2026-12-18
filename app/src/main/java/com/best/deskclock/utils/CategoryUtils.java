@@ -8,7 +8,6 @@ import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -113,8 +112,8 @@ public class CategoryUtils {
      */
     public static void prepareCategoryTabsHeader(@NonNull Context context, @NonNull FragmentManager fragmentManager,
                                                  @NonNull View addCategoryButton, @NonNull View tabsContainer,
-                                                 @NonNull RecyclerView recyclerView, @NonNull Typeface regularTypeface,
-                                                 @NonNull DisplayMetrics displayMetrics, boolean isTimer) {
+                                                 @NonNull RecyclerView recyclerView, @NonNull UiConfig.Fonts fonts,
+                                                 @NonNull UiConfig.Screen screen, boolean isTimer) {
 
         tabsContainer.setVisibility(View.VISIBLE);
 
@@ -122,13 +121,13 @@ public class CategoryUtils {
         addCategoryButton.setOnClickListener(v -> showCreateCategoryDialog(fragmentManager, isTimer));
         addCategoryButton.setOnLongClickListener(v -> {
             CustomTooltip.showAbove(
-                v, regularTypeface, displayMetrics, context.getString(R.string.add_category_description), false);
+                v, fonts.general(), screen.metrics(), context.getString(R.string.add_category_description), false);
             return true;
         });
 
         recyclerView.setPadding(
             recyclerView.getPaddingLeft(),
-            (int) dpToPx(10, displayMetrics),
+            (int) dpToPx(10, screen.metrics()),
             recyclerView.getPaddingRight(),
             recyclerView.getPaddingBottom()
         );
@@ -142,34 +141,33 @@ public class CategoryUtils {
     public static void populateCategoryTabs(@NonNull Context context, @NonNull TabLayout tabLayout, @Nullable Drawable defaultTabIndicator,
                                             @NonNull MaterialCardView tabsContainer, @NonNull View addCategoryButton,
                                             @NonNull Map<Long, String> categories, long selectedCategoryId,
-                                            @NonNull UiConfig.CardStyle cardStyle, @NonNull Typeface boldTypeface,
-                                            @NonNull Typeface regularTypeface, @NonNull DisplayMetrics displayMetrics,
-                                            boolean isLandscapePhone, int fabClearancePx,
+                                            @NonNull UiConfig.CardStyle cardStyle, @NonNull UiConfig.Screen screen,
+                                            @NonNull UiConfig.Fonts fonts, int fabClearancePx,
                                             @NonNull TabLayout.OnTabSelectedListener tabListener) {
 
         // Set margin for the "Add category" button
-        int margin = (int) dpToPx(10, displayMetrics);
+        boolean isLandscapePhone = screen.isLandscape() && !screen.isTablet();
+        int margin = (int) dpToPx(10, screen.metrics());
         int endMargin = isLandscapePhone ? fabClearancePx + margin : margin;
 
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) addCategoryButton.getLayoutParams();
         params.setMarginEnd(endMargin);
         addCategoryButton.setLayoutParams(params);
 
-        configureTabContainer(tabLayout, defaultTabIndicator, tabsContainer,
-            displayMetrics, cardStyle.isBackgroundDisplayed(), cardStyle.isBorderDisplayed());
+        configureTabContainer(tabLayout, defaultTabIndicator, tabsContainer, cardStyle, screen);
 
         tabLayout.clearOnTabSelectedListeners();
         tabLayout.removeAllTabs();
 
         // Add "Default" tab
         addCategoryTab(tabLayout, context.getString(R.string.label_default), DEFAULT_CATEGORY_ID,
-            selectedCategoryId == DEFAULT_CATEGORY_ID, cardStyle, boldTypeface, regularTypeface, displayMetrics);
+            selectedCategoryId == DEFAULT_CATEGORY_ID, cardStyle, screen, fonts);
 
         // Add tabs created by the user
         for (Map.Entry<Long, String> entry : categories.entrySet()) {
             long id = entry.getKey();
             addCategoryTab(tabLayout, entry.getValue(), id,
-                selectedCategoryId == id, cardStyle, boldTypeface, regularTypeface, displayMetrics);
+                selectedCategoryId == id, cardStyle, screen, fonts);
         }
 
         tabLayout.addOnTabSelectedListener(tabListener);
@@ -190,8 +188,8 @@ public class CategoryUtils {
      * Creates and adds a styled category tab with its typeface and custom tooltip.
      */
     private static void addCategoryTab(@NonNull TabLayout tabLayout, @NonNull String title, long categoryId, boolean isSelected,
-                                       @NonNull UiConfig.CardStyle cardStyle, @NonNull Typeface boldTypeface,
-                                       @NonNull Typeface regularTypeface, @NonNull DisplayMetrics displayMetrics) {
+                                       @NonNull UiConfig.CardStyle cardStyle, @NonNull UiConfig.Screen screen,
+                                       @NonNull UiConfig.Fonts fonts) {
 
         TabLayout.Tab tab = tabLayout.newTab()
             .setText(title)
@@ -199,28 +197,28 @@ public class CategoryUtils {
 
         configureTabBackground(tab, cardStyle);
         tabLayout.addTab(tab, isSelected);
-        updateTabTypeface(tab, boldTypeface, regularTypeface, isSelected);
-        setCustomTabTooltip(tab, regularTypeface, displayMetrics);
+        updateTabTypeface(tab, fonts, isSelected);
+        setCustomTabTooltip(tab, fonts, screen);
     }
 
     /**
      * Configures the border, corner radius, and selection indicator of the category tab container based on card style settings.
      */
     public static void configureTabContainer(@NonNull TabLayout tabLayout, @Nullable Drawable tabIndicator,
-                                             @NonNull MaterialCardView tabContainer, @NonNull DisplayMetrics displayMetrics,
-                                             boolean isBackgroundDisplayed, boolean isBorderDisplayed) {
+                                             @NonNull MaterialCardView tabContainer, @NonNull UiConfig.CardStyle cardStyle,
+                                             @NonNull UiConfig.Screen screen) {
 
         if (tabIndicator == null) {
             tabIndicator = tabLayout.getTabSelectedIndicator();
         }
 
-        if (!isBackgroundDisplayed && !isBorderDisplayed) {
+        if (!cardStyle.isBackgroundDisplayed() && !cardStyle.isBorderDisplayed()) {
             tabContainer.setStrokeWidth(0);
             tabContainer.setRadius(0);
             tabLayout.setSelectedTabIndicator(tabIndicator);
         } else {
-            tabContainer.setStrokeWidth((int) dpToPx(1, displayMetrics));
-            tabContainer.setRadius(dpToPx(200, displayMetrics));
+            tabContainer.setStrokeWidth((int) dpToPx(1, screen.metrics()));
+            tabContainer.setRadius(dpToPx(200, screen.metrics()));
             tabLayout.setSelectedTabIndicator(null);
         }
     }
@@ -247,14 +245,12 @@ public class CategoryUtils {
     /**
      * Updates the typeface of a category tab's text depending on whether it is selected.
      */
-    public static void updateTabTypeface(@Nullable TabLayout.Tab tab, @NonNull Typeface boldTypeface, @NonNull Typeface generalTypeface,
-                                         boolean isSelected) {
-
+    public static void updateTabTypeface(@Nullable TabLayout.Tab tab, @NonNull UiConfig.Fonts fonts, boolean isSelected) {
         if (tab == null) {
             return;
         }
 
-        Typeface typeface = isSelected ? boldTypeface : generalTypeface;
+        Typeface typeface = isSelected ? fonts.bold() : fonts.general();
 
         for (int i = 0; i < tab.view.getChildCount(); i++) {
             View child = tab.view.getChildAt(i);
@@ -268,9 +264,7 @@ public class CategoryUtils {
     /**
      * Replaces the default tab tooltip with a custom tooltip displayed on long press.
      */
-    public static void setCustomTabTooltip(@Nullable TabLayout.Tab tab, @NonNull Typeface generalTypeface,
-                                           @NonNull DisplayMetrics displayMetrics) {
-
+    public static void setCustomTabTooltip(@Nullable TabLayout.Tab tab, @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen) {
         if (tab == null) {
             return;
         }
@@ -286,7 +280,7 @@ public class CategoryUtils {
 
         tab.view.setOnLongClickListener(v -> {
             if (!tooltipText.isEmpty()) {
-                CustomTooltip.showAbove(v, generalTypeface, displayMetrics, tooltipText, false);
+                CustomTooltip.showAbove(v, fonts.general(), screen.metrics(), tooltipText, false);
             }
 
             return true;
@@ -296,10 +290,10 @@ public class CategoryUtils {
     /**
      * Updates or removes numeric badges on category tabs to reflect active items in each category.
      */
-    public static void updateCategoryBadges(@NonNull TabLayout tabLayout, @NonNull DisplayMetrics displayMetrics,
+    public static void updateCategoryBadges(@NonNull TabLayout tabLayout, @NonNull UiConfig.Screen screen,
                                             @Nullable Map<Long, Integer> activeItemsCount, boolean isBadgeDisplayed) {
 
-        final int tabPadding = (int) dpToPx(16, displayMetrics);
+        final int tabPadding = (int) dpToPx(16, screen.metrics());
 
         if (!isBadgeDisplayed) {
             for (int i = 0; i < tabLayout.getTabCount(); i++) {
@@ -316,8 +310,8 @@ public class CategoryUtils {
             return;
         }
 
-        final int paddingEnd = (int) dpToPx(30, displayMetrics);
-        final int horizontalOffset = (int) dpToPx(4, displayMetrics);
+        final int paddingEnd = (int) dpToPx(30, screen.metrics());
+        final int horizontalOffset = (int) dpToPx(4, screen.metrics());
 
         for (int i = 0; i < tabLayout.getTabCount(); i++) {
             TabLayout.Tab tab = tabLayout.getTabAt(i);
@@ -342,25 +336,23 @@ public class CategoryUtils {
     /**
      * Selects the tab matching the specified category ID.
      */
-    public static void selectTab(@NonNull TabLayout tabLayout, long targetCategoryId) {
-        selectTab(tabLayout, targetCategoryId, null, null, false);
+    public static void selectTab(@NonNull TabLayout tabLayout, @NonNull UiConfig.Fonts fonts, long targetCategoryId) {
+        selectTab(tabLayout, fonts, targetCategoryId, false);
     }
 
     /**
      * Selects the tab matching the specified category ID, optionally updating its typeface and scrolling it into view.
      */
-    public static void selectTab(@NonNull TabLayout tabLayout, long targetCategoryId, @Nullable Typeface boldTypeface,
-                                 @Nullable Typeface regularTypeface, boolean forceScroll) {
-
+    public static void selectTab(@NonNull TabLayout tabLayout, @NonNull UiConfig.Fonts fonts, long targetCategoryId, boolean forceScroll) {
         for (int i = 0; i < tabLayout.getTabCount(); i++) {
             TabLayout.Tab tab = tabLayout.getTabAt(i);
 
             if (tab != null && tab.getTag() instanceof Long tag && tag == targetCategoryId) {
                 if (!tab.isSelected()) {
                     tab.select();
-                } else if (boldTypeface != null && regularTypeface != null) {
-                    updateTabTypeface(tab, boldTypeface, regularTypeface, true);
                 }
+
+                updateTabTypeface(tab, fonts, true);
 
                 if (forceScroll) {
                     final int selectedPos = i;
@@ -403,17 +395,15 @@ public class CategoryUtils {
      * Configures the left and right navigation buttons used to cycle through category tabs.
      */
     public static void configureCategoryNavigationButtons(@NonNull Context context, @NonNull ImageView left, @NonNull ImageView right,
-                                                          @NonNull TabLayout tabLayout, @NonNull Typeface typeface,
-                                                          @NonNull DisplayMetrics displayMetrics) {
+                                                          @NonNull TabLayout tabLayout, @NonNull UiConfig.Fonts fonts,
+                                                          @NonNull UiConfig.Screen screen) {
 
         configureCategoryNavigationButton(
-            context, left, R.drawable.ic_arrow_left, R.string.previous_category_description,
-            tabLayout, false, typeface, displayMetrics
+            context, left, R.drawable.ic_arrow_left, R.string.previous_category_description, tabLayout, false, fonts, screen
         );
 
         configureCategoryNavigationButton(
-            context, right, R.drawable.ic_arrow_right, R.string.next_category_description,
-            tabLayout, true, typeface, displayMetrics
+            context, right, R.drawable.ic_arrow_right, R.string.next_category_description, tabLayout, true, fonts, screen
         );
     }
 
@@ -422,7 +412,7 @@ public class CategoryUtils {
      */
     private static void configureCategoryNavigationButton(@NonNull Context context, @NonNull ImageView button, @DrawableRes int iconResId,
                                                           @StringRes int descriptionResId, @NonNull TabLayout tabLayout, boolean forward,
-                                                          @NonNull Typeface typeface, @NonNull DisplayMetrics displayMetrics) {
+                                                          @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen) {
 
         String description = context.getString(descriptionResId);
         button.setVisibility(View.VISIBLE);
@@ -431,7 +421,7 @@ public class CategoryUtils {
         button.setContentDescription(description);
         button.setOnClickListener(v -> navigateCategory(tabLayout, forward));
         button.setOnLongClickListener(v -> {
-            CustomTooltip.showAbove(v, typeface, displayMetrics, description, true);
+            CustomTooltip.showAbove(v, fonts.general(), screen.metrics(), description, true);
             return true;
         });
     }
