@@ -48,6 +48,8 @@ import com.best.deskclock.utils.Utils;
  */
 public final class CoverScreenAlarmLauncher {
 
+    private static final String ACTION_MOTOROLA_MANAGE_COVER_SCREEN_APPS =
+        "com.motorola.intent.action.MANAGE_APP_CLI_ACCESSES";
     private static final float HINGE_CLOSED_MAX_DEGREES = 30f;
     private static final long HINGE_TIMEOUT_MS = 500;
     private static final long POLL_INTERVAL_MS = 100;
@@ -119,7 +121,12 @@ public final class CoverScreenAlarmLauncher {
             }
 
             if (!hasBuiltInSecondDisplay(service)) {
-                LogUtils.i("CoverScreen: skip, no built-in second display found");
+                if (getMotorolaCoverScreenAccessIntent(service) != null) {
+                    LogUtils.i("CoverScreen: skip, no built-in second display found. Motorola hides the cover "
+                        + "screen from apps that are not allowed on it in the Motorola settings");
+                } else {
+                    LogUtils.i("CoverScreen: skip, no built-in second display found");
+                }
                 return null;
             }
 
@@ -281,6 +288,28 @@ public final class CoverScreenAlarmLauncher {
         } catch (Exception e) {
             LogUtils.e("CoverScreen: direct launch failed", e);
         }
+    }
+
+    /**
+     * On Motorola flip phones, an app only sees the cover display if it is allowed on it in the
+     * Motorola settings. Otherwise {@link DisplayManager#getDisplays()} doesn't list the cover display
+     * and the direct launch is skipped.
+     *
+     * @return the intent that opens Motorola's list of apps allowed on the cover screen, or
+     * {@code null} if the device doesn't have it.
+     */
+    @Nullable
+    public static Intent getMotorolaCoverScreenAccessIntent(@NonNull Context context) {
+        if (!SdkUtils.isAtLeastAndroid12()) {
+            return null;
+        }
+
+        final Intent intent = new Intent(ACTION_MOTOROLA_MANAGE_COVER_SCREEN_APPS);
+        if (intent.resolveActivity(context.getPackageManager()) == null) {
+            return null;
+        }
+
+        return intent;
     }
 
     /**
