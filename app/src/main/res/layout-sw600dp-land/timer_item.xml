@@ -20,9 +20,9 @@
         android:id="@+id/timer_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:minHeight="24dp"
+        android:minHeight="32dp"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:layout_marginEnd="12dp"
         android:ellipsize="end"
         android:focusable="true"
@@ -40,7 +40,7 @@
         android:id="@+id/timer_indicator_state"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:layout_marginEnd="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -49,10 +49,10 @@
 
     <ImageButton
         android:id="@+id/delete_timer_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
-        android:layout_marginTop="12dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="10dp"
         android:src="@drawable/ic_delete"
         android:scaleType="centerInside"
         android:background="?attr/selectableItemBackgroundBorderless"
@@ -69,7 +69,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="timer_label,timer_indicator_state" />
+        app:constraint_referenced_ids="timer_label,timer_indicator_state,delete_timer_button" />
 
     <com.best.deskclock.uicomponents.CircleButtonsLayout
         android:id="@+id/circle_container"
