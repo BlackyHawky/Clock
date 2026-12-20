@@ -42,14 +42,17 @@ public class ClockProvider extends ContentProvider {
     private static final int ALARMS_WITH_INSTANCES = 5;
     private static final int CATEGORIES = 6;
     private static final int CATEGORIES_ID = 7;
+    public static final int SYNCED_LABELS_ID = 8;
 
     /**
      * Projection map used by query for snoozed alarms.
      */
     private static final Map<String, String> sAlarmsWithInstancesProjection = new ArrayMap<>();
+
     private static final String ALARM_JOIN_INSTANCE_TABLE_STATEMENT =
         ALARMS_TABLE_NAME + " LEFT JOIN " + INSTANCES_TABLE_NAME + " ON (" +
             ALARMS_TABLE_NAME + "." + AlarmsColumns._ID + " = " + InstancesColumns.ALARM_ID + ")";
+
     private static final String ALARM_JOIN_INSTANCE_WHERE_STATEMENT =
         INSTANCES_TABLE_NAME + "." + InstancesColumns._ID + " IS NULL OR " +
             INSTANCES_TABLE_NAME + "." + InstancesColumns._ID + " = (" +
@@ -60,6 +63,9 @@ public class ClockProvider extends ContentProvider {
             " ORDER BY " + InstancesColumns.ALARM_STATE + ", " +
             InstancesColumns.YEAR + ", " + InstancesColumns.MONTH + ", " +
             InstancesColumns.DAY + " LIMIT 1)";
+
+    public static final Uri SYNCED_LABELS_URI = Uri.withAppendedPath(AlarmsColumns.CONTENT_URI, "synced_labels");
+
     private static final UriMatcher sURIMatcher = new UriMatcher(UriMatcher.NO_MATCH);
 
     static {
@@ -176,6 +182,7 @@ public class ClockProvider extends ContentProvider {
         sURIMatcher.addURI(ClockContract.AUTHORITY, "alarms_with_instances", ALARMS_WITH_INSTANCES);
         sURIMatcher.addURI(ClockContract.AUTHORITY, "categories", CATEGORIES);
         sURIMatcher.addURI(ClockContract.AUTHORITY, "categories/#", CATEGORIES_ID);
+        sURIMatcher.addURI(ClockContract.AUTHORITY, "alarms/synced_labels", SYNCED_LABELS_ID);
     }
 
     private ClockDatabaseHelper mOpenHelper;
@@ -248,6 +255,23 @@ public class ClockProvider extends ContentProvider {
                 qb.appendWhere(ClockContract.CategoryColumns._ID + "=");
                 qb.appendWhere(Objects.requireNonNull(uri.getLastPathSegment()));
             }
+
+            case SYNCED_LABELS_ID -> {
+                Cursor ret = db.rawQuery(
+                    "SELECT " + AlarmsColumns.LABEL
+                        + " FROM " + ALARMS_TABLE_NAME
+                        + " WHERE " + AlarmsColumns.SYNC_BY_LABEL + "=?"
+                        + " AND " + AlarmsColumns.LABEL + " IS NOT NULL"
+                        + " AND " + AlarmsColumns.LABEL + " != ?"
+                        + " GROUP BY " + AlarmsColumns.LABEL
+                        + " HAVING COUNT(*) >= 2",
+                    new String[]{"1", ""}
+                );
+
+                ret.setNotificationUri(Objects.requireNonNull(getContext()).getContentResolver(), uri);
+                return ret;
+            }
+
             default -> throw new IllegalArgumentException("Unknown URI " + uri);
         }
 
@@ -273,6 +297,7 @@ public class ClockProvider extends ContentProvider {
             case INSTANCES_ID -> "vnd.android.cursor.item/instances";
             case CATEGORIES -> "vnd.android.cursor.dir/categories";
             case CATEGORIES_ID -> "vnd.android.cursor.item/categories";
+            case SYNCED_LABELS_ID -> "vnd.android.cursor.dir/synced_labels";
             default -> throw new IllegalArgumentException("Unknown URI");
         };
     }
