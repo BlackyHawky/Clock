@@ -1,0 +1,9 @@
+- Behebt das Problem mit der Weckerauslösung, das mit Version 2.40 eingeführt wurde (nicht alle Geräte waren betroffen).
+
+- Erinnerung an die wichtigsten Änderungen in Version 2.40:
+- Wecker funktionieren zuverlässiger auf modernen Geräten, HyperOS etc.
+- Die Einstellung „Vordergrundbenachrichtigung anzeigen“ sollte auf den meisten Geräten nicht mehr erforderlich sein.
+- Der Weckerbildschirm kann jetzt auf dem Außendisplay von faltbaren Klapphandys angezeigt werden.
+
+Vollständiges Änderungsprotokoll:
+https://github.com/BlackyHawky/Clock/releases/tag/2.41
