@@ -34,10 +34,12 @@ import com.best.deskclock.utils.RingtoneUtils;
 
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TimeZone;
 
 public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
@@ -672,6 +674,26 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
 
         id = getId(uri);
         return this;
+    }
+
+    /**
+     * @return a set of labels for the synchronized alarms.
+     */
+    @NonNull
+    public static Set<String> getSyncedLabels(@NonNull ContentResolver resolver) {
+        Set<String> labels = new HashSet<>();
+
+        try (Cursor cursor = resolver.query(ClockProvider.SYNCED_LABELS_URI, null, null, null, null)) {
+            if (cursor != null) {
+                int index = cursor.getColumnIndexOrThrow(ClockContract.AlarmsColumns.LABEL);
+
+                while (cursor.moveToNext()) {
+                    labels.add(cursor.getString(index));
+                }
+            }
+        }
+
+        return labels;
     }
 
     /**

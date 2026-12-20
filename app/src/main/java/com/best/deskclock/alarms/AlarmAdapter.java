@@ -36,7 +36,6 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
 
     private static final String PAYLOAD_UPDATE_BACKGROUND = "PAYLOAD_UPDATE_BACKGROUND";
     private static final String PAYLOAD_UPDATE_SETTINGS = "PAYLOAD_UPDATE_SETTINGS";
-    private static final String PAYLOAD_UPDATE_SYNC_ICON = "PAYLOAD_UPDATE_SYNC_ICON";
 
     private UiConfig.Fonts mFonts;
     private final UiConfig.DateFormat mDateFormat;
@@ -100,10 +99,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
             mBgSingle = mBgTop = mBgMiddle = mBgBottom = null;
         }
 
-        mTimeWords = AlarmTimeQuery.TimeWords.of(
-            dateConfig.locale(),
-            context.getString(R.string.hours_label)
-        );
+        mTimeWords = AlarmTimeQuery.TimeWords.of(dateConfig.locale(), context.getString(R.string.hours_label));
 
         generateTimeFormats();
     }
@@ -148,8 +144,6 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
                 holder.bind(itemHolder);
             } else if (payloads.contains(PAYLOAD_UPDATE_BACKGROUND)) {
                 holder.updateBackground();
-            } else if (payloads.contains(PAYLOAD_UPDATE_SYNC_ICON)) {
-                holder.updateSyncIcon();
             }
         } else {
             super.onBindViewHolder(holder, position, payloads);
@@ -222,8 +216,6 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
 
         mAllItems = new ArrayList<>(items);
 
-        updateSyncedLabels();
-
         applyFilter(mCurrentQuery);
     }
 
@@ -263,42 +255,21 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
             mItems.remove(position);
             notifyItemRemoved(position);
         }
-
-        String removedLabel = itemHolder.item != null ? itemHolder.item.label : null;
-        boolean wasSynced = removedLabel != null && mSyncedLabels.contains(removedLabel);
-
-        updateSyncedLabels();
-
-        if (wasSynced && !mSyncedLabels.contains(removedLabel)) {
-            for (int i = 0; i < mItems.size(); i++) {
-                Alarm alarm = mItems.get(i).item;
-                if (alarm != null && removedLabel.equals(alarm.label)) {
-                    notifyItemChanged(i, PAYLOAD_UPDATE_SYNC_ICON);
-                }
-            }
-        }
-    }
-
-    private void updateSyncedLabels() {
-        mSyncedLabels.clear();
-
-        Set<String> seenLabels = new HashSet<>();
-
-        for (AlarmItemHolder holder : mAllItems) {
-            Alarm alarm = holder.item;
-            if (alarm != null && alarm.syncByLabel && alarm.label != null && !alarm.label.trim().isEmpty()) {
-                // Mark the label as synced once it has been seen at least twice.
-                if (!seenLabels.add(alarm.label)) {
-                    mSyncedLabels.add(alarm.label);
-                }
-            }
-        }
     }
 
     public boolean isAlarmSynced(@NonNull Alarm alarm) {
         return alarm.syncByLabel
             && alarm.label != null
             && mSyncedLabels.contains(alarm.label);
+    }
+
+    public void setSyncedLabels(@NonNull Set<String> labels) {
+        if (mSyncedLabels.equals(labels)) {
+            return;
+        }
+
+        mSyncedLabels.clear();
+        mSyncedLabels.addAll(labels);
     }
 
     public void swapItems(int fromPosition, int toPosition) {
