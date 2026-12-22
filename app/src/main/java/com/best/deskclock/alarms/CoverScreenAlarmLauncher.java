@@ -48,8 +48,7 @@ import com.best.deskclock.utils.Utils;
  */
 public final class CoverScreenAlarmLauncher {
 
-    private static final String ACTION_MOTOROLA_MANAGE_COVER_SCREEN_APPS =
-        "com.motorola.intent.action.MANAGE_APP_CLI_ACCESSES";
+    private static final String ACTION_MOTOROLA_MANAGE_COVER_SCREEN_APPS = "com.motorola.intent.action.MANAGE_APP_CLI_ACCESSES";
     private static final float HINGE_CLOSED_MAX_DEGREES = 30f;
     private static final long HINGE_TIMEOUT_MS = 500;
     private static final long POLL_INTERVAL_MS = 100;

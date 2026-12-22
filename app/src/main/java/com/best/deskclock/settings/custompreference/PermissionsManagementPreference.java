@@ -147,7 +147,8 @@ public class PermissionsManagementPreference extends Preference {
     }
 
     private void setAdviceText() {
-        if (isDNDPermissionPreference() || isCoverScreenPermissionPreference()
+        if (isDNDPermissionPreference()
+            || isCoverScreenPermissionPreference()
             || isMotorolaCoverScreenAccessPreference()) {
             mBinding.requirementAdvice.setText(getContext().getString(R.string.permission_optional));
             mBinding.requirementAdvice.setTextColor(MaterialColors.getColor(getContext(), android.R.attr.textColorPrimary, Color.BLACK));
