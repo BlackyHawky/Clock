@@ -50,6 +50,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Motorola's list of apps allowed on the cover screen -->
+        <intent>
+            <action android:name="com.motorola.intent.action.MANAGE_APP_CLI_ACCESSES" />
+        </intent>
     </queries>
 
     <application

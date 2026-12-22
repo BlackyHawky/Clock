@@ -9,6 +9,7 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_COVER_SCREEN_PERMI
 import static com.best.deskclock.settings.PreferencesKeys.KEY_DND_PERMISSION;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_IGNORE_BATTERY_OPTIMIZATIONS;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_MOTOROLA_COVER_SCREEN_ACCESS;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_NOTIFICATION_PERMISSION;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SHOW_LOCKSCREEN_PERMISSION;
 
@@ -28,6 +29,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
 import com.best.deskclock.R;
+import com.best.deskclock.alarms.CoverScreenAlarmLauncher;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.SettingsPreferencePermissionBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -83,6 +85,9 @@ public class PermissionsManagementPreference extends Preference {
                 setStatusText(PermissionUtils.areFullScreenNotificationsEnabled(getContext()));
             } else if (isCoverScreenPermissionPreference()) {
                 setStatusText(PermissionUtils.canDrawOverlays(getContext()));
+            } else if (isMotorolaCoverScreenAccessPreference()) {
+                // The cover display is only listed when the app is allowed on it.
+                setStatusText(CoverScreenAlarmLauncher.hasBuiltInSecondDisplay(getContext()));
             }
 
             mBinding.statusState.setVisibility(VISIBLE);
@@ -142,7 +147,9 @@ public class PermissionsManagementPreference extends Preference {
     }
 
     private void setAdviceText() {
-        if (isDNDPermissionPreference() || isCoverScreenPermissionPreference()) {
+        if (isDNDPermissionPreference()
+            || isCoverScreenPermissionPreference()
+            || isMotorolaCoverScreenAccessPreference()) {
             mBinding.requirementAdvice.setText(getContext().getString(R.string.permission_optional));
             mBinding.requirementAdvice.setTextColor(MaterialColors.getColor(getContext(), android.R.attr.textColorPrimary, Color.BLACK));
         } else {
@@ -192,6 +199,14 @@ public class PermissionsManagementPreference extends Preference {
     }
 
     /**
+     * @return {@code true} if the current preference is related to the Motorola setting that allows
+     * the app on the cover screen; {@code false} otherwise.
+     */
+    private boolean isMotorolaCoverScreenAccessPreference() {
+        return getKey().equals(KEY_MOTOROLA_COVER_SCREEN_ACCESS);
+    }
+
+    /**
      * @return {@code true} if the current preference is related to the "Show lockscreen" permission
      * for MIUI devices; {@code false} otherwise.
      */
@@ -227,6 +242,10 @@ public class PermissionsManagementPreference extends Preference {
             iconId = R.drawable.ic_devices_fold;
             titleId = R.string.cover_screen_dialog_title;
             messageId = R.string.cover_screen_dialog_text;
+        } else if (isMotorolaCoverScreenAccessPreference()) {
+            iconId = R.drawable.ic_devices_fold;
+            titleId = R.string.motorola_cover_screen_access_dialog_title;
+            messageId = R.string.motorola_cover_screen_access_dialog_text;
         } else {
             iconId = R.drawable.ic_screen_lock;
             titleId = R.string.show_lockscreen_dialog_title;

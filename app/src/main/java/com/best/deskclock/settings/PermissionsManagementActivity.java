@@ -16,6 +16,7 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_ENABLE_FOREGROUND_
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ESSENTIAL_PERMISSIONS_GRANTED;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_IGNORE_BATTERY_OPTIMIZATIONS;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_MOTOROLA_COVER_SCREEN_ACCESS;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_NOTIFICATION_PERMISSION;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SHOW_LOCKSCREEN_PERMISSION;
 
@@ -88,7 +89,8 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             KEY_NOTIFICATION_PERMISSION,
             KEY_FULL_SCREEN_NOTIFICATION_PERMISSION,
             KEY_DND_PERMISSION,
-            KEY_COVER_SCREEN_PERMISSION
+            KEY_COVER_SCREEN_PERMISSION,
+            KEY_MOTOROLA_COVER_SCREEN_ACCESS
         };
 
         PermissionsManagementPreference mIgnoreBatteryOptimizationsPref;
@@ -97,6 +99,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         PermissionsManagementPreference mShowLockScreenPref;
         PermissionsManagementPreference mDNDPermissionPref;
         PermissionsManagementPreference mCoverScreenPermissionPref;
+        PermissionsManagementPreference mMotorolaCoverScreenAccessPref;
         SwitchPreferenceCompat mEnableForegroundServicePref;
 
         @Override
@@ -116,6 +119,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             mShowLockScreenPref = findPreference(KEY_SHOW_LOCKSCREEN_PERMISSION);
             mDNDPermissionPref = findPreference(KEY_DND_PERMISSION);
             mCoverScreenPermissionPref = findPreference(KEY_COVER_SCREEN_PERMISSION);
+            mMotorolaCoverScreenAccessPref = findPreference(KEY_MOTOROLA_COVER_SCREEN_ACCESS);
             mEnableForegroundServicePref = findPreference(KEY_ENABLE_FOREGROUND_SERVICE);
 
             if (savedInstanceState != null) {
@@ -160,6 +164,9 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
 
                     case KEY_COVER_SCREEN_PERMISSION ->
                         displayRevocationDialog(KEY_COVER_SCREEN_PERMISSION, getOverlaySettingsIntent());
+
+                    case KEY_MOTOROLA_COVER_SCREEN_ACCESS ->
+                        displayRevocationDialog(KEY_MOTOROLA_COVER_SCREEN_ACCESS, getMotorolaCoverScreenAccessIntent());
                 }
             }
 
@@ -204,6 +211,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                 case KEY_SHOW_LOCKSCREEN_PERMISSION -> grantShowOnLockScreenPermissionXiaomi();
                 case KEY_DND_PERMISSION -> grantOrRevokeDNDPermission();
                 case KEY_COVER_SCREEN_PERMISSION -> grantOrRevokeCoverScreenPermission();
+                case KEY_MOTOROLA_COVER_SCREEN_ACCESS -> grantOrRevokeMotorolaCoverScreenAccess();
             }
 
             return true;
@@ -229,6 +237,9 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
 
             mCoverScreenPermissionPref.setVisible(isCoverScreenPermissionRelevant());
             mCoverScreenPermissionPref.setOnPreferenceClickListener(this);
+
+            mMotorolaCoverScreenAccessPref.setVisible(getMotorolaCoverScreenAccessIntent() != null);
+            mMotorolaCoverScreenAccessPref.setOnPreferenceClickListener(this);
 
             mEnableForegroundServicePref.setOnPreferenceChangeListener(this);
 
@@ -402,6 +413,29 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             return new Intent(ACTION_MANAGE_OVERLAY_PERMISSION)
                 .setData(Uri.fromParts("package", requireContext().getPackageName(), null))
                 .addFlags(FLAG_ACTIVITY_NEW_TASK);
+        }
+
+        /**
+         * Allow or disallow the app on the cover screen in the Motorola settings. Without it, the app
+         * can't see the cover screen, so the alarm screen can't be shown there.
+         */
+        private void grantOrRevokeMotorolaCoverScreenAccess() {
+            final Intent intent = getMotorolaCoverScreenAccessIntent();
+            if (intent == null) {
+                return;
+            }
+
+            if (CoverScreenAlarmLauncher.hasBuiltInSecondDisplay(requireContext())) {
+                displayRevocationDialog(KEY_MOTOROLA_COVER_SCREEN_ACCESS, intent);
+            } else {
+                startActivity(intent);
+            }
+        }
+
+        @Nullable
+        private Intent getMotorolaCoverScreenAccessIntent() {
+            final Intent intent = CoverScreenAlarmLauncher.getMotorolaCoverScreenAccessIntent(requireContext());
+            return intent == null ? null : intent.addFlags(FLAG_ACTIVITY_NEW_TASK);
         }
 
         /**
