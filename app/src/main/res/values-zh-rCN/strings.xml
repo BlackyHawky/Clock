@@ -215,13 +215,13 @@
     <string name="stopwatch_channel">秒表</string>
     <string name="timer_channel">定时器</string>
     <string name="auto_silence_end_of_ringtone">铃声结束</string>
-    <string name="permission_requirement_title">必要： </string>
+    <string name="permission_requirement_title">必要：</string>
     <string name="permission_highly_recommended">强烈推荐</string>
     <string name="ignore_battery_optimizations_dialog_title">电池优化</string>
     <string name="first_launch_button_later">稍后</string>
     <string name="first_launch_button_now">现在</string>
     <string name="first_launch_main_feature_title">主要功能</string>
-    <string name="app_slogan">基于 AOSP 的 100% FOSS 时钟</string>
+    <string name="app_slogan">100% FOSS 时钟，基于 AOSP DeskClock</string>
     <string name="permission_dialog_revoke_title">撤销访问权限</string>
     <string name="selected">已选择</string>
     <string name="more_options">更多选项</string>
@@ -245,7 +245,7 @@
     <string name="material_time_picker_style_title">时间选择器样式</string>
     <string name="timer_label_box_title">定时器标签</string>
     <string name="whats_new_title">更新日志</string>
-    <string name="first_launch_important_info_message">为了确保应用程序正常工作，&lt;b&gt;必须更改某些设备设置：&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;电池优化；&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;通知；&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;根据设备的 Android 版本，其中一些设置已经过优化（例如通知）。&lt;/i&gt; &lt;br&gt; &lt;br&gt; 您可以现在或以后在权限管理设置中更改它们：</string>
+    <string name="first_launch_important_info_message">为了确保应用程序正常工作，&lt;b&gt;必须更改某些设备设置：&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;电池优化；&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;通知；&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;根据设备的 Android 版本，其中一些设置已经过优化（例如通知）。&lt;/i&gt; &lt;br&gt; &lt;br&gt; 您可以现在或以后在“权限管理”设置中更改它们。</string>
     <string name="first_launch_main_feature_link">…还有更多！</string>
     <string name="screensaver_italic_date_title">日期（斜体）</string>
     <string name="background_color_title">背景颜色</string>
@@ -314,7 +314,7 @@
     <string name="ignore_battery_optimizations_title">忽略电池优化</string>
     <string name="permission_denied">已拒绝</string>
     <string name="revoke_permission_dialog_message">确定要撤销此权限吗？</string>
-    <string name="permission_status_title">状态： </string>
+    <string name="permission_status_title">状态：</string>
     <string name="permission_granted">已授予</string>
     <string name="snooze_button_color">“暂停”按钮的颜色</string>
     <string name="dismiss_button_color">“关闭”按钮的颜色</string>
@@ -747,7 +747,7 @@
     <string name="display_compact_timers_summary">节省屏幕空间，但最多显示 3 个按钮。\n\n如果为显示自定义时间按钮而隐藏了“播放/暂停”按钮，点击倒计时即可暂停</string>
     <string name="display_timer_delete_button_title">在定时器卡片上显示“删除”按钮</string>
     <string name="permission_optional">可选</string>
-    <string name="dnd_permission_title">勿扰模式</string>
+    <string name="dnd_permission_title">禁用勿扰模式</string>
     <string name="dnd_dialog_title">勿扰模式</string>
     <string name="dnd_dialog_text">此权限允许应用在闹钟响起时自动关闭勿扰模式。\n\n我们建议启用此功能，以免您醒来后错过重要来电或消息。</string>
     <string name="slide_zone_height_title">滑动区高度</string>
@@ -769,4 +769,9 @@
     <string name="description_time_zone_icon">时区</string>
     <string name="metric_notifications_title">启用公制样式通知</string>
     <string name="status_icons_to_display_title">在闹钟卡片上显示的状态图标</string>
+    <string name="search_timer_title">搜索定时器</string>
+    <string name="enable_timer_sorting_by_category_title">按类别排序定时器</string>
+    <string name="display_active_timer_badge_title">当定时器处于活动状态时显示状态标记</string>
+    <string name="delete_timers_with_category_title">删除类别时一并删除定时器</string>
+    <string name="delete_timers_with_category_summary">如果禁用，定时器将移动到默认类别</string>
 </resources>
