@@ -230,9 +230,7 @@ public class RingtoneUtils {
                     }
                 }
 
-                Uri stableUri = uri.buildUpon().clearQuery().build();
-                String safeUriId = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
-                File expectedLocalCopy = new File(storageContext.getFilesDir(), FILE_SYSTEM_RINGTONE + safeUriId);
+                File expectedLocalCopy = FileUtils.getLocalRingtoneFile(storageContext, uri);
 
                 if (expectedLocalCopy.exists() && expectedLocalCopy.length() > 0) {
                     LogUtils.d("Direct Boot: Using local copied ringtone: " + expectedLocalCopy.getName());
@@ -388,10 +386,7 @@ public class RingtoneUtils {
         }
 
         // File name
-        Uri stableUri = uri.buildUpon().clearQuery().build();
-        String safeTitle = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
-        String filename = FILE_SYSTEM_RINGTONE + safeTitle;
-        File destFile = new File(safeContext.getFilesDir(), filename);
+        File destFile = FileUtils.getLocalRingtoneFile(safeContext, uri);
 
         // Stop if the copy already exists
         if (destFile.exists() && destFile.length() > 0) {
@@ -552,14 +547,14 @@ public class RingtoneUtils {
      * @return Uri of the ringtone to play when the user is in a telephone call
      */
     public static Uri getInCallRingtoneUri(@NonNull Context context) {
-        return getResourceUri(context, R.raw.alarm_expire);
+        return getResourceUri(context, R.raw.default_app_ringtone);
     }
 
     /**
      * @return Uri of the ringtone to play when the chosen ringtone fails to play
      */
     public static Uri getFallbackRingtoneUri(@NonNull Context context) {
-        return getResourceUri(context, R.raw.alarm_expire);
+        return getResourceUri(context, R.raw.default_app_ringtone);
     }
 
     /**

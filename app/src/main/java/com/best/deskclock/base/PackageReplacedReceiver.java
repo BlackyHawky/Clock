@@ -10,6 +10,7 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_FEATURES_TO_
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SCREENSAVER_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_FEATURES_TO_DISPLAY;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_RINGTONE;
 
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
@@ -17,16 +18,21 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.PowerManager;
 
 import androidx.annotation.NonNull;
 
+import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmStateManager;
+import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.settings.PreferencesKeys;
+import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 
+import java.io.File;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -81,6 +87,9 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
 
                 // Update all the "per timer" keys stored in SharedPreferences
                 updatePerTimerKeys(prefs);
+
+                // Update the default timer ringtone
+                migrateDefaultTimerRingtone(appContext, prefs);
             } finally {
                 result.finish();
 
@@ -95,6 +104,8 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
 
     @SuppressLint("ApplySharedPref")
     private void updateTimerKeys(@NonNull SharedPreferences prefs) {
+        LogUtils.i("PackageReplacedReceiver - Update timer keys started");
+
         SharedPreferences.Editor editor = prefs.edit();
         Map<String, ?> allEntries = prefs.getAll();
         boolean hasChanges = false;
@@ -130,11 +141,15 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
         if (hasChanges) {
             editor.commit();
             LogUtils.i("PackageReplacedReceiver - Timer keys cleaned up successfully");
+        } else {
+            LogUtils.i("PackageReplacedReceiver - Timer key have already been changed");
         }
     }
 
     @SuppressLint("ApplySharedPref")
     private void migrateBlurSettings(@NonNull SharedPreferences prefs) {
+        LogUtils.i("PackageReplacedReceiver - Migration of blur settings started");
+
         SharedPreferences.Editor editor = prefs.edit();
         boolean hasChanges = false;
 
@@ -171,11 +186,15 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
         if (hasChanges) {
             editor.commit();
             LogUtils.i("PackageReplacedReceiver - Blur settings migrated successfully");
+        } else {
+            LogUtils.i("PackageReplacedReceiver - Migration of blur settings have already been changed");
         }
     }
 
     @SuppressLint("ApplySharedPref")
     private void migrateAlarmBackgroundColor(@NonNull SharedPreferences prefs) {
+        LogUtils.i("PackageReplacedReceiver - Migration of alarm background color started");
+
         String key = KEY_ALARM_BACKGROUND_COLOR;
 
         if (prefs.contains(key)) {
@@ -188,12 +207,16 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
                 editor.commit();
 
                 LogUtils.i("PackageReplacedReceiver - Alarm background color setting migrated successfully");
+            } else {
+                LogUtils.i("PackageReplacedReceiver - Migration of alarm background have already been changed");
             }
         }
     }
 
     @SuppressLint("ApplySharedPref")
     private void updatePerAlarmKeys(@NonNull SharedPreferences prefs) {
+        LogUtils.i("PackageReplacedReceiver - Update \"Per alarm\" settings started");
+
         SharedPreferences.Editor editor = prefs.edit();
         boolean hasChanges = false;
 
@@ -214,11 +237,15 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
             editor.putStringSet(KEY_ALARM_FEATURES_TO_DISPLAY, currentFeatures);
             editor.commit();
             LogUtils.i("PackageReplacedReceiver - Per alarm keys migrated and cleaned up successfully");
+        } else {
+            LogUtils.i("PackageReplacedReceiver - Update \"Per alarm\" settings have already been changed");
         }
     }
 
     @SuppressLint("ApplySharedPref")
     private void updatePerTimerKeys(@NonNull SharedPreferences prefs) {
+        LogUtils.i("PackageReplacedReceiver - Update \"Per timer\" settings started");
+
         SharedPreferences.Editor editor = prefs.edit();
         boolean hasChanges = false;
 
@@ -234,11 +261,14 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
             editor.putStringSet(KEY_TIMER_FEATURES_TO_DISPLAY, currentFeatures);
             editor.commit();
             LogUtils.i("PackageReplacedReceiver - Per timer keys migrated and cleaned up successfully");
+        } else {
+            LogUtils.i("PackageReplacedReceiver - Update \"Per timer\" settings have already been changed");
         }
     }
 
     private boolean migrateAndRemoveOldKey(SharedPreferences prefs, SharedPreferences.Editor editor,
                                            Set<String> newFeaturesSet, String oldKey, String newValueConstant) {
+
         if (prefs.contains(oldKey)) {
             boolean wasEnabled = prefs.getBoolean(oldKey, true);
             if (!wasEnabled) {
@@ -251,4 +281,41 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
 
         return false;
     }
+
+    @SuppressLint("ApplySharedPref")
+    private void migrateDefaultTimerRingtone(@NonNull Context context, @NonNull SharedPreferences prefs) {
+        LogUtils.i("PackageReplacedReceiver - Migration of timer ringtone started");
+
+        // Old URIs of the Release and Nightly versions
+        final Uri oldReleaseUri = Uri.parse("android.resource://" + context.getPackageName() + "/2131886081");
+
+        // Corresponding older local copies
+        final File oldReleaseFile = FileUtils.getLocalRingtoneFile(context, oldReleaseUri);
+
+        // All legacy URIs to be migrated
+        final Set<String> oldUris = new HashSet<>();
+        oldUris.add(oldReleaseUri.toString());
+        oldUris.add(Uri.fromFile(oldReleaseFile).toString());
+
+        // New ringtone
+        final Uri newUri = RingtoneUtils.getResourceUri(context, R.raw.default_app_ringtone);
+
+        // Migration of the general timer ringtone
+        final Uri defaultRingtone = SettingsDAO.getTimerRingtoneUri(prefs, null);
+
+        if (defaultRingtone != null && oldUris.contains(defaultRingtone.toString())) {
+            prefs.edit().putString(KEY_TIMER_RINGTONE, newUri.toString()).commit();
+        }
+
+        // Migration of individual timer ringtones
+        if (DataModel.getDataModel().migrateDefaultTimerRingtone(oldUris, newUri)) {
+            LogUtils.i("PackageReplacedReceiver - Individual timer ringtones migrated successfully");
+        }
+
+        // Delete old local copies
+        FileUtils.clearFile(oldReleaseFile.getAbsolutePath());
+
+        LogUtils.i("PackageReplacedReceiver - Default timer ringtone migrated successfully");
+    }
+
 }

@@ -9,8 +9,10 @@ package com.best.deskclock.data;
 import static com.best.deskclock.data.Timer.State.RESET;
 import static com.best.deskclock.settings.PreferencesKeys.*;
 
+import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -70,7 +72,7 @@ final class TimerDAO {
 
                 String uriString = prefs.getString(TIMER_RINGTONE + id, null);
 
-                if (uriString == null || uriString.isEmpty() || uriString.equals("null")) {
+                if (TextUtils.isEmpty(uriString) || uriString.equals("null")) {
                     uriString = ringtoneFallback.toString();
                 }
 
@@ -218,7 +220,32 @@ final class TimerDAO {
         editor.apply();
     }
 
+    /**
+     * Update the default timer ringtone.
+     * This is only necessary when updating the app to version 2.42.
+     */
+    @SuppressLint("ApplySharedPref")
+    static boolean migrateDefaultTimerRingtone(@NonNull SharedPreferences prefs, @NonNull Set<String> oldUris, @NonNull Uri newUri) {
+        Set<String> timerIds = new HashSet<>(prefs.getStringSet(TIMER_IDS, Collections.emptySet()));
+
+        SharedPreferences.Editor editor = prefs.edit();
+        boolean changed = false;
+
+        for (String timerId : timerIds) {
+            String key = TIMER_RINGTONE + timerId;
+            String storedUri = prefs.getString(key, null);
+
+            if (oldUris.contains(storedUri)) {
+                editor.putString(key, newUri.toString());
+                changed = true;
+            }
+        }
+
+        return !changed || editor.commit();
+    }
+
     private static Set<String> getTimerIds(@NonNull SharedPreferences prefs) {
         return prefs.getStringSet(TIMER_IDS, Collections.emptySet());
     }
+
 }

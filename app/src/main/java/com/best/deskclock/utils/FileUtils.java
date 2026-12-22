@@ -244,6 +244,25 @@ public class FileUtils {
     }
 
     /**
+     * Returns the file used to store a local copy of the specified ringtone in device-protected storage,
+     * making it accessible before the user unlocks the device.
+     *
+     * @param context the context used to access device-protected storage
+     * @param uri the ringtone URI used to generate the file name
+     * @return the file corresponding to the ringtone's local copy
+     */
+    @NonNull
+    public static File getLocalRingtoneFile(@NonNull Context context, @NonNull Uri uri) {
+        Context safeContext = Utils.getSafeStorageContext(context);
+
+        Uri stableUri = uri.buildUpon().clearQuery().build();
+        String safeTitle = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
+        String filename = FILE_SYSTEM_RINGTONE + safeTitle;
+
+        return new File(safeContext.getFilesDir(), filename);
+    }
+
+    /**
      * Returns the corresponding preference key for a given custom file (font or background image).
      *
      * @param fileName The name of the file to check.
