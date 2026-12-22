@@ -83,7 +83,7 @@ public final class TimerKlaxon {
         Uri uri = timer.getRingtoneUri();
 
         if (uri == null) {
-            uri = RingtoneUtils.getResourceUri(appContext, R.raw.timer_expire);
+            uri = RingtoneUtils.getResourceUri(appContext, R.raw.default_app_ringtone);
         }
 
         // Look up user-selected timer ringtone.
@@ -106,6 +106,8 @@ public final class TimerKlaxon {
                 instance.getAsyncRingtonePlayer().play(uri, crescendoDuration);
             }
         }
+
+        LogUtils.i("TimerKlaxon URI: " + uri);
 
         instance.mCurrentRingtoneUri = uri;
 

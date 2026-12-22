@@ -357,7 +357,7 @@ public class BackupAndRestoreManager {
             if (isRingtoneKey(key)) {
                 if (!isRingtoneAvailable(context, value)) {
                     if (KEY_TIMER_RINGTONE.equals(key) || key.startsWith(TIMER_RINGTONE)) {
-                        editor.putString(key, RingtoneUtils.getResourceUri(context, R.raw.timer_expire).toString());
+                        editor.putString(key, RingtoneUtils.getResourceUri(context, R.raw.default_app_ringtone).toString());
                     } else if (KEY_DEFAULT_ALARM_RINGTONE.equals(key)) {
                         editor.putString(key, RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString());
                     }

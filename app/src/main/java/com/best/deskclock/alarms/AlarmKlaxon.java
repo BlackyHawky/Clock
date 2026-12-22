@@ -103,7 +103,9 @@ public final class AlarmKlaxon {
         AlarmKlaxon instance = getInstance();
         boolean isRingtoneSilent = RingtoneUtils.RINGTONE_SILENT.equals(alarmInstance.mRingtone);
 
-        if (!isRingtoneSilent) {
+        if (isRingtoneSilent) {
+            LogUtils.i("Playing silent ringtone for alarm");
+        } else {
             // Crescendo duration always in milliseconds
             final int crescendoDuration = (int) (alarmInstance.mCrescendoDuration * DateUtils.SECOND_IN_MILLIS);
             if (DeviceUtils.isUserUnlocked(appContext) && config.isAdvancedAudio) {
@@ -128,6 +130,8 @@ public final class AlarmKlaxon {
 
                 instance.getAsyncRingtonePlayer().play(alarmInstance.mRingtone, crescendoDuration);
             }
+
+            LogUtils.i("AlarmKlaxon URI: " + alarmInstance.mRingtone);
         }
 
         if (alarmInstance.mVibrate) {

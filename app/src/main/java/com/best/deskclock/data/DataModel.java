@@ -40,6 +40,7 @@ import java.util.Calendar;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * All application-wide data is accessible through this singleton.
@@ -802,6 +803,15 @@ public final class DataModel {
     public String getRingtoneTitle(@NonNull Uri uri) {
         enforceMainLooper();
         return mRingtoneModel.getRingtoneTitle(uri);
+    }
+
+    /**
+     * Update the default timer ringtone.
+     * This is only necessary when updating the app to version 2.42.
+     */
+    public boolean migrateDefaultTimerRingtone(@NonNull Set<String> oldUris, @NonNull Uri newUri) {
+        enforceNotMainLooper();
+        return mTimerModel.migrateDefaultTimerRingtone(oldUris, newUri);
     }
 
     /**
