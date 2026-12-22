@@ -71,6 +71,11 @@ public class RingtoneUtils {
     public static final float IN_CALL_VOLUME = 0.14f;
 
     /**
+     * {@link Uri} signifying the default alarm ringtone set in the device settings.
+     */
+    public static final Uri DEFAULT_ALARM_RINGTONE_URI = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+
+    /**
      * {@link Uri} signifying the "silent" ringtone.
      */
     public static final Uri RINGTONE_SILENT = Uri.EMPTY;
@@ -131,7 +136,7 @@ public class RingtoneUtils {
      * {@code false} otherwise.
      */
     public static boolean isRingtoneUriReadable(@NonNull Context context, @NonNull Uri uri) {
-        if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(uri)) {
+        if (DEFAULT_ALARM_RINGTONE_URI.equals(uri)) {
             uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
         }
 
@@ -218,16 +223,14 @@ public class RingtoneUtils {
                 player.reset();
 
                 // If it is the default URI, resolve its real URI
-                if (Objects.equals(uri, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))) {
+                if (Objects.equals(uri, DEFAULT_ALARM_RINGTONE_URI)) {
                     Uri actualUri = RingtoneManager.getActualDefaultRingtoneUri(storageContext, RingtoneManager.TYPE_ALARM);
                     if (actualUri != null) {
                         uri = actualUri;
                     }
                 }
 
-                Uri stableUri = uri.buildUpon().clearQuery().build();
-                String safeUriId = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
-                File expectedLocalCopy = new File(storageContext.getFilesDir(), FILE_SYSTEM_RINGTONE + safeUriId);
+                File expectedLocalCopy = FileUtils.getLocalRingtoneFile(storageContext, uri);
 
                 if (expectedLocalCopy.exists() && expectedLocalCopy.length() > 0) {
                     LogUtils.d("Direct Boot: Using local copied ringtone: " + expectedLocalCopy.getName());
@@ -255,7 +258,7 @@ public class RingtoneUtils {
      * @return the duration of the ringtone.
      */
     public static int getRingtoneDuration(@NonNull Context context, @NonNull Uri ringtoneUri) {
-        MediaPlayer player = createPreparedMediaPlayer(context, ringtoneUri, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+        MediaPlayer player = createPreparedMediaPlayer(context, ringtoneUri, DEFAULT_ALARM_RINGTONE_URI);
 
         if (player == null) {
             return 0;
@@ -295,7 +298,7 @@ public class RingtoneUtils {
         }
 
         LogUtils.w("Random: No system ringtones and no local copies found. Falling back to default URI");
-        return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        return DEFAULT_ALARM_RINGTONE_URI;
     }
 
     @NonNull
@@ -352,7 +355,7 @@ public class RingtoneUtils {
         }
 
         if (uris.isEmpty()) {
-            return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            return DEFAULT_ALARM_RINGTONE_URI;
         }
 
         return uris.get(new Random().nextInt(uris.size()));
@@ -375,7 +378,7 @@ public class RingtoneUtils {
         Context safeContext = Utils.getSafeStorageContext(context);
 
         // If it is the default URI, resolve its real URI before copying
-        if (Objects.equals(uri, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))) {
+        if (Objects.equals(uri, DEFAULT_ALARM_RINGTONE_URI)) {
             Uri actualUri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
             if (actualUri != null) {
                 uri = actualUri;
@@ -383,10 +386,7 @@ public class RingtoneUtils {
         }
 
         // File name
-        Uri stableUri = uri.buildUpon().clearQuery().build();
-        String safeTitle = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
-        String filename = FILE_SYSTEM_RINGTONE + safeTitle;
-        File destFile = new File(safeContext.getFilesDir(), filename);
+        File destFile = FileUtils.getLocalRingtoneFile(safeContext, uri);
 
         // Stop if the copy already exists
         if (destFile.exists() && destFile.length() > 0) {
@@ -457,7 +457,7 @@ public class RingtoneUtils {
         Set<Uri> urisToProcess = new HashSet<>();
         boolean needsAllSystemRingtones = false;
 
-        urisToProcess.add(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+        urisToProcess.add(DEFAULT_ALARM_RINGTONE_URI);
 
         List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
         for (Alarm alarm : alarms) {
@@ -547,14 +547,14 @@ public class RingtoneUtils {
      * @return Uri of the ringtone to play when the user is in a telephone call
      */
     public static Uri getInCallRingtoneUri(@NonNull Context context) {
-        return getResourceUri(context, R.raw.alarm_expire);
+        return getResourceUri(context, R.raw.default_app_ringtone);
     }
 
     /**
      * @return Uri of the ringtone to play when the chosen ringtone fails to play
      */
     public static Uri getFallbackRingtoneUri(@NonNull Context context) {
-        return getResourceUri(context, R.raw.alarm_expire);
+        return getResourceUri(context, R.raw.default_app_ringtone);
     }
 
     /**

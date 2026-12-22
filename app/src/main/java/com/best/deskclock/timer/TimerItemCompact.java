@@ -3,6 +3,7 @@
 package com.best.deskclock.timer;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.TextView;
@@ -71,7 +72,7 @@ public class TimerItemCompact extends BaseTimerItem {
 
     @Override
     protected void onTimerTopUpdated() {
-        if (mIsIndicatorStateDisplayed || !mLastLabel.isEmpty()) {
+        if (!TextUtils.isEmpty(mLastLabel) || mIsIndicatorStateDisplayed || mIsDeleteButtonDisplayed) {
             mBinding.timerTop.setVisibility(VISIBLE);
         } else {
             mBinding.timerTop.setVisibility(GONE);

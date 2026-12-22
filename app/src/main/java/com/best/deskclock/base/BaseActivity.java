@@ -2,12 +2,14 @@
 
 package com.best.deskclock.base;
 
+import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.*;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 
 import com.best.deskclock.DeskClock;
@@ -87,6 +90,14 @@ public class BaseActivity extends AppCompatActivity {
     private boolean mIsCardBorderDisplayed;
     private boolean mIsAmoled;
     private boolean mIsFadeTransitionEnabled;
+    private float mSmallRadius;
+    private float mLargeRadius;
+    private int mSurfaceBackgroundColor;
+    private int mDayBackgroundColor;
+    private int mNightBackgroundColor;
+    private ColorStateList mRippleColorPrimary;
+    private int mStrokeWidth;
+    private int mStrokeColor;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -105,6 +116,16 @@ public class BaseActivity extends AppCompatActivity {
         mIsCardBorderDisplayed = SettingsDAO.isCardBorderDisplayed(mPrefs);
         mIsAmoled = SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE);
         mIsFadeTransitionEnabled = SettingsDAO.isFadeTransitionEnabled(mPrefs);
+        mSmallRadius = dpToPx(4, mDisplayMetrics);
+        mLargeRadius = dpToPx(18, mDisplayMetrics);
+        mSurfaceBackgroundColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.BLACK);
+        mDayBackgroundColor = MaterialColors.getColor(this, android.R.attr.colorBackground, Color.BLACK);
+        mNightBackgroundColor = Color.BLACK;
+        mRippleColorPrimary = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ripple_color_primary));
+        mStrokeWidth = (int) dpToPx(2, mDisplayMetrics);
+        mStrokeColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+
+        applyLanguage();
 
         ThemeUtils.setActivityFadeTransitions(this, mIsFadeTransitionEnabled);
 
@@ -139,6 +160,17 @@ public class BaseActivity extends AppCompatActivity {
         unregisterThemeListener();
 
         super.onDestroy();
+    }
+
+    private void applyLanguage() {
+        final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
+        final String appLanguage = AppCompatDelegate.getApplicationLocales().toLanguageTags();
+
+        final String expectedLanguage = DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode) ? "" : languageCode;
+
+        if (!appLanguage.equals(expectedLanguage)) {
+            Utils.applyAppLanguage(languageCode, false);
+        }
     }
 
     /**
@@ -451,7 +483,15 @@ public class BaseActivity extends AppCompatActivity {
         return new UiConfig.CardStyle(
             mIsCardBackgroundDisplayed,
             mIsCardBorderDisplayed,
-            mIsAmoled
+            mIsAmoled,
+            mSmallRadius,
+            mLargeRadius,
+            mSurfaceBackgroundColor,
+            mDayBackgroundColor,
+            mNightBackgroundColor,
+            mRippleColorPrimary,
+            mStrokeWidth,
+            mStrokeColor
         );
     }
 

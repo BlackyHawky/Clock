@@ -14,7 +14,6 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -35,10 +34,12 @@ import com.best.deskclock.utils.RingtoneUtils;
 
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TimeZone;
 
 public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
@@ -404,7 +405,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         if (c.isNull(RINGTONE_INDEX)) {
             // Should we be saving this with the current ringtone or leave it null
             // so it changes when user changes default ringtone?
-            alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            alert = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI;
         } else {
             alert = Uri.parse(c.getString(RINGTONE_INDEX));
         }
@@ -673,6 +674,26 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
 
         id = getId(uri);
         return this;
+    }
+
+    /**
+     * @return a set of labels for the synchronized alarms.
+     */
+    @NonNull
+    public static Set<String> getSyncedLabels(@NonNull ContentResolver resolver) {
+        Set<String> labels = new HashSet<>();
+
+        try (Cursor cursor = resolver.query(ClockProvider.SYNCED_LABELS_URI, null, null, null, null)) {
+            if (cursor != null) {
+                int index = cursor.getColumnIndexOrThrow(ClockContract.AlarmsColumns.LABEL);
+
+                while (cursor.moveToNext()) {
+                    labels.add(cursor.getString(index));
+                }
+            }
+        }
+
+        return labels;
     }
 
     /**

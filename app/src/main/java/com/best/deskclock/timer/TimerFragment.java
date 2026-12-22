@@ -191,7 +191,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     private final TabLayout.OnTabSelectedListener mTimerTabListener = new TabLayout.OnTabSelectedListener() {
         @Override
         public void onTabSelected(@NonNull TabLayout.Tab tab) {
-            CategoryUtils.updateTabTypeface(tab, getGeneralBoldTypeface(), getGeneralTypeface(), true);
+            CategoryUtils.updateTabTypeface(tab, getFontsConfig(), true);
 
             Object tag = tab.getTag();
             if (tag instanceof Long) {
@@ -228,7 +228,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         }
 
         @Override public void onTabUnselected(@NonNull TabLayout.Tab tab) {
-            CategoryUtils.updateTabTypeface(tab, getGeneralBoldTypeface(), getGeneralTypeface(), false);
+            CategoryUtils.updateTabTypeface(tab, getFontsConfig(), false);
         }
 
         @Override public void onTabReselected(@NonNull TabLayout.Tab tab) {
@@ -567,7 +567,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
                     if (mSettings.areTimersSortedByCategory && targetTimer != null
                         && CategoryUtils.isCategoryMissing(mCurrentCategoryId, targetTimer.getCategoryIds())) {
-                        CategoryUtils.selectTab(mBinding.timerCategoryTabs, targetTimer.getCategoryIds()[0]);
+                        CategoryUtils.selectTab(mBinding.timerCategoryTabs, getFontsConfig(), targetTimer.getCategoryIds()[0]);
                     }
                 } else {
                     showCreateTimerView(FAB_AND_BUTTONS_IMMEDIATE);
@@ -697,7 +697,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         if (mCurrentView == mBinding.timerContentView) {
             if (mSettings.areTimersSortedByCategory && mSettings.areCategoryNavigationButtonsDisplayed) {
                 CategoryUtils.configureCategoryNavigationButtons(
-                    requireContext(), left, right, mBinding.timerCategoryTabs, getGeneralTypeface(), getDisplayMetrics()
+                    requireContext(), left, right, mBinding.timerCategoryTabs, getFontsConfig(), getScreenConfig()
                 );
             } else {
                 left.setVisibility(INVISIBLE);
@@ -1161,7 +1161,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         }
 
         CategoryUtils.prepareCategoryTabsHeader(requireContext(), getParentFragmentManager(), mBinding.addCategoryButton,
-            mBinding.timerCategoryTabsContainer, mBinding.timerRecyclerView, getGeneralTypeface(), getDisplayMetrics(), true
+            mBinding.timerCategoryTabsContainer, mBinding.timerRecyclerView, getFontsConfig(), getScreenConfig(), true
         );
 
         Map<Long, String> categoriesMap = new LinkedHashMap<>();
@@ -1180,8 +1180,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         CategoryUtils.populateCategoryTabs(requireContext(), mBinding.timerCategoryTabs, mDefaultTabIndicator,
             mBinding.timerCategoryTabsContainer, mBinding.addCategoryButton, categoriesMap, mCurrentCategoryId, getCardStyleConfig(),
-            getGeneralBoldTypeface(), getGeneralTypeface(), getDisplayMetrics(), isLandscape() && !isTablet(),
-            getFabClearancePx(), mTimerTabListener
+            getScreenConfig(), getFontsConfig(), getFabClearancePx(), mTimerTabListener
         );
 
         updateCategoryBadges();
@@ -1260,7 +1259,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         CategoryUtils.updateCategoryBadges(
             mBinding.timerCategoryTabs,
-            getDisplayMetrics(),
+            getScreenConfig(),
             activeTimersCount,
             mSettings.isActiveTimerBadgeDisplayed
         );

@@ -25,6 +25,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -46,6 +47,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.SearchView;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.MenuProvider;
@@ -208,7 +210,15 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
         mCardStyleConfig = new UiConfig.CardStyle(
             SettingsDAO.isCardBackgroundDisplayed(mPrefs),
             SettingsDAO.isCardBorderDisplayed(mPrefs),
-            SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE)
+            SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE),
+            dpToPx(4, mDisplayMetrics),
+            dpToPx(18, mDisplayMetrics),
+            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, Color.BLACK),
+            MaterialColors.getColor(requireContext(), android.R.attr.colorBackground, Color.BLACK),
+            Color.BLACK,
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ripple_color_primary)),
+            (int) dpToPx(2, mDisplayMetrics),
+            MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
         );
 
         mToolbarPreviewIcon = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_preview);
@@ -453,18 +463,14 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     protected RecyclerView.Adapter<?> onCreateAdapter(@NonNull PreferenceScreen preferenceScreen) {
         final Context context = preferenceScreen.getContext();
 
-        final Drawable.ConstantState bgSingle = ThemeUtils.rippleDrawable(context,
-            ThemeUtils.expressiveCardBackground(context, mDisplayMetrics, mCardStyleConfig.isBackgroundDisplayed(),
-                mCardStyleConfig.isBorderDisplayed(), mCardStyleConfig.isAmoledDarkMode(), 0, 1)).getConstantState();
-        final Drawable.ConstantState bgTop = ThemeUtils.rippleDrawable(context,
-            ThemeUtils.expressiveCardBackground(context, mDisplayMetrics, mCardStyleConfig.isBackgroundDisplayed(),
-                mCardStyleConfig.isBorderDisplayed(), mCardStyleConfig.isAmoledDarkMode(), 0, 3)).getConstantState();
-        final Drawable.ConstantState bgMiddle = ThemeUtils.rippleDrawable(context,
-            ThemeUtils.expressiveCardBackground(context, mDisplayMetrics, mCardStyleConfig.isBackgroundDisplayed(),
-                mCardStyleConfig.isBorderDisplayed(), mCardStyleConfig.isAmoledDarkMode(), 1, 3)).getConstantState();
-        final Drawable.ConstantState bgBottom = ThemeUtils.rippleDrawable(context,
-            ThemeUtils.expressiveCardBackground(context, mDisplayMetrics, mCardStyleConfig.isBackgroundDisplayed(),
-                mCardStyleConfig.isBorderDisplayed(), mCardStyleConfig.isAmoledDarkMode(), 2, 3)).getConstantState();
+        final Drawable.ConstantState bgSingle = ThemeUtils.rippleDrawable(
+            ThemeUtils.expressiveCardBackground(context, mCardStyleConfig, 0, 1), mCardStyleConfig.rippleColorPrimary()).getConstantState();
+        final Drawable.ConstantState bgTop = ThemeUtils.rippleDrawable(
+            ThemeUtils.expressiveCardBackground(context, mCardStyleConfig, 0, 3), mCardStyleConfig.rippleColorPrimary()).getConstantState();
+        final Drawable.ConstantState bgMiddle = ThemeUtils.rippleDrawable(
+            ThemeUtils.expressiveCardBackground(context, mCardStyleConfig, 1, 3), mCardStyleConfig.rippleColorPrimary()).getConstantState();
+        final Drawable.ConstantState bgBottom = ThemeUtils.rippleDrawable(
+            ThemeUtils.expressiveCardBackground(context, mCardStyleConfig, 2, 3), mCardStyleConfig.rippleColorPrimary()).getConstantState();
 
         return new PreferenceGroupAdapter(preferenceScreen) {
             @Override

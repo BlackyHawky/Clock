@@ -98,30 +98,32 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         mWasSingleMode = settings.isSingleTimerMode;
         mWasSortedByCategory = settings.areTimersSortedByCategory;
 
-        mBgStandard = ThemeUtils.rippleDrawable(context, ThemeUtils.cardBackground(context, screen.metrics(),
-            cardStyle.isBackgroundDisplayed(), cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode())).getConstantState();
+        mBgStandard = ThemeUtils.rippleDrawable(ThemeUtils.cardBackground(context, cardStyle), cardStyle.rippleColorPrimary())
+            .getConstantState();
 
         if (!screen.isTablet()) {
             if (screen.isLandscape()) {
-                mBgStart = ThemeUtils.rippleDrawable(context,
-                    ThemeUtils.expressiveCardBackgroundForLandscape(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                        cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 0, 3)).getConstantState();
-                mBgMiddle = ThemeUtils.rippleDrawable(context,
-                    ThemeUtils.expressiveCardBackgroundForLandscape(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                        cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 1, 3)).getConstantState();
-                mBgEnd = ThemeUtils.rippleDrawable(context,
-                    ThemeUtils.expressiveCardBackgroundForLandscape(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                        cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 2, 3)).getConstantState();
+                mBgStart = ThemeUtils.rippleDrawable(
+                    ThemeUtils.expressiveCardBackgroundForLandscape(context, cardStyle, 0, 3), cardStyle.rippleColorPrimary()
+                ).getConstantState();
+                mBgMiddle = ThemeUtils.rippleDrawable(
+                    ThemeUtils.expressiveCardBackgroundForLandscape(context, cardStyle, 1, 3),
+                    cardStyle.rippleColorPrimary()
+                ).getConstantState();
+                mBgEnd = ThemeUtils.rippleDrawable(
+                    ThemeUtils.expressiveCardBackgroundForLandscape(context, cardStyle, 2, 3),
+                    cardStyle.rippleColorPrimary()
+                ).getConstantState();
             } else {
-                mBgStart = ThemeUtils.rippleDrawable(context,
-                    ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                        cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 0, 3)).getConstantState();
-                mBgMiddle = ThemeUtils.rippleDrawable(context,
-                    ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                        cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 1, 3)).getConstantState();
-                mBgEnd = ThemeUtils.rippleDrawable(context,
-                    ThemeUtils.expressiveCardBackground(context, screen.metrics(), cardStyle.isBackgroundDisplayed(),
-                        cardStyle.isBorderDisplayed(), cardStyle.isAmoledDarkMode(), 2, 3)).getConstantState();
+                mBgStart = ThemeUtils.rippleDrawable(
+                    ThemeUtils.expressiveCardBackground(context, cardStyle, 0, 3), cardStyle.rippleColorPrimary()
+                ).getConstantState();
+                mBgMiddle = ThemeUtils.rippleDrawable(
+                    ThemeUtils.expressiveCardBackground(context, cardStyle, 1, 3), cardStyle.rippleColorPrimary()
+                ).getConstantState();
+                mBgEnd = ThemeUtils.rippleDrawable(
+                    ThemeUtils.expressiveCardBackground(context, cardStyle, 2, 3), cardStyle.rippleColorPrimary()
+                ).getConstantState();
             }
         } else {
             mBgStart = mBgMiddle = mBgEnd = null;

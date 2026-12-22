@@ -59,7 +59,7 @@ public final class RingtonePreviewKlaxon {
 
     public static void start(@NonNull Uri uri, @NonNull Config config) {
         stop(config.isAdvancedAudioPlaybackEnabled());
-        LogUtils.i("RingtonePreviewKlaxon.start()");
+        LogUtils.i("RingtonePreviewKlaxon.start() with URI: " + uri);
 
         if (config.isAdvancedAudioPlaybackEnabled()) {
             getInstance().getRingtonePlayer(config.ringtonePlayerConfig()).play(uri, 0);
@@ -70,7 +70,7 @@ public final class RingtonePreviewKlaxon {
 
     public static void startPreviewOnlyFromSpeakers(@NonNull Uri uri) {
         stopPreviewFromSpeakers();
-        LogUtils.i("RingtonePreviewKlaxon.start()");
+        LogUtils.i("RingtonePreviewKlaxonOnlyFromSpeakers.start() with URI: " + uri);
         getInstance().getAsyncRingtonePlayer().play(uri, 0);
     }
 

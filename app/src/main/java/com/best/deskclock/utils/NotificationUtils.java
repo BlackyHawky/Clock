@@ -28,6 +28,7 @@ import com.best.deskclock.alarms.AlarmNotifications;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.provider.AlarmInstance;
 
+import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -229,8 +230,11 @@ public class NotificationUtils {
         final int skeletonResId = getSkeletonResId(is24HourFormat, instance);
         final String skeleton = localizedContext.getString(skeletonResId);
         final String pattern = DateFormat.getBestDateTimePattern(locale, skeleton);
+
         final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern, locale);
         simpleDateFormat.setTimeZone(instance.getTimeZone());
+        normalizeAmPm(simpleDateFormat);
+
         final String alarmTimeStr = simpleDateFormat.format(instance.getAlarmTime().getTime());
         final String formattedText = instance.mLabel.isEmpty() ? alarmTimeStr : alarmTimeStr + " - " + instance.mLabel;
 
@@ -258,6 +262,38 @@ public class NotificationUtils {
         } else {
             // The alarm is for another day in the same year: display the date without the year + time.
             return is24HourFormat ? R.string.abbrev_wday_month_day_no_year_24_hour : R.string.abbrev_wday_month_day_no_year_12_hour;
+        }
+    }
+
+    public static void normalizeAmPm(@NonNull SimpleDateFormat dateFormat) {
+        if (!dateFormat.toPattern().contains("a")) {
+            return;
+        }
+
+        final DateFormatSymbols symbols = dateFormat.getDateFormatSymbols();
+        final String[] amPmStrings = symbols.getAmPmStrings();
+
+        boolean changed = false;
+
+        for (int i = 0; i < amPmStrings.length; i++) {
+            final String value = amPmStrings[i];
+
+            if (value == null) {
+                continue;
+            }
+
+            if (value.matches("(?i)a\\.?m\\.?")) {
+                amPmStrings[i] = "AM";
+                changed = true;
+            } else if (value.matches("(?i)p\\.?m\\.?")) {
+                amPmStrings[i] = "PM";
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            symbols.setAmPmStrings(amPmStrings);
+            dateFormat.setDateFormatSymbols(symbols);
         }
     }
 

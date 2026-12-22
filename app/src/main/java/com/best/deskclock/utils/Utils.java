@@ -338,7 +338,6 @@ public class Utils {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());
             }
         } else {
-
             if (DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode)) {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());
             } else {

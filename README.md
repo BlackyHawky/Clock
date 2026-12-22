@@ -124,7 +124,8 @@ See the [LICENSE](LICENSE) file for full details.
 </details>
 
 # 🏅 Credits
-* 🖼️ **App icon** inspired by [LineageOS DeskClock](https://github.com/LineageOS/android_packages_apps_DeskClock), modified by [BlackyHawky](https://github.com/BlackyHawky)
+* 🖼️ App icon inspired by [LineageOS DeskClock](https://github.com/LineageOS/android_packages_apps_DeskClock), modified by [BlackyHawky](https://github.com/BlackyHawky)
+* 🎵 Default app ringtone by [Universfield](https://pixabay.com/users/universfield-28281460/)
 * 💻 Code references and inspiration from:
     * [LineageOS](https://github.com/LineageOS/android_packages_apps_DeskClock)
     * [crDroid Android](https://github.com/crdroidandroid/android_packages_apps_DeskClock)

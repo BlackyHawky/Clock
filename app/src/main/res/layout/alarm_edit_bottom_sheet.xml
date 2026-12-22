@@ -18,93 +18,29 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/alarm_lock_view"
-        android:layout_width="0dp"
+    <ViewStub
+        android:id="@+id/alarm_lock_view_stub"
+        android:inflatedId="@+id/alarm_lock_view"
+        android:layout="@layout/alarm_lock_view"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:overScrollMode="never"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/drag_handle"
-        app:layout_constraintBottom_toTopOf="@+id/alarm_button_layout">
+        app:layout_constraintTop_toBottomOf="@id/drag_handle" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:alpha="0.7">
-
-                <ImageView
-                    android:id="@+id/blob_view"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:src="@drawable/blob"
-                    android:contentDescription="@null"
-                    app:layout_constraintWidth_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintHeight_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintDimensionRatio="1:1"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    tools:ignore="ImageContrastCheck" />
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:src="@drawable/ic_alarm_lock"
-                    android:scaleX="0.45"
-                    android:scaleY="0.45"
-                    android:alpha="0.5"
-                    android:contentDescription="@null"
-                    app:layout_constraintWidth_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintHeight_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintDimensionRatio="1:1"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    tools:ignore="ImageContrastCheck" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/unlock_alarm_on_off"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="10dp"
-                android:layout_marginTop="10dp"
-                android:paddingHorizontal="10dp"
-                android:minHeight="48dp"
-                android:drawableStart="@drawable/ic_lock_open"
-                android:drawablePadding="10dp"
-                android:text="@string/label_unlock"
-                android:maxLines="2"
-                app:thumbIconTint="@color/switch_thumb_icon_tint"
-                tools:thumbIcon="@drawable/alarm_switch_thumb_icon"
-                tools:ignore="TouchTargetSizeCheck" />
-
-        </LinearLayout>
-
-    </androidx.core.widget.NestedScrollView>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/alarm_edit_content_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         app:layout_constraintTop_toBottomOf="@+id/drag_handle"
-        app:layout_constraintBottom_toTopOf="@+id/alarm_button_layout"
+        app:layout_constraintBottom_toTopOf="@+id/alarm_button_group"
         app:layout_constrainedHeight="true"
         app:layout_constraintVertical_bias="0">
 
         <com.best.deskclock.uicomponents.TextTime
             android:id="@+id/digital_clock"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="14dp"
             android:paddingHorizontal="10dp"
@@ -113,64 +49,177 @@
             android:textSize="48sp"
             android:textStyle="bold"
             android:focusable="true"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:text="08:30" />
 
-        <!-- Day buttons are added programmatically -->
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/repeat_days_group"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="14dp"
             android:layout_marginTop="10dp"
             android:minHeight="48dp"
             android:gravity="center"
             app:singleSelection="false"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/digital_clock" />
+            app:selectionRequired="false">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day1"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="S"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day2"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="M"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day3"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="T"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day4"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="W"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day5"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="T"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day6"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="F"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day7"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                tools:strokeColor="?attr/colorOnSurfaceVariant"
+                tools:text="S"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+        </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <androidx.core.widget.NestedScrollView
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:overScrollMode="never"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constrainedHeight="true">
+            android:overScrollMode="never">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <Space
                     android:id="@+id/first_group_space"
-                    android:layout_width="0dp"
-                    android:layout_height="8dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toTopOf="@+id/schedule_alarm_layout" />
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp" />
 
                 <LinearLayout
                     android:id="@+id/schedule_alarm_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/first_group_space">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/schedule_alarm"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:paddingHorizontal="10dp"
                         android:focusable="true"
                         android:drawableStart="@drawable/ic_calendar_clock"
@@ -186,7 +235,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="10dp"
-                        android:layout_gravity="center"
                         android:paddingStart="8dp"
                         android:paddingEnd="10dp"
                         android:paddingTop="0dp"
@@ -203,20 +251,19 @@
 
                 <LinearLayout
                     android:id="@+id/pause_alarm_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/schedule_alarm_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/pause_alarm"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:paddingHorizontal="10dp"
                         android:drawableStart="@drawable/ic_alarm_pause"
                         android:drawablePadding="10dp"
@@ -232,7 +279,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="10dp"
-                        android:layout_gravity="center"
                         android:paddingStart="8dp"
                         android:paddingEnd="10dp"
                         android:paddingTop="0dp"
@@ -250,8 +296,7 @@
                         android:id="@+id/pause_alarm_note"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="10dp"
-                        android:layout_gravity="center_vertical"
+                        android:layout_marginEnd="10dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_help"
                         android:contentDescription="@null"
@@ -263,20 +308,19 @@
 
                 <LinearLayout
                     android:id="@+id/timezone_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/pause_alarm_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/timezone_title"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_globe_clock"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -290,8 +334,9 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/timezone_value"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:gravity="end|center_vertical"
                         android:focusable="true"
                         android:maxLines="3"
@@ -301,7 +346,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/edit_label"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="10dp"
@@ -313,27 +358,23 @@
                     android:drawableTint="?attr/colorOnSurfaceVariant"
                     android:gravity="center_vertical"
                     android:focusable="true"
-                    android:text="@string/add_label"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/timezone_layout" />
+                    android:text="@string/add_label" />
 
                 <LinearLayout
                     android:id="@+id/alarm_category_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/edit_label">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/category_title"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_folder"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -347,8 +388,9 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/category_value"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:gravity="end|center_vertical"
                         android:focusable="true"
                         android:maxLines="3"
@@ -358,7 +400,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/choose_ringtone"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
@@ -373,17 +415,19 @@
                     android:marqueeRepeatLimit="marquee_forever"
                     android:scrollHorizontally="true"
                     android:singleLine="true"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/alarm_category_layout"
                     tools:text="Standard (Hassium)" />
+
+                <Space
+                    android:id="@+id/third_group_space"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp" />
 
                 <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/vibrate_on_off"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="2dp"
                     android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
                     android:button="@null"
@@ -392,29 +436,25 @@
                     android:drawablePadding="10dp"
                     android:text="@string/alarm_vibrate"
                     android:textColor="?android:attr/textColorPrimary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/choose_ringtone"
                     tools:ignore="RtlSymmetry"
                     tools:checked="true" />
 
                 <LinearLayout
                     android:id="@+id/vibration_pattern_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/vibrate_on_off">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/vibration_pattern_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_earthquake"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -428,7 +468,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/vibration_pattern_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -438,7 +479,7 @@
 
                 <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/flash_on_off"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
@@ -450,48 +491,41 @@
                     android:drawablePadding="10dp"
                     android:text="@string/alarm_flash"
                     android:textColor="?android:attr/textColorPrimary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/vibration_pattern_layout"
                     tools:ignore="RtlSymmetry"
                     tools:checked="false" />
 
                 <LinearLayout
                     android:id="@+id/delete_alarm_after_use_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/flash_on_off"
-                    app:layout_goneMarginTop="10dp">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.checkbox.MaterialCheckBox
                         android:id="@+id/delete_alarm_after_use"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@null"
                         android:button="@null"
                         android:clickable="false"
-                        android:focusable="false"
                         android:drawablePadding="10dp"
+                        android:focusable="false"
+                        android:minHeight="48dp"
                         android:text="@string/delete_occasional_alarm_after_use_title"
                         android:textColor="?android:attr/textColorPrimary"
-                        tools:ignore="RtlSymmetry"
-                        tools:drawableStart="@drawable/ic_clear"
+                        tools:checked="true"
                         tools:drawableEnd="@drawable/ic_selector_checkbox"
-                        tools:checked="true" />
+                        tools:drawableStart="@drawable/ic_clear"
+                        tools:ignore="RtlSymmetry" />
 
                     <ImageView
                         android:id="@+id/delete_alarm_after_use_note"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_gravity="center_vertical"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_help"
                         android:contentDescription="@null"
@@ -503,7 +537,7 @@
 
                 <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/dnd_on_off"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
@@ -515,38 +549,30 @@
                     android:drawablePadding="10dp"
                     android:text="@string/disable_dnd"
                     android:textColor="?android:attr/textColorPrimary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/delete_alarm_after_use_layout"
                     tools:ignore="RtlSymmetry"
                     tools:checked="true" />
 
                 <Space
-                    android:id="@+id/third_group_space"
-                    android:layout_width="0dp"
-                    android:layout_height="8dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/dnd_on_off"
-                    app:layout_constraintBottom_toTopOf="@+id/auto_silence_duration_layout" />
+                    android:id="@+id/fourth_group_space"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp" />
 
                 <LinearLayout
                     android:id="@+id/auto_silence_duration_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/third_group_space">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/auto_silence_duration_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_ringtone_off"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -560,7 +586,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/auto_silence_duration_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -570,8 +597,6 @@
                         android:id="@+id/auto_silence_note"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_gravity="center_vertical"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_help"
                         android:contentDescription="@null"
@@ -583,21 +608,20 @@
 
                 <LinearLayout
                     android:id="@+id/snooze_duration_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/auto_silence_duration_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/snooze_duration_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_snooze"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -612,7 +636,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/snooze_duration_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -623,7 +648,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:layout_gravity="center_vertical"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_error_outlined"
                         android:contentDescription="@null"
@@ -634,21 +658,20 @@
 
                 <LinearLayout
                     android:id="@+id/missed_alarm_repeat_limit_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/snooze_duration_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/missed_alarm_repeat_limit_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_repeat"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -662,7 +685,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/missed_alarm_repeat_limit_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -672,21 +696,20 @@
 
                 <LinearLayout
                     android:id="@+id/math_hardness_level_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/missed_alarm_repeat_limit_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/math_hardness_level_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_calculate"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -700,7 +723,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/math_hardness_level_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -710,21 +734,20 @@
 
                 <LinearLayout
                     android:id="@+id/crescendo_duration_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/math_hardness_level_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/crescendo_duration_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_crescendo"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -738,7 +761,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/crescendo_duration_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -748,21 +772,20 @@
 
                 <LinearLayout
                     android:id="@+id/alarm_volume_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/crescendo_duration_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alarm_volume_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
                         android:drawablePadding="10dp"
@@ -777,7 +800,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alarm_volume_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -787,20 +811,19 @@
 
                 <LinearLayout
                     android:id="@+id/task_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/alarm_volume_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/task_title"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:drawableStart="@drawable/ic_task"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
@@ -814,7 +837,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/task_value"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:layout_weight="1"
                         android:gravity="end|center_vertical"
                         android:focusable="true"
@@ -826,20 +850,19 @@
 
                 <LinearLayout
                     android:id="@+id/alarm_background_image_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="10dp"
-                    android:minHeight="48dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/task_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alarm_background_image_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:paddingHorizontal="10dp"
                         android:drawableStart="@drawable/ic_image"
                         android:drawablePadding="10dp"
@@ -859,7 +882,6 @@
                         android:paddingEnd="10dp"
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
-                        android:layout_gravity="center"
                         android:text="@string/delete"
                         android:textColor="?android:attr/textColorPrimary"
                         android:includeFontPadding="false"
@@ -872,21 +894,20 @@
 
                 <LinearLayout
                     android:id="@+id/alarm_blur_intensity_layout"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/alarm_background_image_layout">
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alarm_blur_intensity_title"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:paddingStart="@null"
                         android:paddingEnd="10dp"
                         android:drawablePadding="10dp"
@@ -900,7 +921,8 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alarm_blur_intensity_value"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center_vertical"
                         android:focusable="true"
                         android:maxLines="1"
@@ -910,7 +932,7 @@
 
                 <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/lock_alarm_on_off"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="10dp"
@@ -922,129 +944,77 @@
                     android:drawablePadding="10dp"
                     android:text="@string/label_lock"
                     android:textColor="?android:attr/textColorPrimary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/alarm_blur_intensity_layout"
                     tools:ignore="RtlSymmetry"
                     tools:checked="false" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+            </LinearLayout>
 
         </androidx.core.widget.NestedScrollView>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/alarm_button_layout"
-        android:layout_width="match_parent"
+    <com.google.android.material.button.MaterialButtonGroup
+        android:id="@+id/alarm_button_group"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <com.google.android.material.button.MaterialButtonGroup
-            android:id="@+id/alarm_button_group"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/delete_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:visibility="visible"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
+            android:layout_weight="1"
+            android:backgroundTint="@color/colorAlert"
+            android:contentDescription="@string/delete"
+            app:icon="@drawable/ic_delete"
+            app:iconTint="?attr/colorOnError"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/delete_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:backgroundTint="@color/colorAlert"
-                android:contentDescription="@string/delete"
-                app:icon="@drawable/ic_delete"
-                app:iconTint="?attr/colorOnError"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp" />
-
-            <com.google.android.material.button.MaterialButton
-                style="?attr/materialButtonOutlinedStyle"
-                android:id="@+id/duplicate_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:contentDescription="@android:string/copy"
-                app:icon="@drawable/ic_duplicate"
-                app:iconTint="?attr/colorOnSurfaceVariant"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:strokeColor="?attr/colorOnSurfaceVariant"
-                tools:ignore="SpeakableTextPresentCheck" />
-
-            <com.google.android.material.button.MaterialButton
-                style="?attr/materialButtonOutlinedStyle"
-                android:id="@+id/preview_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:contentDescription="@string/preview_title"
-                app:icon="@drawable/ic_preview"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:strokeColor="?attr/colorOnSurfaceVariant"
-                tools:ignore="SpeakableTextPresentCheck" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/save_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:backgroundTint="@color/colorGranted"
-                android:contentDescription="@string/save"
-                app:icon="@drawable/ic_save"
-                app:iconTint="?attr/colorSurfaceContainerLowest"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                tools:ignore="SpeakableTextPresentCheck" />
-
-        </com.google.android.material.button.MaterialButtonGroup>
-
-        <com.google.android.material.button.MaterialButtonGroup
-            android:id="@+id/alarm_lock_button_group"
+        <com.google.android.material.button.MaterialButton
+            style="?attr/materialButtonOutlinedStyle"
+            android:id="@+id/duplicate_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
+            android:layout_weight="1"
+            android:contentDescription="@android:string/copy"
+            app:icon="@drawable/ic_duplicate"
+            app:iconTint="?attr/colorOnSurfaceVariant"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:strokeColor="?attr/colorOnSurfaceVariant"
+            tools:ignore="SpeakableTextPresentCheck" />
 
-            <com.google.android.material.button.MaterialButton
-                style="?attr/materialButtonOutlinedStyle"
-                android:id="@+id/lock_duplicate_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:contentDescription="@android:string/copy"
-                app:icon="@drawable/ic_duplicate"
-                app:iconTint="?attr/colorOnSurfaceVariant"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:strokeColor="?attr/colorOnSurfaceVariant"
-                tools:ignore="SpeakableTextPresentCheck" />
+        <com.google.android.material.button.MaterialButton
+            style="?attr/materialButtonOutlinedStyle"
+            android:id="@+id/preview_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:contentDescription="@string/preview_title"
+            app:icon="@drawable/ic_preview"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:strokeColor="?attr/colorOnSurfaceVariant"
+            tools:ignore="SpeakableTextPresentCheck" />
 
-            <com.google.android.material.button.MaterialButton
-                style="?attr/materialButtonOutlinedStyle"
-                android:id="@+id/lock_preview_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:contentDescription="@string/preview_title"
-                app:icon="@drawable/ic_preview"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:strokeColor="?attr/colorOnSurfaceVariant"
-                tools:ignore="SpeakableTextPresentCheck" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/colorGranted"
+            android:contentDescription="@string/save"
+            app:icon="@drawable/ic_save"
+            app:iconTint="?attr/colorSurfaceContainerLowest"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            tools:ignore="SpeakableTextPresentCheck" />
 
-        </com.google.android.material.button.MaterialButtonGroup>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.button.MaterialButtonGroup>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

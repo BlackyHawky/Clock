@@ -405,12 +405,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         bindExpressiveCardBackground();
     }
 
-    public void updateSyncIcon() {
-        if (mItemHolder != null && mItemHolder.item != null) {
-            bindSyncIcon(mItemHolder.item);
-        }
-    }
-
     private void setRepeatingDaysDescription(@NonNull Alarm alarm, @NonNull AlarmInstance alarmInstance) {
         Weekdays.Order weekdayOrder = mAdapter.getWeekdayOrder();
         String contentDesc = alarm.daysOfWeek.toAccessibilityString(mContext, weekdayOrder);

@@ -661,18 +661,12 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
             child.setBackground(isPhoneInLandscapeMode
                 ? ThemeUtils.expressiveCardBackgroundForLandscape(
                     this,
-                    getDisplayMetrics(),
-                    mCardStyleConfig.isBackgroundDisplayed(),
-                    mCardStyleConfig.isBorderDisplayed(),
-                    mCardStyleConfig.isAmoledDarkMode(),
+                    mCardStyleConfig,
                     i,
                     totalCount)
                 : ThemeUtils.expressiveCardBackground(
                     this,
-                    getDisplayMetrics(),
-                    mCardStyleConfig.isBackgroundDisplayed(),
-                    mCardStyleConfig.isBorderDisplayed(),
-                    mCardStyleConfig.isAmoledDarkMode(),
+                    mCardStyleConfig,
                     i,
                     totalCount)
             );

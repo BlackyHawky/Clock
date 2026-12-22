@@ -25,7 +25,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.media.AudioManager;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.text.TextUtils;
@@ -358,9 +357,9 @@ public class BackupAndRestoreManager {
             if (isRingtoneKey(key)) {
                 if (!isRingtoneAvailable(context, value)) {
                     if (KEY_TIMER_RINGTONE.equals(key) || key.startsWith(TIMER_RINGTONE)) {
-                        editor.putString(key, RingtoneUtils.getResourceUri(context, R.raw.timer_expire).toString());
+                        editor.putString(key, RingtoneUtils.getResourceUri(context, R.raw.default_app_ringtone).toString());
                     } else if (KEY_DEFAULT_ALARM_RINGTONE.equals(key)) {
-                        editor.putString(key, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).toString());
+                        editor.putString(key, RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString());
                     }
                 } else {
                     editor.putString(key, value);
@@ -559,7 +558,7 @@ public class BackupAndRestoreManager {
         int daysOfWeek = alarmObject.optInt("daysOfWeek", 0);
         String label = alarmObject.optString("label", "");
         boolean syncAlarmByLabel = alarmObject.optBoolean("syncByLabel", false);
-        String alert = alarmObject.optString("alert", RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).toString());
+        String alert = alarmObject.optString("alert", RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString());
         boolean deleteAfterUse = alarmObject.optBoolean("deleteAfterUse", SettingsDAO.isOccasionalAlarmDeletedByDefault(prefs));
         int autoSilenceDuration = alarmObject.optInt("autoSilenceDuration", SettingsDAO.getAlarmTimeout(prefs));
         int snoozeDuration = alarmObject.optInt("snoozeDuration", SettingsDAO.getSnoozeLength(prefs));
@@ -624,7 +623,7 @@ public class BackupAndRestoreManager {
         } else if (RingtoneUtils.isSystemRingtone(Uri.parse(alert)) && isRingtoneAvailable(context, alert)) {
             alarmRingtone = alert;
         } else {
-            alarmRingtone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).toString();
+            alarmRingtone = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString();
         }
 
         Alarm restoredAlarm;

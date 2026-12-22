@@ -213,7 +213,7 @@ public final class RingtonePlayer {
             ringtoneUri = RingtoneUtils.getInCallRingtoneUri(mContext);
         }
 
-        if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(ringtoneUri)) {
+        if (RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.equals(ringtoneUri)) {
             ringtoneUri = RingtoneManager.getActualDefaultRingtoneUri(mContext, RingtoneManager.TYPE_ALARM);
         }
 

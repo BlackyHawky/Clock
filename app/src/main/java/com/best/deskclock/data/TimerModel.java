@@ -563,7 +563,7 @@ public final class TimerModel {
      */
     Uri getDefaultTimerRingtoneUri() {
         if (mDefaultTimerRingtoneUri == null) {
-            mDefaultTimerRingtoneUri = RingtoneUtils.getResourceUri(mContext, R.raw.timer_expire);
+            mDefaultTimerRingtoneUri = RingtoneUtils.getResourceUri(mContext, R.raw.default_app_ringtone);
         }
 
         return mDefaultTimerRingtoneUri;
@@ -1243,6 +1243,26 @@ public final class TimerModel {
         if (SdkUtils.isAtLeastAndroid7()) {
             TileService.requestListeningState(mContext, new ComponentName(mContext, TimerTileService.class));
         }
+    }
+
+    /**
+     * Update the default timer ringtone.
+     * This is only necessary when updating the app to version 2.42.
+     */
+    boolean migrateDefaultTimerRingtone(@NonNull Set<String> oldUris, @NonNull Uri newUri) {
+        boolean success = TimerDAO.migrateDefaultTimerRingtone(mPrefs, oldUris, newUri);
+
+        if (success) {
+            invalidateTimerRingtoneCache();
+        }
+
+        return success;
+    }
+
+    void invalidateTimerRingtoneCache() {
+        mDefaultTimerRingtoneUri = null;
+        mTimerRingtoneUri = null;
+        mTimerRingtoneTitle = null;
     }
 
     /**

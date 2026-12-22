@@ -6,9 +6,12 @@
 
 package com.best.deskclock.base;
 
+import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.settings.PreferencesDefaultValues.AMOLED_DARK_MODE;
 
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -17,10 +20,12 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.best.deskclock.DeskClock;
 import com.best.deskclock.DeskClockApplication;
+import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.uicomponents.FabContainer;
@@ -30,6 +35,7 @@ import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.uidata.UiDataModel.Tab;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.Locale;
 
@@ -61,6 +67,14 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
     private boolean mIsAmoled;
     private boolean mIsVibrationEnabled;
     private int mFabClearancePx;
+    private float mSmallRadius;
+    private float mLargeRadius;
+    private int mSurfaceBackgroundColor;
+    private int mDayBackgroundColor;
+    private int mNightBackgroundColor;
+    private ColorStateList mRippleColorPrimary;
+    private int mStrokeWidth;
+    private int mStrokeColor;
 
     public DeskClockFragment(Tab tab) {
         mTab = tab;
@@ -87,6 +101,14 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
         mIsAmoled = SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE);
         mIsVibrationEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
         mFabClearancePx = ThemeUtils.getFabClearanceMarginPx(mPrefs, mDisplayMetrics);
+        mSmallRadius = dpToPx(4, mDisplayMetrics);
+        mLargeRadius = dpToPx(18, mDisplayMetrics);
+        mSurfaceBackgroundColor = MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, Color.BLACK);
+        mDayBackgroundColor = MaterialColors.getColor(requireContext(), android.R.attr.colorBackground, Color.BLACK);
+        mNightBackgroundColor = Color.BLACK;
+        mRippleColorPrimary = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ripple_color_primary));
+        mStrokeWidth = (int) dpToPx(2, mDisplayMetrics);
+        mStrokeColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
     }
 
     @Override
@@ -234,7 +256,15 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
         return new UiConfig.CardStyle(
             mIsCardBackgroundDisplayed,
             mIsCardBorderDisplayed,
-            mIsAmoled
+            mIsAmoled,
+            mSmallRadius,
+            mLargeRadius,
+            mSurfaceBackgroundColor,
+            mDayBackgroundColor,
+            mNightBackgroundColor,
+            mRippleColorPrimary,
+            mStrokeWidth,
+            mStrokeColor
         );
     }
 

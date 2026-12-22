@@ -376,7 +376,7 @@ public abstract class BaseTimerItem extends ConstraintLayout {
         }
 
         if (state == Timer.State.RESET) {
-            getIndicatorState().setVisibility(TextUtils.isEmpty(label) ? INVISIBLE : GONE);
+            getIndicatorState().setVisibility(TextUtils.isEmpty(label) && !mIsDeleteButtonDisplayed ? INVISIBLE : GONE);
             return;
         }
 
