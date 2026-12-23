@@ -1,0 +1,7 @@
+- Das Problem mit der Weckerauslösung auf HyperOS-Geräten behoben.
+- Die Einstellung „Vordergrundbenachrichtigung anzeigen“ sollte auf den meisten Geräten nicht mehr erforderlich sein.
+- Der Weckerbildschirm kann jetzt auf dem Außendisplay von faltbaren Klapphandys angezeigt werden.
+- "Stop"-Button für kompakte Wecker in der Ansicht 'abgelaufene Wecker' behoben.
+
+Alle Änderungen sind detailliert hier:
+https://github.com/BlackyHawky/Clock/releases/tag/2.40
