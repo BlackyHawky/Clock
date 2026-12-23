@@ -807,4 +807,7 @@
     <string name="display_active_timer_badge_title">Показувати позначку, коли таймер активний</string>
     <string name="delete_timers_with_category_title">Видаляти таймери при видаленні категорії</string>
     <string name="delete_timers_with_category_summary">Якщо вимкнено, таймери буде переміщено до категорії за замовчуванням</string>
+    <string name="motorola_cover_screen_access_dialog_title">Доступ до зовнішнього дисплея (Motorola)</string>
+    <string name="motorola_cover_screen_access_title">Дозволити додатку використовувати зовнішній дисплей</string>
+    <string name="motorola_cover_screen_access_dialog_text">На розкладних телефонах Motorola додаток може відкриватися на зовнішньому дисплеї, лише якщо це дозволено в налаштуваннях Motorola. Без цього дозволу додаток «не бачить» зовнішнього дисплея — тому екран будильника там не з’являється (навіть якщо ввімкнено «Показувати поверх інших додатків»), а відкласти або вимкнути будильник кнопками живлення та гучності неможливо.\n\nНатисніть на цю картку, щоб відкрити налаштування Motorola, а потім увімкніть цей додаток у списку.</string>
 </resources>
