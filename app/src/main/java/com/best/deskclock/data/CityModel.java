@@ -138,14 +138,14 @@ final class CityModel {
 
         if (mAllCities == null) {
             // Create a set of selections to identify the unselected cities.
-            final List<City> selected = new ArrayList<>(getSelectedCities());
+            final List<City> selectedCities = new ArrayList<>(getSelectedCities());
 
             // Sort the selected cities alphabetically by name.
-            Collections.sort(selected, new City.NameComparator());
+            selectedCities.sort(new City.NameComparator());
 
             // Combine selected and unselected cities into a single list.
             final List<City> allCities = new ArrayList<>(getCityMap().size());
-            allCities.addAll(selected);
+            allCities.addAll(selectedCities);
             allCities.addAll(getUnselectedCities());
             mAllCities = Collections.unmodifiableList(allCities);
         }
@@ -178,16 +178,16 @@ final class CityModel {
             final Set<City> selectedSet = newArraySet(selected);
 
             final Collection<City> all = getCityMap().values();
-            final List<City> unselected = new ArrayList<>(all.size() - selectedSet.size());
+            final List<City> unselectedCities = new ArrayList<>(all.size() - selectedSet.size());
             for (City city : all) {
                 if (!selectedSet.contains(city)) {
-                    unselected.add(city);
+                    unselectedCities.add(city);
                 }
             }
 
             // Sort the unselected cities according to the user's preferred sort.
-            Collections.sort(unselected, getCitySortComparator());
-            mUnselectedCities = Collections.unmodifiableList(unselected);
+            unselectedCities.sort(getCitySortComparator());
+            mUnselectedCities = Collections.unmodifiableList(unselectedCities);
         }
 
         return mUnselectedCities;
@@ -222,7 +222,7 @@ final class CityModel {
             };
 
             if (comparator != null) {
-                Collections.sort(selectedCities, comparator);
+                selectedCities.sort(comparator);
             }
 
             mSelectedCities = Collections.unmodifiableList(selectedCities);

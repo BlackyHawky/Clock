@@ -24,7 +24,6 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.FormattedTextUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.button.MaterialButton;
@@ -200,19 +199,11 @@ public abstract class BaseTimerItem extends ConstraintLayout {
                     progress = Math.max(0, Math.min(maxProgress, progress));
 
                     if (getProgressIndicator().getProgress() != progress) {
-                        if (SdkUtils.isAtLeastAndroid7()) {
-                            getProgressIndicator().setProgress(progress, animateProgress);
-                        } else {
-                            getProgressIndicator().setProgressCompat(progress, animateProgress);
-                        }
+                        getProgressIndicator().setProgress(progress, animateProgress);
                     }
                 } else {
                     if (getProgressIndicator().getProgress() != 0) {
-                        if (SdkUtils.isAtLeastAndroid7()) {
-                            getProgressIndicator().setProgress(0, animateProgress);
-                        } else {
-                            getProgressIndicator().setProgressCompat(0, animateProgress);
-                        }
+                        getProgressIndicator().setProgress(0, animateProgress);
                     }
                 }
             }

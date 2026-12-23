@@ -44,7 +44,7 @@ final class TimerCategoryDAO {
         }
 
         //noinspection ComparatorCombinators
-        Collections.sort(categories, (c1, c2) -> Long.compare(c1.id(), c2.id()));
+        categories.sort((c1, c2) -> Long.compare(c1.id(), c2.id()));
 
         return categories;
     }

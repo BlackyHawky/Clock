@@ -91,7 +91,6 @@ import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.NotificationUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
@@ -100,7 +99,6 @@ import com.google.android.material.color.MaterialColors;
 
 import java.text.Collator;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -187,9 +185,8 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (SdkUtils.isAtLeastAndroid7()) {
-            getPreferenceManager().setStorageDeviceProtected();
-        }
+
+        getPreferenceManager().setStorageDeviceProtected();
 
         mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
@@ -1251,7 +1248,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
             final Collator collator = Collator.getInstance();
             collator.setStrength(Collator.PRIMARY);
 
-            Collections.sort(entryValuePairs, (pair1, pair2) ->
+            entryValuePairs.sort((pair1, pair2) ->
                 collator.compare(pair1.entry().toString(), pair2.entry().toString()));
 
             CharSequence[] sortedEntries = new CharSequence[entries.length];

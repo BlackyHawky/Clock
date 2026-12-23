@@ -43,7 +43,6 @@ import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.NotificationUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
@@ -51,7 +50,6 @@ import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 
 import java.text.Collator;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -269,11 +267,9 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                     Controller.getController().updateShortcuts();
 
                     // Update the tiles
-                    if (SdkUtils.isAtLeastAndroid7()) {
-                        TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), AlarmTileService.class));
-                        TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), TimerTileService.class));
-                        TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), StopwatchTileService.class));
-                    }
+                    TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), AlarmTileService.class));
+                    TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), TimerTileService.class));
+                    TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), StopwatchTileService.class));
                 });
             }
         }
@@ -471,7 +467,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
                 // Sort elements starting from second (index 1)
                 List<Pair> remainingPairs = entryValuePairs.subList(1, entryValuePairs.size());
-                Collections.sort(remainingPairs, (pair1, pair2) ->
+                remainingPairs.sort((pair1, pair2) ->
                     collator.compare(pair1.entry().toString(), pair2.entry().toString()));
 
                 CharSequence[] sortedEntries = new CharSequence[entries.length];

@@ -57,7 +57,6 @@ import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -504,11 +503,9 @@ public class AboutFragment extends BaseSettingsScreenFragment
             AppExecutors.getMainThread().post(() -> {
                 Utils.stopService(appContext, KeepAliveService.class);
 
-                if (SdkUtils.isAtLeastAndroid7()) {
-                    TileService.requestListeningState(appContext, new ComponentName(appContext, AlarmTileService.class));
-                    TileService.requestListeningState(appContext, new ComponentName(appContext, TimerTileService.class));
-                    TileService.requestListeningState(appContext, new ComponentName(appContext, StopwatchTileService.class));
-                }
+                TileService.requestListeningState(appContext, new ComponentName(appContext, AlarmTileService.class));
+                TileService.requestListeningState(appContext, new ComponentName(appContext, TimerTileService.class));
+                TileService.requestListeningState(appContext, new ComponentName(appContext, StopwatchTileService.class));
 
                 BackupAndRestoreManager.appNeedsRestart = true;
 

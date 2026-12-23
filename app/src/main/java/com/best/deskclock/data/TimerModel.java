@@ -59,7 +59,6 @@ import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -646,7 +645,7 @@ public final class TimerModel {
                 }
             }
 
-            Collections.sort(mExpiredTimers, Timer.createTimerStateComparator(SettingsDAO.getTimerSortingPreference(mPrefs)));
+            mExpiredTimers.sort(Timer.createTimerStateComparator(SettingsDAO.getTimerSortingPreference(mPrefs)));
         }
 
         return mExpiredTimers;
@@ -662,7 +661,7 @@ public final class TimerModel {
                 }
             }
 
-            Collections.sort(mMissedTimers, Timer.createTimerStateComparator(SettingsDAO.getTimerSortingPreference(mPrefs)));
+            mMissedTimers.sort(Timer.createTimerStateComparator(SettingsDAO.getTimerSortingPreference(mPrefs)));
         }
 
         return mMissedTimers;
@@ -1240,9 +1239,7 @@ public final class TimerModel {
      * Update the timer tile in the quick settings panel.
      */
     private void updateQuickSettingsTile() {
-        if (SdkUtils.isAtLeastAndroid7()) {
-            TileService.requestListeningState(mContext, new ComponentName(mContext, TimerTileService.class));
-        }
+        TileService.requestListeningState(mContext, new ComponentName(mContext, TimerTileService.class));
     }
 
     /**

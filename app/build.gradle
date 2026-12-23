@@ -7,7 +7,7 @@ android {
 
     defaultConfig {
         applicationId = "com.best.deskclock"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         versionCode = 2041
         versionName = '2.42'
@@ -35,7 +35,7 @@ android {
         }
     }
 
-    def commitNumber = 30
+    def commitNumber = 31
 
     def buildCommit = providers.exec {
         commandLine('git', 'rev-parse', '--short=7', 'HEAD')
@@ -124,10 +124,10 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.core:core:1.19.1'
+    implementation 'androidx.core:core:1.20.0'
     implementation 'androidx.documentfile:documentfile:1.1.0'
-    implementation 'androidx.media3:media3-exoplayer:1.11.1'
-    implementation 'androidx.media3:media3-common:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer:1.11.2'
+    implementation 'androidx.media3:media3-common:1.11.2'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.14.0'

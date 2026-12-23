@@ -510,7 +510,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
 
         if (!mSettings.timerSorting.equals(DEFAULT_SORT_TIMER_MANUALLY)) {
-            Collections.sort(filteredTimers, Timer.createTimerStateComparator(mSettings.timerSorting));
+            filteredTimers.sort(Timer.createTimerStateComparator(mSettings.timerSorting));
             return filteredTimers;
         } else {
             return applyManualOrder(filteredTimers, mSettings.savedTimerOrder);

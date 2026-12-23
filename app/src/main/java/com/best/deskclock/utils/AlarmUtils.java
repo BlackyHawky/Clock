@@ -530,13 +530,6 @@ public class AlarmUtils {
         return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) && cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
     }
 
-    @NonNull
-    public static String getFormattedTime(@NonNull Context context, long timeInMillis) {
-        final Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(timeInMillis);
-        return getFormattedTime(context, c);
-    }
-
     public static String formatElapsedTimeUntilAlarm(@NonNull Context context, long delta) {
         return formatTimeRemaining(context, delta, R.array.alarm_set);
     }

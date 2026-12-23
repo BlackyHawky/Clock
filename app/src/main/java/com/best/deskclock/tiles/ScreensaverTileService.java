@@ -8,15 +8,11 @@ import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
-import android.os.Build;
 import android.service.quicksettings.TileService;
-
-import androidx.annotation.RequiresApi;
 
 import com.best.deskclock.screensaver.ScreensaverActivity;
 import com.best.deskclock.utils.SdkUtils;
 
-@RequiresApi(api = Build.VERSION_CODES.N)
 public class ScreensaverTileService extends TileService {
 
     @SuppressLint("StartActivityAndCollapseDeprecated")

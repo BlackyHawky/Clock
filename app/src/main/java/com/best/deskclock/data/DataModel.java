@@ -7,10 +7,6 @@
 package com.best.deskclock.data;
 
 import static android.provider.Settings.ACTION_SOUND_SETTINGS;
-import static com.best.deskclock.settings.PreferencesDefaultValues.DARK_THEME;
-import static com.best.deskclock.settings.PreferencesDefaultValues.LIGHT_THEME;
-import static com.best.deskclock.settings.PreferencesDefaultValues.SYSTEM_THEME;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_THEME;
 import static com.best.deskclock.utils.Utils.enforceMainLooper;
 import static com.best.deskclock.utils.Utils.enforceNotMainLooper;
 
@@ -28,7 +24,6 @@ import android.text.format.DateFormat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 
 import com.best.deskclock.DeskClockApplication;
@@ -101,13 +96,6 @@ public final class DataModel {
      */
     public void init(@NonNull SharedPreferences prefs) {
         Context appContext = DeskClockApplication.getAppContext();
-
-        final String themeValue = prefs.getString(KEY_THEME, SYSTEM_THEME);
-        switch (themeValue) {
-            case SYSTEM_THEME -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-            case LIGHT_THEME -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-            case DARK_THEME -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-        }
 
         mNotificationModel = new NotificationModel();
         mRingtoneModel = new RingtoneModel(appContext, prefs);

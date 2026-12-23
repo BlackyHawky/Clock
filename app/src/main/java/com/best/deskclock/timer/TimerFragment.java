@@ -1250,8 +1250,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             for (Timer timer : getDataModel().getTimers()) {
                 if (!timer.isReset()) {
                     for (long categoryId : timer.getCategoryIds()) {
-                        Integer count = activeTimersCount.get(categoryId);
-                        activeTimersCount.put(categoryId, count == null ? 1 : count + 1);
+                        activeTimersCount.compute(categoryId, (k, count) -> count == null ? 1 : count + 1);
                     }
                 }
             }

@@ -32,7 +32,6 @@ import com.best.deskclock.data.DataModel.HeadphonesButtonBehavior;
 import com.best.deskclock.data.DataModel.PowerButtonBehavior;
 import com.best.deskclock.data.DataModel.VolumeButtonBehavior;
 import com.best.deskclock.utils.CategoryUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -1976,7 +1975,7 @@ public final class SettingsDAO {
             final long hour = absoluteGMTOffset / HOUR_IN_MILLIS;
             final long minute = (absoluteGMTOffset / MINUTE_IN_MILLIS) % 60;
 
-            String locationName = null;
+            String locationName;
 
             // Edge case: UTC-12 covers only Baker Island and Howland Island.
             // Since they are uninhabited, the IANA database does not provide a specific
@@ -1997,18 +1996,14 @@ public final class SettingsDAO {
                 case "Pacific/Norfolk" -> locationName = context.getString(R.string.timezone_norfolk);
                 case "Antarctica/Macquarie" -> locationName = context.getString(R.string.timezone_macquarie);
                 default -> {
-                    // For all other time zones, retrieve the city name automatically
-                    if (SdkUtils.isAtLeastAndroid7()) {
-                        TimeZoneNames tzNames = TimeZoneNames.getInstance(locale);
-                        locationName = tzNames.getExemplarLocationName(id);
-                    }
+                    // Retrieve the localized city name automatically.
+                    final TimeZoneNames tzNames = TimeZoneNames.getInstance(locale);
+                    locationName = tzNames.getExemplarLocationName(id);
 
-                    // Fallback API < 24
-                    // Note: the city name will be in English regardless of the device language.
+                    // Fallback: manually extract the city from the ID.
                     if (locationName == null) {
-                        // Manually extract the city from the ID
-                        // (e.g., “America/Buenos_Aires” -> “Buenos Aires”)
-                        int lastSlashIndex = id.lastIndexOf('/');
+                        final int lastSlashIndex = id.lastIndexOf('/');
+
                         if (lastSlashIndex >= 0 && lastSlashIndex < id.length() - 1) {
                             locationName = id.substring(lastSlashIndex + 1).replace('_', ' ');
                         } else {
