@@ -499,9 +499,11 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
         // Display the snooze minutes in a toast.
         if (showToast) {
+            final Context localizedContext = Utils.getLocalizedContext(context, SettingsDAO.getLanguageCode(prefs));
+
             AppExecutors.getMainThread().post(() -> {
                 String durationText = AlarmUtils.getSnoozeText(context, snoozeMinutes, true);
-                String displayTime = context.getString(R.string.alarm_alert_snooze_duration_message, durationText);
+                String displayTime = localizedContext.getString(R.string.alarm_alert_snooze_duration_message, durationText);
 
                 if (DataModel.getDataModel().isApplicationInForeground()) {
                     int style = ThemeUtils.getAccentStyle(context,

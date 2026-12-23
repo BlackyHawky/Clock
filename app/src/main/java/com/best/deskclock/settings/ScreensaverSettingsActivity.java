@@ -111,9 +111,10 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
                 }
 
                 final Context appContext = requireContext().getApplicationContext();
+                final SharedPreferences prefs = getPrefs();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
-                final SharedPreferences prefs = getPrefs();
+                final String languageCode = getLanguageCode();
 
                 // Take persistent permission
                 appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -138,9 +139,9 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
 
                     AppExecutors.getMainThread().post(() -> {
                         if (copiedUri != null) {
-                            CustomToast.show(appContext, style, font, R.string.custom_font_toast_message_selected);
+                            CustomToast.show(appContext, style, font, languageCode, R.string.custom_font_toast_message_selected);
                         } else {
-                            CustomToast.show(appContext, style, font, R.string.font_message_error);
+                            CustomToast.show(appContext, style, font, languageCode, R.string.font_message_error);
                         }
 
                         if (!isAdded() || mDigitalClockFontPref == null) {
@@ -173,9 +174,10 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
                 }
 
                 final Context appContext = requireContext().getApplicationContext();
+                final SharedPreferences prefs = getPrefs();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
-                final SharedPreferences prefs = getPrefs();
+                final String languageCode = getLanguageCode();
 
                 // Take persistent permission
                 appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -201,9 +203,9 @@ public final class ScreensaverSettingsActivity extends CollapsingToolbarBaseActi
                         if (copiedUri != null) {
                             prefs.edit().putString(KEY_SCREENSAVER_BACKGROUND_IMAGE, copiedUri.getPath()).apply();
                             mScreensaverBackgroundImagePref.setTitle(getString(R.string.background_image_title_variant));
-                            CustomToast.show(appContext, style, font, R.string.background_image_toast_message_selected);
+                            CustomToast.show(appContext, style, font, languageCode, R.string.background_image_toast_message_selected);
                         } else {
-                            CustomToast.show(appContext, style, font, R.string.image_message_error);
+                            CustomToast.show(appContext, style, font, languageCode, R.string.image_message_error);
                             mScreensaverBackgroundImagePref.setTitle(getString(R.string.background_image_title));
                         }
 

@@ -96,9 +96,10 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
             }
 
             final Context appContext = requireContext().getApplicationContext();
+            final SharedPreferences prefs = getPrefs();
             final int style = getAccentStyle();
             final Typeface font = getGeneralTypeface();
-            final SharedPreferences prefs = getPrefs();
+            final String languageCode = getLanguageCode();
 
             // Take persistent permission
             appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -120,9 +121,9 @@ public class AlarmDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
                 AppExecutors.getMainThread().post(() -> {
                     if (copiedUri != null) {
-                        CustomToast.show(appContext, style, font, R.string.background_image_toast_message_selected);
+                        CustomToast.show(appContext, style, font, languageCode, R.string.background_image_toast_message_selected);
                     } else {
-                        CustomToast.show(appContext, style, font, R.string.image_message_error);
+                        CustomToast.show(appContext, style, font, languageCode, R.string.image_message_error);
                     }
 
                     if (!isAdded()

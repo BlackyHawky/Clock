@@ -17,6 +17,7 @@ import androidx.annotation.StringRes;
 
 import com.best.deskclock.R;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.Utils;
 
 /**
  * Utility class for displaying custom styled toasts using the application's
@@ -42,7 +43,6 @@ public class CustomToast {
      */
     @NonNull
     private static View createLayout(@NonNull Context context, int accentStyle, @Nullable Typeface typeface, @NonNull String message) {
-
         Context themedContext = ThemeUtils.getThemedContext(context, accentStyle);
         DisplayMetrics displayMetrics = themedContext.getResources().getDisplayMetrics();
 
@@ -90,8 +90,11 @@ public class CustomToast {
     /**
      * Displays a short custom toast using a string resource.
      */
-    public static void show(@NonNull Context context, int accentStyle, @Nullable Typeface typeface, @StringRes int messageRes) {
-        View layout = createLayout(context, accentStyle, typeface, context.getString(messageRes));
+    public static void show(@NonNull Context context, int accentStyle, @Nullable Typeface typeface, @NonNull String languageCode,
+                            @StringRes int messageRes) {
+
+        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+        View layout = createLayout(context, accentStyle, typeface, localizedContext.getString(messageRes));
         buildToast(layout, Toast.LENGTH_SHORT).show();
     }
 
