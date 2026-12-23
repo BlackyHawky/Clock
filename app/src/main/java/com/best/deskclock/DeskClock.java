@@ -1511,7 +1511,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
                             SettingsDAO.getAccentColor(prefs),
                             SettingsDAO.getNightAccentColor(prefs));
 
-                        CustomToast.show(DeskClock.this, style, mGeneralTypeface, R.string.app_message_error);
+                        CustomToast.show(DeskClock.this, style, mGeneralTypeface, getLanguageCode(), R.string.app_message_error);
                     }
                 });
             }

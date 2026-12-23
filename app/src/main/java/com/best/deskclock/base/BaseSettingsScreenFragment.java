@@ -144,6 +144,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
     private SharedPreferences mPrefs;
     private DataModel mDataModel;
     private UiDataModel mUiDataModel;
+    private String mLanguageCode;
     private Locale mLocale;
     private UiConfig.CardStyle mCardStyleConfig;
     private DisplayMetrics mDisplayMetrics;
@@ -188,10 +189,11 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
 
         getPreferenceManager().setStorageDeviceProtected();
 
+        mPrefs = getDefaultSharedPreferences(requireContext());
         mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
+        mLanguageCode = SettingsDAO.getLanguageCode(mPrefs);
         mLocale = Utils.getLocaleFromContext(requireContext());
-        mPrefs = getDefaultSharedPreferences(requireContext());
         mDisplayMetrics = getResources().getDisplayMetrics();
         String fontPath = SettingsDAO.getGeneralFont(mPrefs);
         mGeneralTypeface = ThemeUtils.loadFont(fontPath);
@@ -1125,7 +1127,7 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
                         toastFont = getGeneralTypeface();
                     }
 
-                    FileUtils.deleteCustomFile(appContext, style, toastFont, fontPath, isFontFile);
+                    FileUtils.deleteCustomFile(appContext, style, toastFont, mLanguageCode, fontPath, isFontFile);
                 },
                 (alertDialog -> alertDialog.setOnDismissListener(d -> {
                     mPendingFilePrefKey = null;
@@ -1264,16 +1266,20 @@ public abstract class BaseSettingsScreenFragment extends PreferenceFragmentCompa
         }
     }
 
+    protected final SharedPreferences getPrefs() {
+        return mPrefs;
+    }
+
+    protected final String getLanguageCode() {
+        return mLanguageCode;
+    }
+
     protected final DataModel getDataModel() {
         return mDataModel;
     }
 
     protected final UiDataModel getUiDataModel() {
         return mUiDataModel;
-    }
-
-    protected final SharedPreferences getPrefs() {
-        return mPrefs;
     }
 
     protected final Typeface getGeneralTypeface() {

@@ -145,6 +145,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mHasVibrator;
     private boolean mHasBackFlash;
     private UiConfig.CardStyle mCardStyleConfig;
+    private String mLanguagecode;
     private Locale mLocale;
     private Typeface mGeneralTypeface;
     private Typeface mAlarmFont;
@@ -262,9 +263,10 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
                 AppExecutors.getMainThread().post(() -> {
                     if (copiedUri != null) {
-                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, R.string.background_image_toast_message_selected);
+                        CustomToast.show(
+                            appContext, mAccentStyle, mGeneralTypeface, mLanguagecode, R.string.background_image_toast_message_selected);
                     } else {
-                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, R.string.image_message_error);
+                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, mLanguagecode, R.string.image_message_error);
                     }
 
                     if (!isAdded() || mBinding == null) {
@@ -321,6 +323,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         initializeDayButtonColors();
 
+        mLanguagecode = SettingsDAO.getLanguageCode(mPrefs);
         mLocale = Utils.getLocaleFromContext(requireContext());
         mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
@@ -1388,7 +1391,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 final int style = mAccentStyle;
                 final Typeface font = mGeneralTypeface;
 
-                FileUtils.deleteCustomFile(appContext, style, font, mAlarm.backgroundImage, false);
+                FileUtils.deleteCustomFile(appContext, style, font, mAlarm.backgroundImage, mLanguagecode, false);
                 mAlarm.backgroundImage = DEFAULT_ALARM_BACKGROUND_IMAGE;
                 bindAlarmBackgroundImage();
                 bindBlurIntensity();

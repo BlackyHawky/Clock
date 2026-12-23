@@ -108,6 +108,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
             final Context appContext = requireContext().getApplicationContext();
             final int style = getAccentStyle();
             final Typeface font = getGeneralTypeface();
+            final String languageCode = getLanguageCode();
 
             AppExecutors.getBackgroundPool().execute(() -> {
                 exportLogsAsZip(appContext, uri);
@@ -120,7 +121,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                             showExportCompleteDialog();
                         }
                     } else {
-                        CustomToast.show(appContext, style, font, R.string.toast_message_for_backup);
+                        CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_for_backup);
                     }
                 });
             });
@@ -272,7 +273,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                     getPrefs().edit().putBoolean(KEY_DISPLAY_DEBUG_SETTINGS, true).apply();
                     getPrefs().edit().putBoolean(KEY_ENABLE_LOCAL_LOGGING, true).apply();
 
-                    CustomToast.show(requireContext().getApplicationContext(), getAccentStyle(), getGeneralTypeface(),
+                    CustomToast.show(requireContext().getApplicationContext(), getAccentStyle(), getGeneralTypeface(), getLanguageCode(),
                         R.string.toast_message_debug_displayed);
                     requireActivity().recreate();
                 }
@@ -299,7 +300,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
                 getPrefs().edit().putBoolean(KEY_DISPLAY_DEBUG_SETTINGS, false).apply();
 
-                CustomToast.show(requireContext().getApplicationContext(), getAccentStyle(), getGeneralTypeface(),
+                CustomToast.show(requireContext().getApplicationContext(), getAccentStyle(), getGeneralTypeface(), getLanguageCode(),
                     R.string.toast_message_debug_hidden);
             }
 
@@ -671,11 +672,14 @@ public class AboutFragment extends BaseSettingsScreenFragment
             (d, w) -> {
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
+                final String languageCode = getLanguageCode();
 
                 AppExecutors.getBackgroundPool().execute(() -> {
                     LogUtils.clearSavedLocalLogs(appContext);
 
-                    AppExecutors.getMainThread().post(() -> CustomToast.show(appContext, style, font, R.string.toast_message_log_deleted));
+                    AppExecutors.getMainThread().post(() -> CustomToast.show(
+                        appContext, style, font, languageCode, R.string.toast_message_log_deleted)
+                    );
                 });
             },
             getString(android.R.string.cancel),

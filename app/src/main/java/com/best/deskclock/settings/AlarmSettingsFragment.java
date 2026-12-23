@@ -189,9 +189,10 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             }
 
             final Context appContext = requireContext().getApplicationContext();
+            final SharedPreferences prefs = getPrefs();
             final int style = getAccentStyle();
             final Typeface font = getGeneralTypeface();
-            final SharedPreferences prefs = getPrefs();
+            final String languageCode = getLanguageCode();
 
             // Take persistent permission
             appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -216,9 +217,9 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 AppExecutors.getMainThread().post(() -> {
                     if (copiedUri != null) {
-                        CustomToast.show(appContext, style, font, R.string.custom_font_toast_message_selected);
+                        CustomToast.show(appContext, style, font, languageCode, R.string.custom_font_toast_message_selected);
                     } else {
-                        CustomToast.show(appContext, style, font, R.string.font_message_error);
+                        CustomToast.show(appContext, style, font, languageCode, R.string.font_message_error);
                     }
 
                     if (!isAdded() || mAlarmFontPref == null) {
@@ -503,6 +504,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     || backgroundImageHidden|| lockHidden) {
 
                     final int alarmVolume = mAudioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+                    final String languageCode = getLanguageCode();
 
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
@@ -630,8 +632,8 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                         }
 
                         if (imageDeleted) {
-                            AppExecutors.getMainThread().post(() -> CustomToast.show(
-                                appContext, getAccentStyle(), getGeneralTypeface(), R.string.background_image_toast_message_deleted)
+                            AppExecutors.getMainThread().post(() -> CustomToast.show(appContext, getAccentStyle(), getGeneralTypeface(),
+                                languageCode, R.string.background_image_toast_message_deleted)
                             );
                         }
                     });

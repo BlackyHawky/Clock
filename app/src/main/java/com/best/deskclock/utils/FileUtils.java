@@ -182,15 +182,17 @@ public class FileUtils {
      * @param path        The absolute path of the file to delete.
      * @param isFontFile  True if the deleted file is a font, false if it is an image.
      */
-    public static void deleteCustomFile(@NonNull Context context, int accentStyle, @Nullable Typeface font, @NonNull String path,
-                                        boolean isFontFile) {
+    public static void deleteCustomFile(@NonNull Context context, int accentStyle, @Nullable Typeface font, @NonNull String languageCode,
+                                        @NonNull String path, boolean isFontFile) {
 
         AppExecutors.getBackgroundPool().execute(() -> {
             clearFile(path);
 
-            AppExecutors.getMainThread().post(() -> CustomToast.show(context.getApplicationContext(), accentStyle, font, isFontFile
-                ? R.string.custom_font_toast_message_deleted
-                : R.string.background_image_toast_message_deleted)
+            AppExecutors.getMainThread().post(() -> CustomToast.show(context.getApplicationContext(), accentStyle, font, languageCode,
+                isFontFile
+                    ? R.string.custom_font_toast_message_deleted
+                    : R.string.background_image_toast_message_deleted
+                )
             );
         });
     }

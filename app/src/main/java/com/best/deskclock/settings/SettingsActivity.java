@@ -137,18 +137,19 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 final Context appContext = requireContext().getApplicationContext();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
+                final String languageCode = getLanguageCode();
 
                 AppExecutors.getBackgroundPool().execute(() -> {
                     try {
                         backupPreferences(appContext, uri);
 
                         AppExecutors.getMainThread().post(() ->
-                            CustomToast.show(appContext, style, font, R.string.toast_message_for_backup));
+                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_for_backup));
                     } catch (Exception e) {
                         LogUtils.e("Error during backup", e);
 
                         AppExecutors.getMainThread().post(() ->
-                            CustomToast.show(appContext, style, font, R.string.toast_message_backup_error));
+                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_backup_error));
                     }
                 });
             });
@@ -169,9 +170,10 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 }
 
                 final Context appContext = requireContext().getApplicationContext();
+                final SharedPreferences prefs = getPrefs();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
-                final SharedPreferences prefs = getPrefs();
+                final String languageCode = getLanguageCode();
 
                 BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = true;
 
@@ -210,7 +212,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                         AppExecutors.getMainThread().post(() -> {
                             BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = false;
 
-                            CustomToast.show(appContext, style, font, R.string.toast_message_restore_error);
+                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_restore_error);
                         });
                     }
                 });
