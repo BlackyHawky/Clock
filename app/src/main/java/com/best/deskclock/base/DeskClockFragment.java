@@ -69,12 +69,7 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
     private int mFabClearancePx;
     private float mSmallRadius;
     private float mLargeRadius;
-    private int mSurfaceBackgroundColor;
-    private int mDayBackgroundColor;
-    private int mNightBackgroundColor;
-    private ColorStateList mRippleColorPrimary;
     private int mStrokeWidth;
-    private int mStrokeColor;
 
     public DeskClockFragment(Tab tab) {
         mTab = tab;
@@ -103,12 +98,7 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
         mFabClearancePx = ThemeUtils.getFabClearanceMarginPx(mPrefs, mDisplayMetrics);
         mSmallRadius = dpToPx(4, mDisplayMetrics);
         mLargeRadius = dpToPx(18, mDisplayMetrics);
-        mSurfaceBackgroundColor = MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, Color.BLACK);
-        mDayBackgroundColor = MaterialColors.getColor(requireContext(), android.R.attr.colorBackground, Color.BLACK);
-        mNightBackgroundColor = Color.BLACK;
-        mRippleColorPrimary = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ripple_color_primary));
         mStrokeWidth = (int) dpToPx(2, mDisplayMetrics);
-        mStrokeColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
     }
 
     @Override
@@ -259,12 +249,12 @@ public abstract class DeskClockFragment extends Fragment implements FabContainer
             mIsAmoled,
             mSmallRadius,
             mLargeRadius,
-            mSurfaceBackgroundColor,
-            mDayBackgroundColor,
-            mNightBackgroundColor,
-            mRippleColorPrimary,
+            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, Color.BLACK),
+            MaterialColors.getColor(requireContext(), android.R.attr.colorBackground, Color.BLACK),
+            Color.BLACK,
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ripple_color_primary)),
             mStrokeWidth,
-            mStrokeColor
+            MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
         );
     }
 
