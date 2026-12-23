@@ -19,7 +19,6 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -53,17 +52,19 @@ public class DeskClockApplication extends Application implements Application.Act
         super.onCreate();
 
         sInstance = this;
-        mDataModel = DataModel.getDataModel();
-        Controller controller = Controller.getController();
+
         SharedPreferences prefs = getDefaultSharedPreferences(this);
 
         initDebugAndNightlyDefaults(prefs);
 
-        String theme = SettingsDAO.getTheme(prefs);
-        applySystemNightMode(theme);
+        applySystemNightMode(SettingsDAO.getTheme(prefs));
 
+        mDataModel = DataModel.getDataModel();
         mDataModel.init(prefs);
+
         UiDataModel.getUiDataModel().init(prefs);
+
+        Controller controller = Controller.getController();
         controller.init(this, prefs);
         controller.addEventTracker(new LogEventTracker());
         controller.updateShortcuts();
@@ -129,7 +130,7 @@ public class DeskClockApplication extends Application implements Application.Act
     }
 
     public static Context getAppContext() {
-        return sInstance;
+        return Objects.requireNonNull(sInstance, "DeskClockApplication not initialized");
     }
 
     /**
@@ -137,23 +138,15 @@ public class DeskClockApplication extends Application implements Application.Act
      */
     public static SharedPreferences getDefaultSharedPreferences(@NonNull Context context) {
         final Context appContext = context.getApplicationContext();
-        final Context storageContext;
+        final Context storageContext = appContext.createDeviceProtectedStorageContext();
 
-        if (SdkUtils.isAtLeastAndroid7()) {
-            // All N devices have split storage areas. Migrate the existing preferences into the new
-            // device encrypted storage area if that has not yet occurred.
-            storageContext = appContext.createDeviceProtectedStorageContext();
-            final String name = appContext.getPackageName() + "_preferences";
-            final String prefsFilename = storageContext.getDataDir() + "/shared_prefs/" + name + ".xml";
-            final File prefs = new File(Objects.requireNonNull(Uri.parse(prefsFilename).getPath()));
+        final String name = appContext.getPackageName() + "_preferences";
+        final File prefs = new File(storageContext.getDataDir(), "shared_prefs/" + name + ".xml");
 
-            if (!prefs.exists()) {
-                if (!storageContext.moveSharedPreferencesFrom(appContext, name)) {
-                    LogUtils.wtf("Failed to migrate shared preferences");
-                }
+        if (!prefs.exists()) {
+            if (!storageContext.moveSharedPreferencesFrom(appContext, name)) {
+                LogUtils.wtf("Failed to migrate shared preferences");
             }
-        } else {
-            storageContext = appContext;
         }
 
         return PreferenceManager.getDefaultSharedPreferences(storageContext);

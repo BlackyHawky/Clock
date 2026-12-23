@@ -47,14 +47,12 @@ import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -185,9 +183,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
             return;
         }
 
-        if (SdkUtils.isAtLeastAndroid7()) {
-            TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
-        }
+        TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
 
         AppExecutors.getMainThread().post(() -> {
             Intent nextAlarmChangedIntent = new Intent(ACTION_NEXT_ALARM_CHANGED_BY_CLOCK);
@@ -941,7 +937,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Sort the instances in reverse chronological order so that later instances are fixed or deleted
         // before re-scheduling prior instances (which may re-create or update the later instances).
         final List<AlarmInstance> instances = AlarmInstance.getInstances(contentResolver, null);
-        Collections.sort(instances, (lhs, rhs) -> rhs.getAlarmTime().compareTo(lhs.getAlarmTime()));
+        instances.sort((lhs, rhs) -> rhs.getAlarmTime().compareTo(lhs.getAlarmTime()));
 
         for (AlarmInstance instance : instances) {
             final Alarm alarm = Alarm.getAlarm(contentResolver, instance.mAlarmId);

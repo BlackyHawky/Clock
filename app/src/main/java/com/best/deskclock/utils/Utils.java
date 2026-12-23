@@ -362,16 +362,13 @@ public class Utils {
     }
 
     /**
-     * Returns a context that points to device-protected storage on Android 7+,
-     * or the regular context on older versions.
+     * Returns a context that points to device-protected storage.
      *
      * @param context the base context
      * @return a context suitable for accessing device-protected storage
      */
     public static Context getSafeStorageContext(@NonNull Context context) {
-        return SdkUtils.isAtLeastAndroid7()
-            ? context.createDeviceProtectedStorageContext()
-            : context;
+        return context.createDeviceProtectedStorageContext();
     }
 
     /**
@@ -494,23 +491,17 @@ public class Utils {
      */
     @NonNull
     public static String getCountryFlag(@NonNull String timeZoneId) {
-        String region = null;
+        // Baker and Howland Islands.
+        final String region = "Etc/GMT+12".equals(timeZoneId) ? "UM" : android.icu.util.TimeZone.getRegion(timeZoneId);
 
-        if ("Etc/GMT+12".equals(timeZoneId)) {
-            // For Baker & Howland Islands
-            region = "UM";
-        } else if (SdkUtils.isAtLeastAndroid7()) {
-            // Use ICU to retrieve the country code for all other cases
-            region = android.icu.util.TimeZone.getRegion(timeZoneId);
-        }
+        if (region != null && region.matches("[A-Z]{2}") && !region.equals("ZZ")) {
+            final int firstLetter = Character.codePointAt(region, 0) - 'A' + 0x1F1E6;
+            final int secondLetter = Character.codePointAt(region, 1) - 'A' + 0x1F1E6;
 
-        if (region != null && region.length() == 2 && !region.equals("ZZ") && region.matches("^[A-Z]{2}$")) {
-            int firstLetter = Character.codePointAt(region, 0) - 'A' + 0x1F1E6;
-            int secondLetter = Character.codePointAt(region, 1) - 'A' + 0x1F1E6;
             return new String(Character.toChars(firstLetter)) + new String(Character.toChars(secondLetter));
         }
 
-        // Fallback for generic time zones (UTC, GMT) or pre-Nougat
+        // Generic time zones (UTC, GMT, etc.).
         return "🌐";
     }
 

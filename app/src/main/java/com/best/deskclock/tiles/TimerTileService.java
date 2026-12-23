@@ -11,12 +11,10 @@ import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 
 import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
@@ -28,7 +26,6 @@ import com.best.deskclock.utils.SdkUtils;
 
 import java.util.List;
 
-@RequiresApi(api = Build.VERSION_CODES.N)
 public class TimerTileService extends TileService {
 
     @Override

@@ -220,7 +220,7 @@ public final class StopwatchNotificationBuilder {
             .setCustomContentView(content)
             .setContentIntent(pendingShowApp)
             .setAutoCancel(stopwatch.isPaused())
-            .setDefaults(0) // No sound on Android 7 and earlier versions
+            .setDefaults(0) // No sound on Android 7
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

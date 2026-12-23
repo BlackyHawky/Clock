@@ -20,14 +20,6 @@ public class SdkUtils {
     }
 
     /**
-     * @return {@code true} if the API version is greater than or equal to 24 (Nougat).
-     * {@code false} otherwise.
-     */
-    public static boolean isAtLeastAndroid7() {
-        return isAtLeastVersion(Build.VERSION_CODES.N);
-    }
-
-    /**
      * @return {@code true} if the API version is greater than or equal to 25 (Nougat - Android 7.1).
      * {@code false} otherwise.
      */

@@ -28,7 +28,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.best.deskclock.utils.LogUtils;
-import com.best.deskclock.utils.SdkUtils;
 
 import java.util.Map;
 import java.util.Objects;
@@ -193,22 +192,17 @@ public class ClockProvider extends ContentProvider {
     @Override
     public boolean onCreate() {
         final Context context = getContext();
-        final Context storageContext;
-        if (SdkUtils.isAtLeastAndroid7()) {
-            // All N devices have split storage areas, but we may need to
-            // migrate existing database into the new device encrypted
-            // storage area, which is where our data lives from now on.
-            if (context != null) {
-                storageContext = context.createDeviceProtectedStorageContext();
-                if (!storageContext.moveDatabaseFrom(context, ClockDatabaseHelper.DATABASE_NAME)) {
-                    LogUtils.wtf("Failed to migrate database: %s", ClockDatabaseHelper.DATABASE_NAME);
-                }
-            } else {
-                LogUtils.wtf("Context is null, cannot create device protected storage context.");
-                return false;
-            }
-        } else {
-            storageContext = context;
+
+        if (context == null) {
+            LogUtils.wtf("Context is null, cannot create device protected storage context.");
+            return false;
+        }
+
+        final Context storageContext = context.createDeviceProtectedStorageContext();
+
+        // Migrate the existing database into device protected storage.
+        if (!storageContext.moveDatabaseFrom(context, ClockDatabaseHelper.DATABASE_NAME)) {
+            LogUtils.wtf("Failed to migrate database: %s", ClockDatabaseHelper.DATABASE_NAME);
         }
 
         mOpenHelper = new ClockDatabaseHelper(storageContext);

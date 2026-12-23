@@ -268,7 +268,7 @@ public final class AlarmNotifications {
             .setColor(ContextCompat.getColor(context, R.color.notificationColor))
             .setSmallIcon(R.drawable.ic_tab_alarm_static)
             .setSortKey(createSortKey(instance))
-            .setDefaults(0) // No sound on Android 7 and earlier versions
+            .setDefaults(0) // No sound on Android 7
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -339,7 +339,7 @@ public final class AlarmNotifications {
             .setColor(ContextCompat.getColor(context, R.color.notificationColor))
             .setSmallIcon(R.drawable.ic_snooze)
             .setSortKey(createSortKey(instance))
-            .setDefaults(0) // No sound on Android 7 and earlier versions
+            .setDefaults(0) // No sound on Android 7
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -402,7 +402,7 @@ public final class AlarmNotifications {
             .setColor(ContextCompat.getColor(context, R.color.colorAlert))
             .setSortKey(createSortKey(instance))
             .setSmallIcon(R.drawable.ic_alarm_miss)
-            .setDefaults(NotificationCompat.DEFAULT_ALL) // Sound + Vibrate on Android 7 and earlier versions
+            .setDefaults(NotificationCompat.DEFAULT_ALL) // Sound + Vibrate on Android 7
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

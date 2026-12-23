@@ -588,11 +588,7 @@ public class BackupAndRestoreManager {
             for (int i = 0; i < catIdsArray.length(); i++) {
                 long oldId = catIdsArray.optLong(i, CategoryUtils.DEFAULT_CATEGORY_ID);
 
-                if (categoryIdMapping.containsKey(oldId)) {
-                    mappedIds.add(categoryIdMapping.get(oldId));
-                } else {
-                    mappedIds.add(CategoryUtils.DEFAULT_CATEGORY_ID);
-                }
+                mappedIds.add(categoryIdMapping.getOrDefault(oldId, CategoryUtils.DEFAULT_CATEGORY_ID));
             }
 
             if (!mappedIds.isEmpty()) {
