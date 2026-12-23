@@ -92,44 +92,19 @@ public class BaseActivity extends AppCompatActivity {
     private boolean mIsFadeTransitionEnabled;
     private float mSmallRadius;
     private float mLargeRadius;
-    private int mSurfaceBackgroundColor;
-    private int mDayBackgroundColor;
-    private int mNightBackgroundColor;
-    private ColorStateList mRippleColorPrimary;
     private int mStrokeWidth;
-    private int mStrokeColor;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        mDataModel = DataModel.getDataModel();
-        mUiDataModel = UiDataModel.getUiDataModel();
         mPrefs = getDefaultSharedPreferences(Utils.getSafeStorageContext(this));
-        mDisplayMetrics = getResources().getDisplayMetrics();
-        mGeneralFontPath = SettingsDAO.getGeneralFont(mPrefs);
-        mLocale = Utils.getLocaleFromContext(this);
-        mIsTablet = ThemeUtils.isTablet();
-        mIsPortrait = ThemeUtils.isPortrait();
-        mIsLandscape = ThemeUtils.isLandscape();
-        mIsRtl = ThemeUtils.isRTL(this);
-        mIsNight = ThemeUtils.isNight(getResources());
-        mIsCardBackgroundDisplayed = SettingsDAO.isCardBackgroundDisplayed(mPrefs);
-        mIsCardBorderDisplayed = SettingsDAO.isCardBorderDisplayed(mPrefs);
-        mIsAmoled = SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE);
         mIsFadeTransitionEnabled = SettingsDAO.isFadeTransitionEnabled(mPrefs);
-        mSmallRadius = dpToPx(4, mDisplayMetrics);
-        mLargeRadius = dpToPx(18, mDisplayMetrics);
-        mSurfaceBackgroundColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.BLACK);
-        mDayBackgroundColor = MaterialColors.getColor(this, android.R.attr.colorBackground, Color.BLACK);
-        mNightBackgroundColor = Color.BLACK;
-        mRippleColorPrimary = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ripple_color_primary));
-        mStrokeWidth = (int) dpToPx(2, mDisplayMetrics);
-        mStrokeColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
-
-        applyLanguage();
+        mIsNight = ThemeUtils.isNight(getResources());
 
         ThemeUtils.setActivityFadeTransitions(this, mIsFadeTransitionEnabled);
 
         applyThemeAndAccentColor();
+
+        syncAppLanguage();
 
         // To manually manage insets
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -138,6 +113,22 @@ public class BaseActivity extends AppCompatActivity {
         ThemeUtils.allowDisplayCutout(getWindow());
 
         super.onCreate(savedInstanceState);
+
+        mDataModel = DataModel.getDataModel();
+        mUiDataModel = UiDataModel.getUiDataModel();
+        mDisplayMetrics = getResources().getDisplayMetrics();
+        mGeneralFontPath = SettingsDAO.getGeneralFont(mPrefs);
+        mLocale = Utils.getLocaleFromContext(this);
+        mIsTablet = ThemeUtils.isTablet();
+        mIsPortrait = ThemeUtils.isPortrait();
+        mIsLandscape = ThemeUtils.isLandscape();
+        mIsRtl = ThemeUtils.isRTL(this);
+        mIsCardBackgroundDisplayed = SettingsDAO.isCardBackgroundDisplayed(mPrefs);
+        mIsCardBorderDisplayed = SettingsDAO.isCardBorderDisplayed(mPrefs);
+        mIsAmoled = SettingsDAO.getDarkMode(mPrefs).equals(AMOLED_DARK_MODE);
+        mSmallRadius = dpToPx(4, mDisplayMetrics);
+        mLargeRadius = dpToPx(18, mDisplayMetrics);
+        mStrokeWidth = (int) dpToPx(2, mDisplayMetrics);
 
         if (mIsFadeTransitionEnabled && !SdkUtils.isAtLeastAndroid12_v2()) {
             getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -162,13 +153,12 @@ public class BaseActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
-    private void applyLanguage() {
+    private void syncAppLanguage() {
         final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
-        final String appLanguage = AppCompatDelegate.getApplicationLocales().toLanguageTags();
 
         final String expectedLanguage = DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode) ? "" : languageCode;
 
-        if (!appLanguage.equals(expectedLanguage)) {
+        if (!AppCompatDelegate.getApplicationLocales().toLanguageTags().equals(expectedLanguage)) {
             Utils.applyAppLanguage(languageCode, false);
         }
     }
@@ -486,12 +476,12 @@ public class BaseActivity extends AppCompatActivity {
             mIsAmoled,
             mSmallRadius,
             mLargeRadius,
-            mSurfaceBackgroundColor,
-            mDayBackgroundColor,
-            mNightBackgroundColor,
-            mRippleColorPrimary,
+            MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.BLACK),
+            MaterialColors.getColor(this, android.R.attr.colorBackground, Color.BLACK),
+            Color.BLACK,
+            ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ripple_color_primary)),
             mStrokeWidth,
-            mStrokeColor
+            MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
         );
     }
 
