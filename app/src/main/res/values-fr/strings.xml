@@ -790,4 +790,7 @@
     <string name="display_active_timer_badge_title">Afficher un badge lorsque les minuteurs sont actifs</string>
     <string name="delete_timers_with_category_title">Supprimer les minuteurs lors de la suppression d\'une catégorie</string>
     <string name="delete_timers_with_category_summary">Si désactivé, les minuteurs seront déplacés vers la catégorie par défaut</string>
+    <string name="motorola_cover_screen_access_title">Autoriser l\'Appli sur l\'Écran Externe</string>
+    <string name="motorola_cover_screen_access_dialog_title">Accès à l\'Écran Externe (Motorola)</string>
+    <string name="motorola_cover_screen_access_dialog_text">Sur les téléphones pliables Motorola, une application ne peut s\'ouvrir sur l\'écran externe que si cette fonctionnalité est autorisée dans les paramètres Motorola. Si elle n\'est pas autorisée, elle ne peut pas accéder à l\'écran externe ; par conséquent, l\'écran d\'alarme ne s\'affiche pas à cet endroit, même si l\'autorisation \"Afficher par-dessus les autres applications\" est activée, et les boutons d\'alimentation et de volume ne permettent pas de rejeter ou répéter l\'alarme.\n\nAppuyez sur cette carte pour ouvrir les paramètres Motorola, puis activez cette application dans la liste.</string>
 </resources>
