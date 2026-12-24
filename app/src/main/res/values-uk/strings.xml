@@ -227,7 +227,7 @@
     <string name="no_firing_alarms" msgid="4986161963178722289">"Немає ввімкнених будильників"</string>
     <string name="alarm_is_snoozed" msgid="7044644119744928846">Будильник на <xliff:g example="14:20" id="alarm_time">%s</xliff:g> відкладено на 10 хвилин</string>
     <string name="add_label">Додати мітку</string>
-    <string name="app_slogan">100% вільний годинник на основі проєкту Android Open Source</string>
+    <string name="app_slogan">100% вільний годинник на основі DeskClock проєкту Android Open Source</string>
     <string name="version">Версія</string>
     <string name="about_title">Про додаток</string>
     <string name="title_theme">Тема</string>
@@ -249,14 +249,14 @@
     <string name="first_launch_version">Версія %s</string>
     <string name="first_launch_button_later">Пізніше</string>
     <string name="first_launch_dialog_title">Вихід</string>
-    <string name="FSN_permission_title">УВІМКНУТИ ПОВНОЕКРАННІ СПОВІЩЕННЯ</string>
+    <string name="FSN_permission_title">Увімкнути повноекранні сповіщення</string>
     <string name="notifications_dialog_title">Сповіщення</string>
     <string name="FSN_dialog_title">Повноекранні сповіщення</string>
-    <string name="permission_status_title">Стан: </string>
+    <string name="permission_status_title">Стан:</string>
     <string name="permission_granted">Надано</string>
     <string name="permission_denied">Відхилено</string>
     <string name="permission_dialog_revoke_title">Скасувати доступ</string>
-    <string name="notifications_permission_title">УВІМКНУТИ СПОВІЩЕННЯ</string>
+    <string name="notifications_permission_title">Увімкнути сповіщення</string>
     <string name="selected">Вибрано</string>
     <string name="more_options">Додаткові опції</string>
     <string name="settings_permission_summary">Натисніть тут, щоб відкрити сторінку керування дозволами.</string>
@@ -282,7 +282,7 @@
     <string name="next_alarm_default_color_title">Колір за замовчуванням для наступного будильника</string>
     <string name="permission_management_settings">Керування дозволами</string>
     <string name="permission_management_summary">Показати дозволи, необхідні для коректної роботи додатка</string>
-    <string name="permission_requirement_title">Вимога: </string>
+    <string name="permission_requirement_title">Вимога:</string>
     <string name="digital_widget_message_summary">Для доступу до цього налаштування вимкніть «Показувати міста»</string>
     <string name="city_clock_color_title">Колір додаткового годинника</string>
     <string name="city_clock_default_color_title">Колір за замовчуванням для додаткового годинника</string>
@@ -310,9 +310,9 @@
     <string name="screensaver_daydream_settings">Вибрати/ввімкнути заставку</string>
     <string name="screensaver_daydream_settings_summary">Відкриває основні налаштування заставки Android</string>
     <string name="screensaver_settings_summary">Налаштування стилю, шрифту і кольору заставки</string>
-    <string name="first_launch_important_info_title">ВАЖЛИВА ІНФОРМАЦІЯ</string>
-    <string name="first_launch_important_info_message">Щоб додаток працював належним чином, необхідно &lt;b&gt;змінити деякі налаштування Вашого пристрою:&lt;/b&gt;&lt;br&gt;&lt;br&gt; • &lt;b&gt;Оптимізація заряду акумулятора;&lt;/b&gt;&lt;br&gt;&lt;br&gt; • &lt;b&gt;Сповіщення;&lt;/b&gt;&lt;br&gt;&lt;br&gt; %s • &lt;b&gt;Сховище &lt;i&gt;(необов’язково).&lt;/i&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;Залежно від версії Android Вашого пристрою, деякі з цих налаштувань (наприклад, Сповіщення) можуть бути вже оптимізовані.&lt;/i&gt;&lt;br&gt;&lt;br&gt;Ви можете змінити їх зараз або пізніше в налаштуваннях управління дозволами:</string>
-    <string name="ignore_battery_optimizations_title">ІГНОРУВАТИ ОПТИМІЗАЦІЮ ЗАРЯДУ</string>
+    <string name="first_launch_important_info_title">Важлива інформація</string>
+    <string name="first_launch_important_info_message">Щоб додаток працював належним чином, необхідно &lt;b&gt;змінити деякі налаштування Вашого пристрою:&lt;/b&gt;&lt;br&gt;&lt;br&gt; • &lt;b&gt;Оптимізація заряду акумулятора;&lt;/b&gt;&lt;br&gt;&lt;br&gt; • &lt;b&gt;Сповіщення;&lt;/b&gt;&lt;br&gt;&lt;br&gt; %s &lt;i&gt;Залежно від версії Android Вашого пристрою, деякі з цих налаштувань (наприклад, Сповіщення) можуть бути вже оптимізовані.&lt;/i&gt;&lt;br&gt;&lt;br&gt;Ви можете змінити їх зараз або пізніше в налаштуваннях «Керування дозволами».</string>
+    <string name="ignore_battery_optimizations_title">Ігнорувати оптимізацію заряду</string>
     <string name="ignore_battery_optimizations_dialog_title">Оптимізація заряду акумулятора</string>
     <string name="screensaver_bold_date_title">Дата жирним</string>
     <string name="settings_vibration_summary">Впливає лише на деякі кнопки (напр., запуск/пауза таймера або перемикачі)</string>
@@ -326,9 +326,9 @@
     <string name="alarm_missed_channel">Пропущені будильники</string>
     <string name="alarm_snooze_channel">Відкладені будильники</string>
     <string name="alarm_upcoming_channel">Наступні будильники</string>
-    <string name="first_launch_main_feature_title">ОСНОВНІ ФУНКЦІЇ</string>
+    <string name="first_launch_main_feature_title">Основні функції</string>
     <string name="first_launch_main_feature_link">…і багато іншого!</string>
-    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;ПОВНОЕКРАННІ СПОВІЩЕННЯ;&lt;/b&gt;&lt;br&gt;&lt;br&gt;</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;Повноекранні сповіщення;&lt;/b&gt;&lt;br&gt;&lt;br&gt;</string>
     <string name="first_launch_dialog_message">Ви дійсно хочете закрити додаток?</string>
     <string name="display_city_title">Показувати міста</string>
     <string name="widget_background_title">Показувати фон</string>
@@ -351,9 +351,7 @@
     <string name="whats_new_dialog_message">Дізнайтеся, що нового:
 \n
 \n%s</string>
-    <string name="license_dialog_message">Ознайомитися з ліцензією:
-\n
-\n%s</string>
+    <string name="license_dialog_message">Ознайомитися з ліцензією: \n \n%s</string>
     <string name="github_dialog_message">Відвідайте сторінку проєкту на GitHub:
 \n
 \n%s</string>
@@ -447,7 +445,7 @@
     <string name="settings_language_english_us">Англійська (США)</string>
     <string name="permission_info_title">Тільки для пристроїв Xiaomi</string>
     <string name="show_lockscreen_dialog_title">Показувати на заблокованому екрані</string>
-    <string name="show_lockscreen_permission_title">ПОКАЗУВАТИ НА ЗАБЛОКОВАНОМУ ЕКРАНІ</string>
+    <string name="show_lockscreen_permission_title">Показувати на заблокованому екрані</string>
     <string name="show_lockscreen_dialog_text">На пристроях Xiaomi для коректної роботи додатка необхідно вручну ввімкнути дозвіл «Показувати на заблокованому екрані» в налаштуваннях пристрою.</string>
     <string name="clock_style_spinner">Лічильник</string>
     <string name="clock_style_analog_material">Аналоговий (Material)</string>
@@ -758,7 +756,7 @@
     <string name="permission_optional">Необов’язково</string>
     <string name="disable_dnd">Вимкнути «Не турбувати»</string>
     <string name="dnd_dialog_title">Не турбувати</string>
-    <string name="dnd_permission_title">НЕ ТУРБУВАТИ</string>
+    <string name="dnd_permission_title">Вимкнути «Не турбувати»</string>
     <string name="task_url_helper_text">Повинна починатися з «http://», «https://» або «app://»</string>
     <string name="search_alarm_title">Пошук будильника</string>
     <string name="search_app_title">Пошук додатка</string>
@@ -795,7 +793,7 @@
     <string name="city_note_size_title">Розмір примітки до міста</string>
     <string name="city_digital_clock_size_title">Розмір додаткового цифрового годинника</string>
     <string name="city_analog_clock_size_title">Розмір додаткового аналогового годинника</string>
-    <string name="cover_screen_permission_title">ПОКАЗУВАТИ БУДИЛЬНИКИ НА ЗОВНІШНЬОМУ ДИСПЛЕЇ</string>
+    <string name="cover_screen_permission_title">Показувати будильники на зовнішньому дисплеї</string>
     <string name="cover_screen_dialog_title">Показувати будильники на зовнішньому дисплеї</string>
     <string name="cover_screen_dialog_text">На деяких телефонах-розкладачках будильник не відображається на зовнішньому дисплеї, коли телефон закритий — надходить лише сповіщення.\n\nДозвіл «Показувати поверх інших додатків» дає цьому додатку змогу відкривати екран будильника на зовнішньому дисплеї, навіть коли телефон закритий. Таким чином Ви зможете відкласти або вимкнути будильник, не відкриваючи телефон.\n\nНатисніть на цю картку, щоб перейти до системних налаштувань, а потім знайдіть цей додаток у списку, щоб надати або скасувати такий дозвіл.</string>
     <string name="slide_zone_height_title">Висота зони ковзання</string>
@@ -809,4 +807,7 @@
     <string name="display_active_timer_badge_title">Показувати позначку, коли таймер активний</string>
     <string name="delete_timers_with_category_title">Видаляти таймери при видаленні категорії</string>
     <string name="delete_timers_with_category_summary">Якщо вимкнено, таймери буде переміщено до категорії за замовчуванням</string>
+    <string name="motorola_cover_screen_access_dialog_title">Доступ до зовнішнього дисплея (Motorola)</string>
+    <string name="motorola_cover_screen_access_title">Дозволити додатку використовувати зовнішній дисплей</string>
+    <string name="motorola_cover_screen_access_dialog_text">На розкладних телефонах Motorola додаток може відкриватися на зовнішньому дисплеї, лише якщо це дозволено в налаштуваннях Motorola. Без цього дозволу додаток «не бачить» зовнішнього дисплея — тому екран будильника там не з’являється (навіть якщо ввімкнено «Показувати поверх інших додатків»), а відкласти або вимкнути будильник кнопками живлення та гучності неможливо.\n\nНатисніть на цю картку, щоб відкрити налаштування Motorola, а потім увімкніть цей додаток у списку.</string>
 </resources>

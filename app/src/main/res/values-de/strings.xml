@@ -226,7 +226,7 @@
     <string name="alarm_settings_summary">Anpassungen von Stil, Schriftart, Standard-Weckton, Lautstärke, Aktionen zum Verwerfen oder Schlummern von Weckern, ersten Wochentag und Benachrichtigung über anstehende Wecker</string>
     <string name="first_launch_button_later">Später</string>
     <string name="first_launch_button_now">Jetzt</string>
-    <string name="first_launch_important_info_title">WICHTIGE INFORMATION</string>
+    <string name="first_launch_important_info_title">Wichtige Information</string>
     <string name="revoke_permission_dialog_message">Sind Sie sicher, dass Sie diese Berechtigung widerrufen wollen?</string>
     <string name="more_options">Mehr Optionen</string>
     <string name="first_launch_dialog_message">Sind Sie sicher, dass Sie die App verlassen wollen?</string>
@@ -266,9 +266,9 @@
     <string name="preview_title">Vorschau</string>
     <string name="screensaver_preview_summary">Startet den Bildschirmschoner sofort</string>
     <string name="first_launch_version">Version %s</string>
-    <string name="first_launch_main_feature_title">HAUPTMERKMALE</string>
+    <string name="first_launch_main_feature_title">Hauptfunktionen</string>
     <string name="first_launch_main_feature_link">… und vieles mehr!</string>
-    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;VOLLBILD-&amp;#x200b;BENACHRICHTIGUNGEN;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;Vollbild-Benachrichtigungen;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
     <string name="first_launch_dialog_title">Beenden</string>
     <string name="date_default_color_title">Standardfarbe für Datum verwenden</string>
     <string name="next_alarm_default_color_title">Standardfarbe für nächsten Wecker verwenden</string>
@@ -276,10 +276,10 @@
     <string name="permission_management_settings">Berechtigungen verwalten</string>
     <string name="permission_management_summary">Anzeige der für die ordnungsgemäße Funktion der Anwendung erforderlichen Berechtigungen</string>
     <string name="permission_highly_recommended">Sehr empfohlen</string>
-    <string name="permission_status_title">Status: </string>
-    <string name="ignore_battery_optimizations_title">AKKU-OPTIMIERUNGEN IGNORIEREN</string>
+    <string name="permission_status_title">Status:</string>
+    <string name="ignore_battery_optimizations_title">Akku-Optimierungen ignorieren</string>
     <string name="ignore_battery_optimizations_dialog_title">Akku-Optimierungen</string>
-    <string name="notifications_permission_title">BENACHRICHTIGUNGEN AKTIVIEREN</string>
+    <string name="notifications_permission_title">Benachrichtigungen aktivieren</string>
     <string name="notifications_dialog_title">Benachrichtigungen</string>
     <string name="permission_dialog_revoke_title">Berechtigung aufheben</string>
     <string name="ignore_battery_optimizations_dialog_text">Standardmäßig konfiguriert das Android-System alle vom Benutzer installierten Apps so, dass sie optimiert werden, um den Akku zu schonen. \n \nWährend dies für viele Apps akzeptabel ist, ist diese App eine Wecker-App und verursacht oft Probleme, wenn sie für das Schonen des Akkus optimiert ist. Sobald diese Option aktiviert ist, kann das Android-System die App jederzeit beenden und/oder geplante Wecker abbrechen, was sich negativ auf den Betrieb der App auswirken würde. \n \nWir empfehlen, diese App von den Akku-Optimierungen auszuschließen.</string>
@@ -289,7 +289,7 @@
     <string name="actions_category_title">Aktionen</string>
     <string name="date_color_title">Datumfarbe</string>
     <string name="screensaver_italic_next_alarm_title">Nächster Wecker <i>kursiv</i></string>
-    <string name="FSN_permission_title">VOLLBILD-​BENACHRICHTIGUNGEN AKTIVIEREN</string>
+    <string name="FSN_permission_title">Vollbild-Benachrichtigungen aktivieren</string>
     <string name="screensaver_settings_summary">Anpassungen von Stil, Schriftart und Farbe des Bildschirmschoners</string>
     <string name="city_clock_default_color_title">Standardfarbe für Uhr einer Stadt verwenden</string>
     <string name="city_name_default_color_title">Standardfarbe für Stadtnamen verwenden</string>
@@ -298,7 +298,7 @@
     <string name="max_clock_font_size_title">Maximale Schriftgröße der Hauptuhr</string>
     <string name="FSN_dialog_text">Damit der Wecker bei ausgeschaltetem Bildschirm ausgelöst werden kann, muss seit Android 14 die Berechtigung für „Vollbild-Benachrichtigungen“ aktiviert sein.</string>
     <string name="gnu_gpl">GNU-General-Public-Lizenz v3.0</string>
-    <string name="app_slogan">100% FOSS; „Uhr“ basiert auf AOSP</string>
+    <string name="app_slogan">100% FOSS „Uhr“, basiert auf AOSP DeskClock</string>
     <string name="version_text">Version <xliff:g id="VERSION_NUMBER" example="1.0">%1$s</xliff:g></string>
     <string name="notifications_dialog_text">Neben dem Stellen von Weckern verfügt diese App auch über einen Timer- und einen Stoppuhr-Modus. \n \nDamit die Benachrichtigungen für alle Module korrekt angezeigt werden und insbesondere der Wecker ausgelöst wird, empfehlen wir, die Benachrichtigungen für diese Anwendung zu aktivieren.</string>
     <string name="title_dark_theme_mode">Dunkel-Modus</string>
@@ -310,7 +310,7 @@
     <string name="settings_vibration_summary">Nur einige Buttons der Benutzeroberfläche sind betroffen (z. B. der Button für Start/Pause des Timers oder die Umschalt-Buttons)</string>
     <string name="clock_settings_summary">Anpassungen von Stil, Schriftart, Zeitzone sowie Datum und Uhrzeit des Geräts</string>
     <string name="about_title">Über</string>
-    <string name="permission_requirement_title">Erfordernis: </string>
+    <string name="permission_requirement_title">Erfordernis:</string>
     <string name="next_alarm_color_title">Farbe des nächsten Weckers</string>
     <string name="screensaver_brightness_title">Helligkeit</string>
     <string name="screensaver_bold_digital_clock_title">Digitaluhr <b>fett</b></string>
@@ -321,7 +321,7 @@
     <string name="clock_default_color_title">Standardfarbe für Hauptuhr verwenden</string>
     <string name="FSN_dialog_title">Vollbild-​Benachrichtigungen</string>
     <string name="first_launch_main_feature_message">► Helles, dunkles oder System-Thema; &lt;br&gt; &lt;br&gt; ► Anpassbarer Bildschirmschoner; &lt;br&gt; &lt;br&gt; ► Anpassbare Widgets; &lt;br&gt; &lt;br&gt; ► Unterstützung für Kacheln in den Schnelleinstellungen (für Android 7+); &lt;br&gt; &lt;br&gt; ► Sichern und Wiederherstellen von Einstellungen (außer benutzerdefinierte Wecktöne); &lt;br&gt; &lt;br&gt; ► Material-Design und dynamische Farben; &lt;br&gt; &lt;br&gt; ► Stellen der Wecker auf ein bestimmtes Datum; &lt;br&gt; &lt;br&gt; ► Wischen, um einen Wecker zu löschen; &lt;br&gt; &lt;br&gt; ► Duplizieren eines Weckers; &lt;br&gt; &lt;br&gt; ► Kippen und Schütteln zum Verwerfen/Aufschieben eines Weckers; &lt;br&gt; &lt;br&gt; ► Verwerfen/Aufschieben des Weckers mit der Power- oder den Lautstärketasten; &lt;br&gt; &lt;br&gt; ► %s</string>
-    <string name="first_launch_important_info_message">Um sicherzustellen, dass die Anwendung ordnungsgemäß funktioniert, &lt;b&gt;müssen einige Ihrer Geräteeinstellungen geändert werden:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;AKKU-OPTIMIERUNG;&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;BENACHRICHTIGUNGEN;&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;Abhängig von der Android-Version Ihres Geräts sind einige dieser Einstellungen bereits optimiert (z. B. Benachrichtigungen).&lt;/i&gt; &lt;br&gt; &lt;br&gt; Sie können sie jetzt oder später in den Einstellungen zur Berechtigungsverwaltung ändern:</string>
+    <string name="first_launch_important_info_message">Um sicherzustellen, dass die Anwendung ordnungsgemäß funktioniert, &lt;b&gt;müssen einige Ihrer Geräteeinstellungen geändert werden:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;Akku-Optimierung;&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;Benachrichtigungen;&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;Abhängig von der Android-Version Ihres Geräts sind einige dieser Einstellungen bereits optimiert (z. B. Benachrichtigungen).&lt;/i&gt; &lt;br&gt; &lt;br&gt; Sie können sie jetzt oder später in den Einstellungen zur Berechtigungsverwaltung ändern:</string>
     <string name="material_time_picker_style_title">Stil für Zeitauswahl</string>
     <string name="snooze_button_color">Farbe des „Schlummern“-Buttons</string>
     <string name="dismiss_button_color">Farbe des „Verwerfen“-Buttons</string>
@@ -340,7 +340,7 @@
     <string name="transparent_background_for_expired_timer_title">Transparenter Hintergrund, wenn Timer ablaufen</string>
     <string name="next_alarm_widget">Nächster Wecker</string>
     <string name="next_alarm_widget_title_no_alarm">Kein anstehender Wecker</string>
-    <string name="license_dialog_message">Lesen Sie die Lizenz: \n \n%s</string>
+    <string name="license_dialog_message">Lizenz lesen \n\n%s</string>
     <string name="minute_default_color_title">Standardfarbe für Minuten verwenden</string>
     <string name="minute_color_title">Minutenfarbe</string>
     <string name="widgets_settings_summary">Stil, Farben und Schriftgröße der Widgets festlegen</string>
@@ -423,7 +423,7 @@
     <string name="translate_dialog_message">Codeberg-Seite besuchen:\n\n%s</string>
     <string name="permission_info_title">Nur für Xiaomi-Geräte</string>
     <string name="show_lockscreen_dialog_title">Auf dem Sperrbildschirm anzeigen</string>
-    <string name="show_lockscreen_permission_title">AUF DEM SPERRBILDSCHIRM ANZEIGEN</string>
+    <string name="show_lockscreen_permission_title">Auf dem Sperrbildschirm anzeigen</string>
     <string name="show_lockscreen_dialog_text">Auf Xiaomi-Geräten müssen Sie die Berechtigung „Auf dem Sperrbildschirm anzeigen“ manuell in den Geräteeinstellungen aktivieren, damit die Anwendung ordnungsgemäß funktioniert.</string>
     <string name="clock_style_analog_material">Analog (Material)</string>
     <string name="settings_language_dutch">Niederländisch</string>
@@ -737,7 +737,7 @@
     <string name="proximity_sensor_summary">Verhindert das versehentliche Ausschalten des Alarms mithilfe des Näherungssensors</string>
     <string name="disable_DND_for_triggered_alarm_title">Modus „Nicht stören“ deaktivieren, wenn der Alarm ausgelöst wird</string>
     <string name="permission_optional">Optional</string>
-    <string name="dnd_permission_title">NICHT STÖREN</string>
+    <string name="dnd_permission_title">\'Nicht stören\' deaktivieren</string>
     <string name="dnd_dialog_text">Mit dieser Berechtigung kann die App den Modus „Nicht stören“ automatisch ausschalten, wenn dein Wecker klingelt.\n\nWir empfehlen, diese Berechtigung zu aktivieren, damit du nach dem Aufwachen keine wichtigen Anrufe oder Nachrichten verpasst.</string>
     <string name="time_zone_search_hint">Nach einer Zeitzone suchen</string>
     <string name="save">Speichern</string>
@@ -767,7 +767,7 @@
     <string name="city_note_size_title">Größe der Anmerkungen der Städte</string>
     <string name="city_digital_clock_size_title">Größe der Digitaluhr der Städte</string>
     <string name="city_analog_clock_size_title">Größe der Analoguhr der Städte</string>
-    <string name="cover_screen_permission_title">WECKER AUF DEM SPERRBILDSCHIRM ANZEIGEN</string>
+    <string name="cover_screen_permission_title">Wecker auf dem Titelbildschirm anzeigen</string>
     <string name="cover_screen_dialog_title">Wecker auf dem Sperrbildschirm anzeigen</string>
     <string name="cover_screen_dialog_text">Bei einigen Klapphandys wird der Weckerbildschirm auf dem Aussendisplay nicht angezeigt, wenn das Handy zugeklappt ist. Stattdessen erhältst du lediglich eine Benachrichtigung.\n\nMit der Berechtigung „Über anderen Apps einblenden“ kann die App den Weckerbildschirm auch bei geschlossenem Handy auf dem Aussendisplay anzeigen. So kannst du den Wecker auf Schlummern stellen oder ausschalten, ohne das Handy öffnen zu müssen.\n\nTippe auf diese Karte, um die Systemeinstellungen zu öffnen. Suche anschließend diese App in der Liste, um die Berechtigung zu aktivieren oder zu entziehen.</string>
     <string name="slide_zone_height_title">Höhe der Wischzone</string>
@@ -776,4 +776,9 @@
     <string name="description_time_zone_icon">Zeitzone</string>
     <string name="status_icons_to_display_title">Status-Icons auf den Alarmkarten anzeigen</string>
     <string name="metric_notifications_title">Benachrichtigungen im MetricStyle aktivieren</string>
+    <string name="search_timer_title">Einen Timer suchen</string>
+    <string name="enable_timer_sorting_by_category_title">Timer nach Kategorien sortieren</string>
+    <string name="display_active_timer_badge_title">Zeichen bei aktiven Timern anzeigen</string>
+    <string name="delete_timers_with_category_title">Beim Löschen einer Kategorie auch deren Timer löschen</string>
+    <string name="delete_timers_with_category_summary">Wenn nicht aktiviert werden Timer in die Vorgabekategorie verschoben</string>
 </resources>
