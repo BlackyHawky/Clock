@@ -25,6 +25,7 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel.CitySort;
 import com.best.deskclock.data.DataModel.ClockStyle;
@@ -139,7 +140,7 @@ public final class SettingsDAO {
      * @return {@code true} if the users wants to automatically show a clock for their home timezone
      * when they have traveled outside of that timezone
      */
-    public static boolean getShowHomeClock(@NonNull Context context, @NonNull SharedPreferences prefs) {
+    public static boolean getShowHomeClock(@NonNull SharedPreferences prefs) {
         if (!getAutoShowHomeClock(prefs)) {
             return false;
         }
@@ -147,7 +148,7 @@ public final class SettingsDAO {
         // Show the home clock if the current time and home time differ.
         // (By using UTC offset for this comparison the various DST rules are considered)
         final TimeZone defaultTZ = TimeZone.getDefault();
-        final TimeZone homeTimeZone = SettingsDAO.getHomeTimeZone(context, prefs, defaultTZ);
+        final TimeZone homeTimeZone = SettingsDAO.getHomeTimeZone(prefs, defaultTZ);
         final long now = Utils.currentTimeMillis();
         return homeTimeZone.getOffset(now) != defaultTZ.getOffset(now);
     }
@@ -155,11 +156,11 @@ public final class SettingsDAO {
     /**
      * @return the user's home timezone
      */
-    public static TimeZone getHomeTimeZone(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull TimeZone defaultTZ) {
+    public static TimeZone getHomeTimeZone(@NonNull SharedPreferences prefs, @NonNull TimeZone defaultTZ) {
         String timeZoneId = prefs.getString(KEY_HOME_TIME_ZONE, DEFAULT_HOME_TIME_ZONE);
 
         // If the recorded home timezone is legal, use it.
-        final TimeZones timeZones = getTimeZones(context, Utils.currentTimeMillis(), isCityFlagEnabled(prefs));
+        final TimeZones timeZones = getTimeZones(Utils.currentTimeMillis(), isCityFlagEnabled(prefs));
         if (timeZones.contains(timeZoneId)) {
             return TimeZone.getTimeZone(timeZoneId);
         }
@@ -180,16 +181,15 @@ public final class SettingsDAO {
      * @return a description of the time zones available for selection
      */
     @NonNull
-    public static TimeZones getTimeZones(@NonNull Context context, long currentTime, boolean isFlagEnabled) {
-        final String[] timeZoneIds = context.getResources().getStringArray(R.array.timezone_values);
+    public static TimeZones getTimeZones(long currentTime, boolean isFlagEnabled) {
+        final String[] timeZoneIds = DeskClockApplication.getLocalizedContext().getResources().getStringArray(R.array.timezone_values);
 
         // Create TimeZoneDescriptors for each TimeZone so they can be sorted.
         final TimeZoneDescriptor[] descriptors = new TimeZoneDescriptor[timeZoneIds.length];
-        final Locale appLocale = Utils.getLocaleFromContext(context);
 
         for (int i = 0; i < timeZoneIds.length; i++) {
             // Pass only the ID; the name will be generated automatically.
-            descriptors[i] = TimeZoneDescriptor.create(context, appLocale, timeZoneIds[i], currentTime, isFlagEnabled);
+            descriptors[i] = TimeZoneDescriptor.create(timeZoneIds[i], currentTime, isFlagEnabled);
         }
 
         Arrays.sort(descriptors);
@@ -1964,9 +1964,9 @@ public final class SettingsDAO {
         implements Comparable<TimeZoneDescriptor> {
 
         @NonNull
-        public static TimeZoneDescriptor create(@NonNull Context context, @NonNull Locale locale, @NonNull String id, long currentTime,
-                                                boolean isFlagEnabled) {
-
+        public static TimeZoneDescriptor create(@NonNull String id, long currentTime, boolean isFlagEnabled) {
+            final Context localizedContext = DeskClockApplication.getLocalizedContext();
+            final Locale locale = Utils.getLocaleFromContext(localizedContext);
             final TimeZone tz = TimeZone.getTimeZone(id);
             final int currentOffset = tz.getOffset(currentTime);
 
@@ -1984,17 +1984,17 @@ public final class SettingsDAO {
             // fallback name "GMT-12:00 GMT+12".
             switch (id) {
                 // Islands
-                case "Etc/GMT+12" -> locationName = context.getString(R.string.timezone_baker_howland);
-                case "Pacific/Marquesas" -> locationName = context.getString(R.string.timezone_marquesas);
-                case "Pacific/Chatham" -> locationName = context.getString(R.string.timezone_chatham);
-                case "Pacific/Gambier" -> locationName = context.getString(R.string.timezone_gambier);
-                case "Pacific/Pitcairn" -> locationName = context.getString(R.string.timezone_pitcairn);
-                case "Chile/EasterIsland" -> locationName = context.getString(R.string.timezone_easter_island);
-                case "America/Miquelon" -> locationName = context.getString(R.string.timezone_miquelon);
-                case "America/Noronha" -> locationName = context.getString(R.string.timezone_noronha);
-                case "Australia/Lord_Howe" -> locationName = context.getString(R.string.timezone_lord_howe);
-                case "Pacific/Norfolk" -> locationName = context.getString(R.string.timezone_norfolk);
-                case "Antarctica/Macquarie" -> locationName = context.getString(R.string.timezone_macquarie);
+                case "Etc/GMT+12" -> locationName = localizedContext.getString(R.string.timezone_baker_howland);
+                case "Pacific/Marquesas" -> locationName = localizedContext.getString(R.string.timezone_marquesas);
+                case "Pacific/Chatham" -> locationName = localizedContext.getString(R.string.timezone_chatham);
+                case "Pacific/Gambier" -> locationName = localizedContext.getString(R.string.timezone_gambier);
+                case "Pacific/Pitcairn" -> locationName = localizedContext.getString(R.string.timezone_pitcairn);
+                case "Chile/EasterIsland" -> locationName = localizedContext.getString(R.string.timezone_easter_island);
+                case "America/Miquelon" -> locationName = localizedContext.getString(R.string.timezone_miquelon);
+                case "America/Noronha" -> locationName = localizedContext.getString(R.string.timezone_noronha);
+                case "Australia/Lord_Howe" -> locationName = localizedContext.getString(R.string.timezone_lord_howe);
+                case "Pacific/Norfolk" -> locationName = localizedContext.getString(R.string.timezone_norfolk);
+                case "Antarctica/Macquarie" -> locationName = localizedContext.getString(R.string.timezone_macquarie);
                 default -> {
                     // Retrieve the localized city name automatically.
                     final TimeZoneNames tzNames = TimeZoneNames.getInstance(locale);

@@ -221,11 +221,9 @@ public class ScreensaverUtils {
      * @param isCharging           {@code true} if the device is charging; {@code false} otherwise
      */
     public static void updateBatteryIcon(@NonNull View view, int brightnessPercentage, int batteryColor, int percent, boolean isCharging) {
-        Context context = view.getContext();
-
         final TextView batteryText = view.findViewById(R.id.battery_level);
         int iconRes = getBatteryIconRes(percent, isCharging);
-        final Drawable drawable = AppCompatResources.getDrawable(context, iconRes);
+        final Drawable drawable = AppCompatResources.getDrawable(view.getContext(), iconRes);
 
         applyBrightness(batteryText, brightnessPercentage, batteryColor, drawable);
 
@@ -323,17 +321,15 @@ public class ScreensaverUtils {
      * Thin spaces (u2009) prevent the text from being visually cut off on some devices
      * and help maintain proper centering in the screensaver layout.
      *
-     * @param context           the context used to access preferences and formatting utilities
      * @param isDateItalic      {@code true} if the date is in italics; {@code false} otherwise
      * @param isNextAlarmItalic {@code true} if the next alarm is in italics; {@code false} otherwise
      * @param alarmTime         the time of the next scheduled alarm
      * @return the formatted alarm text, optionally wrapped with thin spaces
      */
     @NonNull
-    public static String getScreensaverFormattedTime(@NonNull Context context, @NonNull Calendar alarmTime, boolean isDateItalic,
-                                                     boolean isNextAlarmItalic) {
+    public static String getScreensaverFormattedTime(@NonNull Calendar alarmTime, boolean isDateItalic, boolean isNextAlarmItalic) {
 
-        String base = AlarmUtils.getFormattedTime(context, alarmTime);
+        String base = AlarmUtils.getFormattedTime(alarmTime);
 
         if (isDateItalic) {
             return "\u2009" + base + "\u2009";

@@ -57,7 +57,7 @@ public class AlarmVolumePreference extends Preference {
     public AlarmVolumePreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        mPrefs = getDefaultSharedPreferences(context);
+        mPrefs = getDefaultSharedPreferences();
 
         mAudioManager = context.getApplicationContext().getSystemService(AudioManager.class);
 
@@ -182,7 +182,8 @@ public class AlarmVolumePreference extends Preference {
         int progress = (int) mBinding.slider.getValue();
         int max = (int) mBinding.slider.getValueTo();
         boolean hasExternalAudioDevice = RingtoneUtils.hasExternalAudioDeviceConnected(
-            getContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs));
+            SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs)
+        );
 
         ThemeUtils.updateSliderButtonEnabledState(getContext(), mBinding.sliderMinusIcon, isPrefEnabled
             && progress > 0

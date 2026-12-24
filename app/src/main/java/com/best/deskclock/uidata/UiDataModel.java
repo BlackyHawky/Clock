@@ -64,7 +64,7 @@ public final class UiDataModel {
 
         mPeriodicCallbackModel = new PeriodicCallbackModel(appContext);
         mFormattedStringModel = new FormattedStringModel(appContext, prefs);
-        mTabModel = new TabModel(appContext, prefs);
+        mTabModel = new TabModel(prefs);
     }
 
     // ***********************
@@ -134,9 +134,9 @@ public final class UiDataModel {
      *                    </ul>
      * @return full weekday name; e.g.: 'Sunday', 'Monday', 'Tuesday', etc.
      */
-    public String getLongWeekday(int calendarDay) {
+    public String getLongWeekday(@NonNull String pattern, int calendarDay) {
         enforceMainLooper();
-        return mFormattedStringModel.getLongWeekday(calendarDay);
+        return mFormattedStringModel.getLongWeekday(pattern, calendarDay);
     }
 
     // **********

@@ -6,7 +6,6 @@
 
 package com.best.deskclock.utils;
 
-import android.content.Context;
 import android.os.Build;
 import android.util.Log;
 
@@ -72,8 +71,8 @@ public class LogUtils {
      * These logs are usually stored in an internal file of the application.
      */
     @NonNull
-    public static String getSavedLocalLogs(@NonNull Context context) {
-        File localLogFile = getLocalLogFile(context);
+    public static String getSavedLocalLogs() {
+        File localLogFile = getLocalLogFile();
         if (!localLogFile.exists()) {
             return "";
         }
@@ -95,8 +94,8 @@ public class LogUtils {
     /**
      * Delete the local file where custom logs are saved.
      */
-    public static void clearSavedLocalLogs(@NonNull Context context) {
-        File localLogFile = getLocalLogFile(context);
+    public static void clearSavedLocalLogs() {
+        File localLogFile = getLocalLogFile();
         if (localLogFile.exists()) {
             boolean deleted = localLogFile.delete();
             if (!deleted) {
@@ -110,16 +109,15 @@ public class LogUtils {
      * The file is located in the application's private directory (accessible via getFilesDir()).
      */
     @NonNull
-    private static File getLocalLogFile(@NonNull Context context) {
-        Context storageContext = Utils.getSafeStorageContext(context);
-        return new File(storageContext.getFilesDir(), "log_utils_logs.txt");
+    private static File getLocalLogFile() {
+        return new File(DeskClockApplication.getProtectedStorageContext().getFilesDir(), "log_utils_logs.txt");
     }
 
     /**
      * Add a line of text to the end of the custom log file.
      */
-    private static void appendToFile(@NonNull Context context, @NonNull String logLine) {
-        try (FileWriter writer = new FileWriter(getLocalLogFile(context), true)) {
+    private static void appendToFile(@NonNull String logLine) {
+        try (FileWriter writer = new FileWriter(getLocalLogFile(), true)) {
             writer.write(logLine + "\n");
         } catch (IOException e) {
             Log.e("LogUtils", "Error writing to local log file", e);
@@ -163,13 +161,7 @@ public class LogUtils {
         };
 
         private boolean isLoggingEnabled() {
-            Context context = DeskClockApplication.getAppContext();
-            if (context == null) {
-                return false;
-            }
-
-            return Utils.isDebugBuild()
-                || SettingsDAO.isDebugSettingsDisplayed(DeskClockApplication.getDefaultSharedPreferences(context));
+            return Utils.isDebugBuild() || SettingsDAO.isDebugSettingsDisplayed(DeskClockApplication.getDefaultSharedPreferences());
         }
 
         @NonNull
@@ -244,13 +236,7 @@ public class LogUtils {
         }
 
         private void appendToFileCompat(@NonNull String log) {
-            Context appContext = DeskClockApplication.getAppContext();
-
-            if (appContext == null) {
-                return;
-            }
-
-            AppExecutors.getBackgroundPool().execute(() -> appendToFile(appContext, log));
+            AppExecutors.getBackgroundPool().execute(() -> appendToFile(log));
         }
 
         public boolean isVerboseLoggable() {

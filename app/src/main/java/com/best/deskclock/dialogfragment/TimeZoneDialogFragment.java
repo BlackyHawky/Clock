@@ -120,7 +120,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
         mDisplayMetrics = getResources().getDisplayMetrics();
 
@@ -136,7 +136,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
         mBinding = TimeZoneDialogBinding.inflate(getLayoutInflater());
 
         long currentTime = Utils.currentTimeMillis();
-        TimeZones timeZones = SettingsDAO.getTimeZones(requireContext(), currentTime, isFlagEnabled);
+        TimeZones timeZones = SettingsDAO.getTimeZones(currentTime, isFlagEnabled);
         int paddingStart = (int) dpToPx(20, getResources().getDisplayMetrics());
         int minHeight = (int) dpToPx(48, getResources().getDisplayMetrics());
 

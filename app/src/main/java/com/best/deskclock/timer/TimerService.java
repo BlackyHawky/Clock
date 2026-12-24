@@ -9,7 +9,6 @@ package com.best.deskclock.timer;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.hardware.Sensor;
@@ -29,6 +28,7 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
@@ -92,32 +92,32 @@ public final class TimerService extends Service {
     public static final String ACTION_RESET_MISSED_TIMERS = ACTION_PREFIX + "RESET_MISSED_TIMERS";
 
     @NonNull
-    public static Intent createTimerExpiredIntent(@NonNull Context context, @Nullable Timer timer) {
+    public static Intent createTimerExpiredIntent(@Nullable Timer timer) {
         final int timerId = timer == null ? -1 : timer.getId();
-        return new Intent(context, TimerService.class)
+        return new Intent(DeskClockApplication.getAppContext(), TimerService.class)
             .setAction(ACTION_TIMER_EXPIRED)
             .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             .putExtra(EXTRA_TIMER_ID, timerId);
     }
 
     @NonNull
-    public static Intent createResetExpiredTimersIntent(@NonNull Context context) {
-        return new Intent(context, TimerAlertReceiver.class)
+    public static Intent createResetExpiredTimersIntent() {
+        return new Intent(DeskClockApplication.getAppContext(), TimerAlertReceiver.class)
             .setAction(ACTION_RESET_EXPIRED_TIMERS)
             .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
     }
 
     @NonNull
-    public static Intent createAddCustomTimeToTimerIntent(@NonNull Context context, int timerId) {
-        return new Intent(context, TimerAlertReceiver.class)
+    public static Intent createAddCustomTimeToTimerIntent(int timerId) {
+        return new Intent(DeskClockApplication.getAppContext(), TimerAlertReceiver.class)
             .setAction(ACTION_ADD_CUSTOM_TIME_TO_TIMER)
             .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             .putExtra(EXTRA_TIMER_ID, timerId);
     }
 
     @NonNull
-    public static Intent createUpdateNotificationIntent(@NonNull Context context) {
-        return new Intent(context, TimerAlertReceiver.class)
+    public static Intent createUpdateNotificationIntent() {
+        return new Intent(DeskClockApplication.getAppContext(), TimerAlertReceiver.class)
             .setAction(ACTION_UPDATE_NOTIFICATION)
             .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
     }
@@ -150,7 +150,7 @@ public final class TimerService extends Service {
     public void onCreate() {
         super.onCreate();
 
-        mPrefs = getDefaultSharedPreferences(this);
+        mPrefs = getDefaultSharedPreferences();
         // Set up for flip and shake actions
         mIsFlipActionEnabled = SettingsDAO.isFlipActionForTimersEnabled(mPrefs);
         mIsShakeActionEnabled = SettingsDAO.isShakeActionForTimersEnabled(mPrefs);
@@ -290,7 +290,7 @@ public final class TimerService extends Service {
     private void stopFlash() {
         mHandler.removeCallbacks(mFlashRunnable);
 
-        if (mIsFlashActive && DeviceUtils.hasBackFlash(this)) {
+        if (mIsFlashActive && DeviceUtils.hasBackFlash()) {
             toggleFlash(false);
         }
 
@@ -319,7 +319,7 @@ public final class TimerService extends Service {
 
     private void toggleFlash(boolean state) {
         try {
-            if (DeviceUtils.hasBackFlash(this) && mCameraId != null) {
+            if (DeviceUtils.hasBackFlash() && mCameraId != null) {
                 mCameraManager.setTorchMode(mCameraId, state);
             }
         } catch (CameraAccessException e) {

@@ -18,7 +18,6 @@ import android.app.AlarmManager.AlarmClockInfo;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -33,6 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AlarmAlertWakeLock;
 import com.best.deskclock.base.AppExecutors;
@@ -48,7 +48,6 @@ import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
-import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
 
 import java.text.SimpleDateFormat;
@@ -150,71 +149,68 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * the update will be skipped to avoid runtime exceptions when accessing system services
      * like {@code AppWidgetManager}.</p>
      */
-    public static void updateNextAlarm(@NonNull Context context) {
-        final Context safeContext = context.getApplicationContext();
-
+    public static void updateNextAlarm() {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             // If called from the Main Thread (e.g., UI interaction), execute in the background
             // to prevent freezing the UI.
-            AppExecutors.getDiskIO().execute(() -> performUpdateNextAlarm(safeContext));
+            AppExecutors.getDiskIO().execute(AlarmStateManager::performUpdateNextAlarm);
         } else {
             // If called from a background thread (e.g., PackageReplacedReceiver or AlarmStateManager),
             // execute synchronously to ensure any active WakeLock is maintained until completion.
-            performUpdateNextAlarm(safeContext);
+            performUpdateNextAlarm();
         }
     }
 
-    private static void performUpdateNextAlarm(@NonNull Context context) {
-        Context storageContext = Utils.getSafeStorageContext(context);
-
-        final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm(context);
+    private static void performUpdateNextAlarm() {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm();
 
         if (nextAlarm != null) {
-            setPowerOffAlarm(context, nextAlarm);
+            setPowerOffAlarm(nextAlarm);
         }
 
-        updateNextAlarmInAlarmManager(context, nextAlarm);
+        updateNextAlarmInAlarmManager(nextAlarm);
 
         // Important: Do not proceed if the user is locked (direct boot mode).
         // Updating widgets may fail because credential-protected storage
         // is not yet accessible, and AppWidgetManager.getAppWidgetIds() will throw an exception.
         // Fix https://github.com/BlackyHawky/Clock/issues/369#issuecomment-3344303993
-        if (!DeviceUtils.isUserUnlocked(storageContext)) {
+        if (!DeviceUtils.isUserUnlocked()) {
             return;
         }
 
-        TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
+        TileService.requestListeningState(appContext, new ComponentName(appContext, AlarmTileService.class));
 
         AppExecutors.getMainThread().post(() -> {
             Intent nextAlarmChangedIntent = new Intent(ACTION_NEXT_ALARM_CHANGED_BY_CLOCK);
-            nextAlarmChangedIntent.setPackage(context.getPackageName());
-            context.sendBroadcast(nextAlarmChangedIntent);
+            nextAlarmChangedIntent.setPackage(appContext.getPackageName());
+            appContext.sendBroadcast(nextAlarmChangedIntent);
 
-            WidgetUtils.updateAllDigitalWidgets(context);
+            WidgetUtils.updateAllDigitalWidgets();
         });
     }
 
     /**
      * Used in L and later devices where "next alarm" is stored in the Alarm Manager.
      */
-    private static void updateNextAlarmInAlarmManager(@NonNull Context context, @Nullable AlarmInstance nextAlarm) {
+    private static void updateNextAlarmInAlarmManager(@Nullable AlarmInstance nextAlarm) {
         // Sets a surrogate alarm with alarm manager that provides the AlarmClockInfo for the
         // alarm that is going to fire next. The operation is constructed such that it is ignored
         // by AlarmStateManager.
 
-        final AlarmManager alarmManager = context.getApplicationContext().getSystemService(AlarmManager.class);
+        final Context appContext = DeskClockApplication.getAppContext();
+        final AlarmManager alarmManager = appContext.getSystemService(AlarmManager.class);
 
         final int flags = (nextAlarm == null ? PendingIntent.FLAG_NO_CREATE : 0) | PendingIntent.FLAG_IMMUTABLE;
-        final PendingIntent operation = PendingIntent.getBroadcast(context, 0, createIndicatorIntent(context), flags);
+        final PendingIntent operation = PendingIntent.getBroadcast(appContext, 0, createIndicatorIntent(), flags);
 
         if (nextAlarm != null) {
             LogUtils.i("Setting upcoming AlarmClockInfo for alarm: " + nextAlarm.mId);
             long alarmTime = nextAlarm.getAlarmTime().getTimeInMillis();
 
             // Create an intent that can be used to show or edit details of the next alarm.
-            PendingIntent viewIntent = PendingIntent.getActivity(context, nextAlarm.hashCode(),
-                AlarmNotifications.createViewAlarmIntent(context, nextAlarm),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent viewIntent = PendingIntent.getActivity(appContext, nextAlarm.hashCode(),
+                AlarmNotifications.createViewAlarmIntent(nextAlarm), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             final AlarmClockInfo info = new AlarmClockInfo(alarmTime, viewIntent);
             updateNextAlarm(alarmManager, info, operation);
@@ -234,13 +230,11 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * Used by dismissed and missed states, to update parent alarm. This will either
      * disable, delete or reschedule parent alarm.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to update parent for
      */
-    private static void updateParentAlarm(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
-        ContentResolver cr = context.getContentResolver();
-        Alarm alarm = Alarm.getAlarm(cr, instance.mAlarmId);
+    private static void updateParentAlarm(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+        Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
         if (alarm == null) {
             LogUtils.e("Parent has been deleted with instance: " + instance);
             return;
@@ -249,11 +243,11 @@ public final class AlarmStateManager extends BroadcastReceiver {
         if (!alarm.daysOfWeek.isRepeating()) {
             if (alarm.deleteAfterUse) {
                 LogUtils.i("Deleting parent alarm: " + alarm.id);
-                Alarm.deleteAlarm(cr, alarm.id);
+                Alarm.deleteAlarm(alarm.id);
             } else {
                 LogUtils.i("Disabling parent alarm: " + alarm.id);
                 alarm.enabled = false;
-                alarm.updateAlarm(cr);
+                alarm.updateAlarm();
             }
         } else {
             AlarmInstance nextRepeatedInstance;
@@ -277,15 +271,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
             LogUtils.i("Creating new instance for repeating alarm " + alarm.id + " at " + logTime);
 
-            nextRepeatedInstance.addInstance(cr);
-            registerInstance(context, prefs, nextRepeatedInstance, true);
+            nextRepeatedInstance.addInstance();
+            registerInstance(prefs, nextRepeatedInstance, true);
         }
     }
 
     /**
      * Utility method to create a proper change state intent.
      *
-     * @param context        the application context.
      * @param instance       the alarm instance.
      * @param tag            used to make intent differ from other state change intents.
      * @param state          the state to transition to.
@@ -293,10 +286,10 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * @return intent that can be used to change an alarm instance state.
      */
     @NonNull
-    public static Intent createStateChangeIntent(@NonNull Context context, @NonNull AlarmInstance instance, @NonNull String tag,
-                                                 @Nullable Integer state, int globalIntentId) {
+    public static Intent createStateChangeIntent(@NonNull AlarmInstance instance, @NonNull String tag, @Nullable Integer state,
+                                                 int globalIntentId) {
 
-        Intent intent = AlarmInstance.createIntent(context, AlarmStateManager.class, instance.mId);
+        Intent intent = AlarmInstance.createIntent(AlarmStateManager.class, instance.mId);
         intent.setAction(CHANGE_STATE_ACTION);
         intent.addCategory(tag);
         intent.putExtra(ALARM_GLOBAL_ID_EXTRA, globalIntentId);
@@ -309,29 +302,25 @@ public final class AlarmStateManager extends BroadcastReceiver {
     /**
      * Schedule alarm instance state changes with {@link AlarmManager}.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param time     to trigger state change
      * @param instance to change state to
      * @param newState to change to
      */
-    private static void scheduleInstanceStateChange(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Calendar time,
+    private static void scheduleInstanceStateChange(@NonNull SharedPreferences prefs, @NonNull Calendar time,
                                                     @NonNull AlarmInstance instance, int newState) {
 
-        sStateChangeScheduler.scheduleInstanceStateChange(context, prefs, time, instance, newState);
+        sStateChangeScheduler.scheduleInstanceStateChange(prefs, time, instance, newState);
     }
 
     /**
      * Cancel all {@link AlarmManager} timers for instance.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to disable all {@link AlarmManager} timers
      */
-    private static void cancelScheduledInstanceStateChange(@NonNull Context context, @NonNull SharedPreferences prefs,
-                                                           @NonNull AlarmInstance instance) {
-
-        sStateChangeScheduler.cancelScheduledInstanceStateChange(context, prefs, instance);
+    private static void cancelScheduledInstanceStateChange(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+        sStateChangeScheduler.cancelScheduledInstanceStateChange(prefs, instance);
     }
 
     /**
@@ -339,23 +328,21 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * the application notifications and schedule any state changes that need
      * to occur in the future.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void setSilentState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+    public static void setSilentState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
         LogUtils.i("Setting silent state to instance " + instance.mId);
 
         // Update alarm in db
-        ContentResolver contentResolver = context.getContentResolver();
         instance.mAlarmState = AlarmInstance.SILENT_STATE;
-        instance.updateInstance(contentResolver);
+        instance.updateInstance();
 
         // Setup instance notification and scheduling timers
-        AlarmNotifications.clearNotification(context, instance);
+        AlarmNotifications.clearNotification(instance);
         int notificationReminderTimer = SettingsDAO.getAlarmNotificationReminderTime(prefs);
         scheduleInstanceStateChange(
-            context, prefs, instance.getNotificationTime(notificationReminderTimer), instance, AlarmInstance.NOTIFICATION_STATE);
+            prefs, instance.getNotificationTime(notificationReminderTimer), instance, AlarmInstance.NOTIFICATION_STATE);
     }
 
     /**
@@ -363,26 +350,23 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * the application notifications and schedule any state changes that need
      * to occur in the future.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void setNotificationState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+    public static void setNotificationState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
         LogUtils.i("Setting notification state to instance " + instance.mId);
 
         // Update alarm state in db
-        ContentResolver contentResolver = context.getContentResolver();
         instance.mAlarmState = AlarmInstance.NOTIFICATION_STATE;
-        instance.updateInstance(contentResolver);
+        instance.updateInstance();
 
         if (instance.mAlarmId != null) {
             AlarmVisualCache.invalidate(instance.mAlarmId);
         }
 
         // Setup instance notification and scheduling timers
-        AlarmNotifications.showUpcomingNotification(
-            context, instance, SettingsDAO.getLanguageCode(prefs), SettingsDAO.getGlobalIntentId(prefs));
-        scheduleInstanceStateChange(context, prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
+        AlarmNotifications.showUpcomingNotification(instance, SettingsDAO.getGlobalIntentId(prefs));
+        scheduleInstanceStateChange(prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
     }
 
     /**
@@ -390,19 +374,17 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * the application notifications and schedule any state changes that need
      * to occur in the future.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void setFiredState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+    public static void setFiredState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
         LogUtils.i("Setting fire state to instance " + instance.mId);
 
         // Update alarm state in db
-        ContentResolver contentResolver = context.getContentResolver();
         instance.mAlarmState = AlarmInstance.FIRED_STATE;
 
         // If the alarm ringtone is set to "Random", assign a random ringtone uri to the alarm.
-        Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
         Uri alertUri = alarm != null ? alarm.alert : instance.mRingtone;
         if (alertUri != null) {
             if (RingtoneUtils.isRandomRingtone(alertUri)) {
@@ -412,14 +394,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
             }
         }
 
-        instance.updateInstance(contentResolver);
+        instance.updateInstance();
 
         if (instance.mAlarmId != null) {
             AlarmVisualCache.invalidate(instance.mAlarmId);
 
             // if the time changed *backward* and pushed an instance from missed back to fired,
             // remove any other scheduled instances that may exist
-            deleteOtherInstances(context, prefs, instance.mAlarmId, instance.mId);
+            deleteOtherInstances(prefs, instance.mAlarmId, instance.mId);
         }
 
         Events.sendAlarmEvent(R.string.action_fire, 0);
@@ -430,20 +412,20 @@ public final class AlarmStateManager extends BroadcastReceiver {
             !SettingsDAO.getAlarmFeaturesToDisplay(prefs).contains(VISIBLE_MATH_HARDNESS_LEVEL)
         );
 
-        Calendar timeout = instance.getTimeout(context, hasMathMission);
+        Calendar timeout = instance.getTimeout(hasMathMission);
         if (timeout != null) {
-            scheduleInstanceStateChange(context, prefs, timeout, instance, AlarmInstance.MISSED_STATE);
+            scheduleInstanceStateChange(prefs, timeout, instance, AlarmInstance.MISSED_STATE);
         }
 
         // Instance not valid anymore, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm();
 
-        AlarmAlertWakeLock.acquireCpuWakeLock(context);
+        AlarmAlertWakeLock.acquireCpuWakeLock();
 
-        Intent serviceIntent = AlarmInstance.createIntent(context, AlarmService.class, instance.mId);
+        Intent serviceIntent = AlarmInstance.createIntent(AlarmService.class, instance.mId);
         serviceIntent.setAction(AlarmService.START_ALARM_ACTION);
         try {
-            ContextCompat.startForegroundService(context, serviceIntent);
+            ContextCompat.startForegroundService(DeskClockApplication.getAppContext(), serviceIntent);
         } catch (RuntimeException e) {
             LogUtils.e("Failed to start AlarmService for instance " + instance.mId, e);
             AlarmAlertWakeLock.releaseCpuLock();
@@ -455,27 +437,26 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * the application notifications and schedule any state changes that need
      * to occur in the future.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void setSnoozeState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance,
-                                      boolean showToast) {
+    public static void setSnoozeState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance, boolean showToast) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
         final int snoozeMinutes = instance.mSnoozeDuration;
         Calendar newAlarmTime = Calendar.getInstance(instance.getTimeZone());
         // If the "Snooze duration" setting has been set to "None" simply dismiss the alarm.
         if (snoozeMinutes == ALARM_SNOOZE_DURATION_DISABLED) {
-            deleteInstanceAndUpdateParent(context, prefs, instance, true);
+            deleteInstanceAndUpdateParent(prefs, instance, true);
             return;
         }
 
         // Stop alarm if this instance is firing it; a double vibration will be performed if enabled in settings
         // to indicate that the alarm is correctly snoozed.
         if (SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(prefs)) {
-            AlarmService.stopAlarmWithDoubleVibration(context, instance);
+            AlarmService.stopAlarmWithDoubleVibration(instance);
         } else {
-            AlarmService.stopAlarm(context, instance);
+            AlarmService.stopAlarm(instance);
         }
 
         // Calculate the new snooze alarm time
@@ -486,41 +467,41 @@ public final class AlarmStateManager extends BroadcastReceiver {
         LogUtils.i("Setting snoozed state to instance " + instance.mId + " for " + logFormat.format(newAlarmTime.getTime()));
         instance.setAlarmTime(newAlarmTime);
         instance.mAlarmState = AlarmInstance.SNOOZE_STATE;
-        instance.updateInstance(context.getContentResolver());
+        instance.updateInstance();
 
         if (instance.mAlarmId != null) {
             AlarmVisualCache.cacheSnoozedAlarm(instance.mAlarmId, instance);
         }
 
         // Setup instance notification and scheduling timers
-        AlarmNotifications.showSnoozeNotification(
-            context, instance, SettingsDAO.getLanguageCode(prefs), SettingsDAO.getGlobalIntentId(prefs));
-        scheduleInstanceStateChange(context, prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
+        AlarmNotifications.showSnoozeNotification(instance, SettingsDAO.getGlobalIntentId(prefs));
+        scheduleInstanceStateChange(prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
 
         // Display the snooze minutes in a toast.
         if (showToast) {
-            final Context localizedContext = Utils.getLocalizedContext(context, SettingsDAO.getLanguageCode(prefs));
+            final Context localizedContext = DeskClockApplication.getLocalizedContext();
+
+            String durationText = AlarmUtils.getSnoozeText(snoozeMinutes, true);
+            String displayTime = localizedContext.getString(R.string.alarm_alert_snooze_duration_message, durationText);
+
+            int style = ThemeUtils.getAccentStyle(appContext,
+                SettingsDAO.isAutoNightAccentColorEnabled(prefs),
+                SettingsDAO.getAccentColor(prefs),
+                SettingsDAO.getNightAccentColor(prefs));
+
+            Typeface font = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
             AppExecutors.getMainThread().post(() -> {
-                String durationText = AlarmUtils.getSnoozeText(context, snoozeMinutes, true);
-                String displayTime = localizedContext.getString(R.string.alarm_alert_snooze_duration_message, durationText);
-
                 if (DataModel.getDataModel().isApplicationInForeground()) {
-                    int style = ThemeUtils.getAccentStyle(context,
-                        SettingsDAO.isAutoNightAccentColorEnabled(prefs),
-                        SettingsDAO.getAccentColor(prefs),
-                        SettingsDAO.getNightAccentColor(prefs));
-
-                    Typeface font = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
-                    CustomToast.showLong(context, style, font, displayTime);
+                    CustomToast.showLong(appContext, style, font, displayTime);
                 } else {
-                    Toast.makeText(context, displayTime, Toast.LENGTH_LONG).show();
+                    Toast.makeText(appContext, displayTime, Toast.LENGTH_LONG).show();
                 }
             });
         }
 
         // Instance time changed, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm();
     }
 
     /**
@@ -528,14 +509,11 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * the application notifications and schedule any state changes that need
      * to occur in the future.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void setMissedState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+    public static void setMissedState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
         LogUtils.i("Setting missed state to instance " + instance.mId);
-
-        ContentResolver contentResolver = context.getContentResolver();
 
         final int maxMissedAlarmRepeatCount = instance.mMissedAlarmRepeatLimit;
 
@@ -546,7 +524,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 || maxMissedAlarmRepeatCount == Integer.parseInt(DEFAULT_MISSED_ALARM_REPEAT_LIMIT)) {
 
                 LogUtils.i("Alarm auto-silenced. Snoozing");
-                setSnoozeState(context, prefs, instance, true);
+                setSnoozeState(prefs, instance, true);
                 return;
             }
 
@@ -555,7 +533,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
             // Snooze the alarm until the missed alarm repeat limit is reached.
             if (instance.mMissedAlarmCurrentCount < maxMissedAlarmRepeatCount + 1) {
                 LogUtils.i("Alarm auto-silenced. Snoozing (missedAlarmCurrentCount = " + instance.mMissedAlarmCurrentCount + ")");
-                setSnoozeState(context, prefs, instance, true);
+                setSnoozeState(prefs, instance, true);
                 return;
             }
         }
@@ -563,37 +541,34 @@ public final class AlarmStateManager extends BroadcastReceiver {
         LogUtils.i("Max count reached. Marking instance as MISSED: " + instance.mId);
 
         // Stop alarm if this instance is firing it
-        AlarmService.stopAlarm(context, instance);
+        AlarmService.stopAlarm(instance);
 
         // Check parent if it needs to reschedule, disable or delete itself
         if (instance.mAlarmId != null) {
-            updateParentAlarm(context, prefs, instance);
+            updateParentAlarm(prefs, instance);
         }
 
         // Update alarm state
         instance.mAlarmState = AlarmInstance.MISSED_STATE;
-        instance.updateInstance(contentResolver);
+        instance.updateInstance();
 
         // Setup instance notification and scheduling timers
-        AlarmNotifications.showMissedNotification(context, instance, SettingsDAO.getLanguageCode(prefs));
-        scheduleInstanceStateChange(context, prefs, instance.getMissedTimeToLive(), instance, AlarmInstance.DISMISSED_STATE);
+        AlarmNotifications.showMissedNotification(instance);
+        scheduleInstanceStateChange(prefs, instance.getMissedTimeToLive(), instance, AlarmInstance.DISMISSED_STATE);
 
-        cancelPowerOffAlarm(context, instance);
+        cancelPowerOffAlarm(instance);
         // Instance is not valid anymore, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm();
     }
 
     /**
      * This will set the alarm instance to the PREDISMISSED_STATE and schedule an instance state
      * change to DISMISSED_STATE at the regularly scheduled firing time.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void setPreDismissState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance,
-                                          boolean showToast) {
-
+    public static void setPreDismissState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance, boolean showToast) {
         LogUtils.i("Setting pre-dismissed state to instance " + instance.mId);
 
         final boolean alreadyPreDismissed = instance.mAlarmState == AlarmInstance.PREDISMISSED_STATE;
@@ -602,39 +577,40 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // to indicate that the alarm is correctly dismissed.
         if (!alreadyPreDismissed
             && SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(prefs)) {
-            AlarmService.stopAlarmWithSingleVibration(context, instance);
+            AlarmService.stopAlarmWithSingleVibration(instance);
         }
 
         // Update alarm in database
-        final ContentResolver contentResolver = context.getContentResolver();
         instance.mMissedAlarmCurrentCount = 0;
         instance.mAlarmState = AlarmInstance.PREDISMISSED_STATE;
-        instance.updateInstance(contentResolver);
+        instance.updateInstance();
 
         // Setup instance notification and scheduling timers
-        AlarmNotifications.clearNotification(context, instance);
-        scheduleInstanceStateChange(context, prefs, instance.getAlarmTime(), instance, AlarmInstance.DISMISSED_STATE);
+        AlarmNotifications.clearNotification(instance);
+        scheduleInstanceStateChange(prefs, instance.getAlarmTime(), instance, AlarmInstance.DISMISSED_STATE);
 
-        final Alarm alarm = Alarm.getAlarm(contentResolver, instance.mAlarmId);
+        final Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
 
         // Display the alarm dismissal warning in a toast
         if (alarm != null && showToast && !alreadyPreDismissed) {
-            final String customLang = SettingsDAO.getLanguageCode(prefs);
-            final int style = ThemeUtils.getAccentStyle(context,
+            final Context appContext = DeskClockApplication.getAppContext();
+
+            final int style = ThemeUtils.getAccentStyle(appContext,
                 SettingsDAO.isAutoNightAccentColorEnabled(prefs),
                 SettingsDAO.getAccentColor(prefs),
                 SettingsDAO.getNightAccentColor(prefs));
+
             final Typeface font = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
-            AppExecutors.getMainThread().post(() -> AlarmUtils.showDismissToast(context, customLang, style, font, alarm, instance));
+            AppExecutors.getMainThread().post(() -> AlarmUtils.showDismissToast(style, font, alarm, instance));
         }
 
         // Already pre-dismissed instances are only being re-registered. Their parent was
         // rescheduled when the user originally dismissed them.
         if (instance.mAlarmId != null && !alreadyPreDismissed) {
-            updateParentAlarm(context, prefs, instance);
+            updateParentAlarm(prefs, instance);
 
-            AlarmInstance nextInstance = AlarmInstance.getNextActiveInstanceByAlarmId(contentResolver, instance.mAlarmId);
+            AlarmInstance nextInstance = AlarmInstance.getNextActiveInstanceByAlarmId(instance.mAlarmId);
             AlarmVisualCache.cacheDismissedAlarm(instance.mAlarmId, nextInstance);
         }
 
@@ -644,40 +620,37 @@ public final class AlarmStateManager extends BroadcastReceiver {
             SettingsDAO.enableRepeatDayStyleIfAllDaysSelected(prefs, alarm.id);
         }
 
-        cancelPowerOffAlarm(context, instance);
-        updateNextAlarm(context);
+        cancelPowerOffAlarm(instance);
+        updateNextAlarm();
     }
 
     /**
      * This just sets the alarm instance to DISMISSED_STATE.
      */
-    public static void setDismissState(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+    public static void setDismissState(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
         LogUtils.i("Setting dismissed state to instance " + instance.mId);
         instance.mMissedAlarmCurrentCount = 0;
         instance.mAlarmState = AlarmInstance.DISMISSED_STATE;
-        final ContentResolver contentResolver = context.getContentResolver();
-        instance.updateInstance(contentResolver);
+
+        instance.updateInstance();
 
         // Clean up styled repeat day if needed
-        Alarm alarm = Alarm.getAlarm(contentResolver, instance.mAlarmId);
+        Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
         if (alarm != null && SettingsDAO.isRepeatDayStyleEnabled(prefs, alarm.id)) {
             SettingsDAO.removeRepeatDayStyle(prefs, alarm.id);
         }
 
-        cancelPowerOffAlarm(context, instance);
+        cancelPowerOffAlarm(instance);
     }
 
     /**
      * This will delete the alarm instance, update the application notifications, and schedule
      * any state changes that need to occur in the future.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to set state to
      */
-    public static void deleteInstanceAndUpdateParent(@NonNull Context context, @NonNull SharedPreferences prefs,
-                                                     @NonNull AlarmInstance instance, boolean showToast) {
-
+    public static void deleteInstanceAndUpdateParent(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance, boolean showToast) {
         final boolean wasPreDismissed = instance.mAlarmState == AlarmInstance.PREDISMISSED_STATE;
         LogUtils.i("Deleting instance " + instance.mId
             + (wasPreDismissed ? " without updating parent alarm." : " and updating parent alarm."));
@@ -685,46 +658,47 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Stop alarm if this instance is firing it; a single vibration will be performed if enabled in settings
         // to indicate that the alarm is correctly dismissed.
         if (SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(prefs)) {
-            AlarmService.stopAlarmWithSingleVibration(context, instance);
+            AlarmService.stopAlarmWithSingleVibration(instance);
         } else {
             // Stop alarm if this instance is firing it
-            AlarmService.stopAlarm(context, instance);
+            AlarmService.stopAlarm(instance);
         }
 
         // Remove all other timers and notifications associated to it
-        unregisterInstance(context, prefs, instance);
+        unregisterInstance(prefs, instance);
 
-        final ContentResolver contentResolver = context.getContentResolver();
-        Alarm alarm = Alarm.getAlarm(contentResolver, instance.mAlarmId);
+        Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
         // Display the alarm dismissal warning in a toast
         if (alarm != null && showToast && !wasPreDismissed) {
-            final String customLang = SettingsDAO.getLanguageCode(prefs);
-            final int style = ThemeUtils.getAccentStyle(context,
+            final Context appContext = DeskClockApplication.getAppContext();
+
+            final int style = ThemeUtils.getAccentStyle(appContext,
                 SettingsDAO.isAutoNightAccentColorEnabled(prefs),
                 SettingsDAO.getAccentColor(prefs),
                 SettingsDAO.getNightAccentColor(prefs));
+
             final Typeface font = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
-            AppExecutors.getMainThread().post(() -> AlarmUtils.showDismissToast(context, customLang, style, font, alarm, instance));
+            AppExecutors.getMainThread().post(() -> AlarmUtils.showDismissToast(style, font, alarm, instance));
         }
 
         // Pre-dismissed instances reschedule their parent when they enter PREDISMISSED_STATE.
         // When their original firing time arrives, only retire the skipped instance. Rescheduling
         // again can recreate the already skipped next occurrence as a normal active instance.
         if (instance.mAlarmId != null && !wasPreDismissed) {
-            updateParentAlarm(context, prefs, instance);
+            updateParentAlarm(prefs, instance);
         }
 
         // Delete instance as it is not needed anymore
-        AlarmInstance.deleteInstance(contentResolver, instance.mId);
+        AlarmInstance.deleteInstance(instance.mId);
 
         if (instance.mAlarmId != null && !wasPreDismissed) {
-            AlarmInstance nextInstance = AlarmInstance.getNextActiveInstanceByAlarmId(contentResolver, instance.mAlarmId);
+            AlarmInstance nextInstance = AlarmInstance.getNextActiveInstanceByAlarmId(instance.mAlarmId);
             AlarmVisualCache.cacheDismissedAlarm(instance.mAlarmId, nextInstance);
         }
 
         // Instance is not valid anymore, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm();
     }
 
     /**
@@ -733,19 +707,17 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * <p>This is primarily used as a cleanup mechanism (e.g., when the system time changes backward, pushing a missed instance
      * back to a fired state) to ensure no duplicate or "ghost" instances remain scheduled for the same alarm.</p>
      *
-     * @param context    The application context.
      * @param prefs      The SharedPreferences used to unregister the alarm states.
      * @param alarmId    The ID of the parent alarm whose instances are being cleaned up.
      * @param instanceId The ID of the current active instance that must be kept.
      */
-    private static void deleteOtherInstances(@NonNull Context context, @NonNull SharedPreferences prefs, long alarmId, long instanceId) {
-        final ContentResolver contentResolver = context.getContentResolver();
-        final List<AlarmInstance> instances = AlarmInstance.getInstancesByAlarmId(contentResolver, alarmId);
+    private static void deleteOtherInstances(@NonNull SharedPreferences prefs, long alarmId, long instanceId) {
+        final List<AlarmInstance> instances = AlarmInstance.getInstancesByAlarmId(alarmId);
 
         for (AlarmInstance instance : instances) {
             if (instance.mId != instanceId) {
-                unregisterInstance(context, prefs, instance);
-                AlarmInstance.deleteInstance(contentResolver, instance.mId);
+                unregisterInstance(prefs, instance);
+                AlarmInstance.deleteInstance(instance.mId);
             }
         }
     }
@@ -754,25 +726,24 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * This will set the instance state to DISMISSED_STATE and remove its notifications and
      * alarm timers.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to unregister
      */
-    public static void unregisterInstance(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
+    public static void unregisterInstance(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
         LogUtils.i("Unregistering instance " + instance.mId);
 
         if (SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(prefs)) {
             // Stop alarm if this instance is firing it; a single vibration will be performed
             // if enabled in settings to indicate that the alarm is correctly dismissed.
-            AlarmService.stopAlarmWithSingleVibration(context, instance);
+            AlarmService.stopAlarmWithSingleVibration(instance);
         } else {
             // Otherwise, stop alarm if this instance is firing it without vibration.
-            AlarmService.stopAlarm(context, instance);
+            AlarmService.stopAlarm(instance);
         }
 
-        AlarmNotifications.clearNotification(context, instance);
-        cancelScheduledInstanceStateChange(context, prefs, instance);
-        setDismissState(context, prefs, instance);
+        AlarmNotifications.clearNotification(instance);
+        cancelScheduledInstanceStateChange(prefs, instance);
+        setDismissState(prefs, instance);
     }
 
     /**
@@ -796,16 +767,13 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * If none of these special case are found, then we just check the time and see what is the
      * proper state for the instance.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to register
      */
-    public static void registerInstance(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AlarmInstance instance,
-                                        boolean updateNextAlarm) {
-
+    public static void registerInstance(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance, boolean updateNextAlarm) {
         LogUtils.i("Registering instance: " + instance.mId);
-        final ContentResolver cr = context.getContentResolver();
-        final Alarm alarm = Alarm.getAlarm(cr, instance.mAlarmId);
+
+        final Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
         final Calendar currentTime = getCurrentTime();
         final Calendar alarmTime = instance.getAlarmTime();
 
@@ -815,7 +783,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
             !SettingsDAO.getAlarmFeaturesToDisplay(prefs).contains(VISIBLE_MATH_HARDNESS_LEVEL)
         );
 
-        final Calendar timeoutTime = instance.getTimeout(context, hasMathMission);
+        final Calendar timeoutTime = instance.getTimeout(hasMathMission);
         final int notificationReminderTime = SettingsDAO.getAlarmNotificationReminderTime(prefs);
         final Calendar notificationTime = instance.getNotificationTime(notificationReminderTime);
         final Calendar missedTTL = instance.getMissedTimeToLive();
@@ -824,13 +792,13 @@ public final class AlarmStateManager extends BroadcastReceiver {
         if (instance.mAlarmState == AlarmInstance.DISMISSED_STATE) {
             // This should never happen, but add a quick check here
             LogUtils.e("Alarm Instance is dismissed, but never deleted");
-            deleteInstanceAndUpdateParent(context, prefs, instance, false);
+            deleteInstanceAndUpdateParent(prefs, instance, false);
             return;
         } else if (instance.mAlarmState == AlarmInstance.FIRED_STATE) {
             // Keep alarm firing, unless it should be timed out
             boolean hasTimeout = timeoutTime != null && currentTime.after(timeoutTime);
             if (!hasTimeout) {
-                setFiredState(context, prefs, instance);
+                setFiredState(prefs, instance);
                 return;
             }
         } else if (instance.mAlarmState == AlarmInstance.MISSED_STATE) {
@@ -838,14 +806,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 if (instance.mAlarmId == null) {
                     LogUtils.i("Cannot restore missed instance for one-time alarm");
                     // This instance parent got deleted (i.e. deleteAfterUse), so we should not re-activate it.
-                    deleteInstanceAndUpdateParent(context, prefs, instance, false);
+                    deleteInstanceAndUpdateParent(prefs, instance, false);
                     return;
                 }
 
                 // Make sure we re-enable the parent alarm of the instance because it will get activated by the below code
                 Objects.requireNonNull(alarm).enabled = true;
                 AlarmVisualCache.invalidate(alarm.id);
-                alarm.updateAlarm(cr);
+                alarm.updateAlarm();
 
                 // If the hours and minutes of the instance differ from those of the parent alarm, it is a Snooze.
                 boolean wasSnoozed = alarmTime.get(Calendar.HOUR_OF_DAY) != alarm.hour
@@ -854,15 +822,15 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 if (wasSnoozed) {
                     // We explicitly restore the SNOOZE_STATE to the database.
                     instance.mAlarmState = AlarmInstance.SNOOZE_STATE;
-                    instance.updateInstance(cr);
+                    instance.updateInstance();
                     LogUtils.i("Restored missed snoozed alarm to SNOOZE_STATE");
                 }
             }
         } else if (instance.mAlarmState == AlarmInstance.PREDISMISSED_STATE) {
             if (currentTime.before(alarmTime)) {
-                setPreDismissState(context, prefs, instance, false);
+                setPreDismissState(prefs, instance, false);
             } else {
-                deleteInstanceAndUpdateParent(context, prefs, instance, false);
+                deleteInstanceAndUpdateParent(prefs, instance, false);
             }
             return;
         }
@@ -870,7 +838,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Fix states that are time-sensitive
         if (currentTime.after(missedTTL)) {
             // Alarm is so old, just dismiss it
-            deleteInstanceAndUpdateParent(context, prefs, instance, false);
+            deleteInstanceAndUpdateParent(prefs, instance, false);
         } else if (currentTime.after(alarmTime)) {
             // There is a chance that the TIME_SET occurred right when the alarm should go off, so
             // we need to add a check to see if we should fire the alarm instead of marking it missed.
@@ -879,26 +847,25 @@ public final class AlarmStateManager extends BroadcastReceiver {
             alarmBuffer.add(Calendar.SECOND, ALARM_FIRE_BUFFER);
 
             if (currentTime.before(alarmBuffer)) {
-                setFiredState(context, prefs, instance);
+                setFiredState(prefs, instance);
             } else {
-                setMissedState(context, prefs, instance);
+                setMissedState(prefs, instance);
             }
         } else if (instance.mAlarmState == AlarmInstance.SNOOZE_STATE) {
             // We only want to display snooze notification and not update the time,
             // so handle showing the notification directly
-            AlarmNotifications.showSnoozeNotification(
-                context, instance, SettingsDAO.getLanguageCode(prefs), SettingsDAO.getGlobalIntentId(prefs));
-            scheduleInstanceStateChange(context, prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
+            AlarmNotifications.showSnoozeNotification(instance, SettingsDAO.getGlobalIntentId(prefs));
+            scheduleInstanceStateChange(prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
         } else if (currentTime.after(notificationTime)) {
-            setNotificationState(context, prefs, instance);
+            setNotificationState(prefs, instance);
         } else {
             // Alarm is still active, so initialize as a silent alarm
-            setSilentState(context, prefs, instance);
+            setSilentState(prefs, instance);
         }
 
         // The caller prefers to handle updateNextAlarm for optimization
         if (updateNextAlarm) {
-            updateNextAlarm(context);
+            updateNextAlarm();
         }
     }
 
@@ -906,46 +873,43 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * This will delete and unregister all instances associated with alarmId, without affect
      * the alarm itself. This should be used whenever modifying or deleting an alarm.
      *
-     * @param context application context
      * @param prefs   the {@link SharedPreferences} containing the user settings
      * @param alarmId to find instances to delete.
      */
-    public static void deleteAllInstances(@NonNull Context context, @NonNull SharedPreferences prefs, long alarmId) {
+    public static void deleteAllInstances(@NonNull SharedPreferences prefs, long alarmId) {
         LogUtils.i("Deleting all instances of alarm: " + alarmId);
 
-        ContentResolver cr = context.getContentResolver();
-        List<AlarmInstance> instances = AlarmInstance.getInstancesByAlarmId(cr, alarmId);
+        List<AlarmInstance> instances = AlarmInstance.getInstancesByAlarmId(alarmId);
 
         for (AlarmInstance instance : instances) {
-            unregisterInstance(context, prefs, instance);
-            AlarmInstance.deleteInstance(context.getContentResolver(), instance.mId);
+            unregisterInstance(prefs, instance);
+            AlarmInstance.deleteInstance(instance.mId);
         }
 
-        updateNextAlarm(context);
+        updateNextAlarm();
     }
 
     /**
      * Fix and update all alarm instance when a time change event occurs.
      *
-     * @param context application context
      * @param prefs   the {@link SharedPreferences} containing the user settings
      */
-    public static void fixAlarmInstances(@NonNull Context context, @NonNull SharedPreferences prefs) {
+    public static void fixAlarmInstances(@NonNull SharedPreferences prefs) {
         LogUtils.i("Fixing alarm instances");
+
         // Register all instances after major time changes or when phone restarts
-        final ContentResolver contentResolver = context.getContentResolver();
         final Calendar currentTime = getCurrentTime();
 
         // Sort the instances in reverse chronological order so that later instances are fixed or deleted
         // before re-scheduling prior instances (which may re-create or update the later instances).
-        final List<AlarmInstance> instances = AlarmInstance.getInstances(contentResolver, null);
+        final List<AlarmInstance> instances = AlarmInstance.getInstances(null);
         instances.sort((lhs, rhs) -> rhs.getAlarmTime().compareTo(lhs.getAlarmTime()));
 
         for (AlarmInstance instance : instances) {
-            final Alarm alarm = Alarm.getAlarm(contentResolver, instance.mAlarmId);
+            final Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
             if (alarm == null) {
-                unregisterInstance(context, prefs, instance);
-                AlarmInstance.deleteInstance(contentResolver, instance.mId);
+                unregisterInstance(prefs, instance);
+                AlarmInstance.deleteInstance(instance.mId);
                 LogUtils.e("Found instance without matching alarm; deleting instance %s", instance);
                 continue;
             }
@@ -963,43 +927,40 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
                 // The time change is so dramatic the AlarmInstance doesn't make any sense;
                 // remove it and schedule the new appropriate instance.
-                deleteInstanceAndUpdateParent(context, prefs, instance, false);
+                deleteInstanceAndUpdateParent(prefs, instance, false);
             } else {
-                registerInstance(context, prefs, instance, false);
+                registerInstance(prefs, instance, false);
             }
         }
 
-        updateNextAlarm(context);
+        updateNextAlarm();
     }
 
     /**
      * Utility method to set alarm instance state via constants.
      *
-     * @param context  application context
      * @param prefs    the {@link SharedPreferences} containing the user settings
      * @param instance to change state on
      * @param state    to change to
      */
-    private static void setAlarmState(@NonNull Context context, @NonNull SharedPreferences prefs, @Nullable AlarmInstance instance,
-                                      int state) {
-
+    private static void setAlarmState(@NonNull SharedPreferences prefs, @Nullable AlarmInstance instance, int state) {
         if (instance == null) {
             LogUtils.e("Null alarm instance while setting state to %d", state);
             return;
         }
         switch (state) {
-            case AlarmInstance.SILENT_STATE -> setSilentState(context, prefs, instance);
-            case AlarmInstance.NOTIFICATION_STATE -> setNotificationState(context, prefs, instance);
-            case AlarmInstance.FIRED_STATE -> setFiredState(context, prefs, instance);
-            case AlarmInstance.SNOOZE_STATE -> setSnoozeState(context, prefs, instance, true);
-            case AlarmInstance.MISSED_STATE -> setMissedState(context, prefs, instance);
-            case AlarmInstance.PREDISMISSED_STATE -> setPreDismissState(context, prefs, instance, true);
-            case AlarmInstance.DISMISSED_STATE -> deleteInstanceAndUpdateParent(context, prefs, instance, true);
+            case AlarmInstance.SILENT_STATE -> setSilentState(prefs, instance);
+            case AlarmInstance.NOTIFICATION_STATE -> setNotificationState(prefs, instance);
+            case AlarmInstance.FIRED_STATE -> setFiredState(prefs, instance);
+            case AlarmInstance.SNOOZE_STATE -> setSnoozeState(prefs, instance, true);
+            case AlarmInstance.MISSED_STATE -> setMissedState(prefs, instance);
+            case AlarmInstance.PREDISMISSED_STATE -> setPreDismissState(prefs, instance, true);
+            case AlarmInstance.DISMISSED_STATE -> deleteInstanceAndUpdateParent(prefs, instance, true);
             default -> LogUtils.e("Trying to change to unknown alarm state: " + state);
         }
     }
 
-    public static void handleIntent(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Intent intent) {
+    public static void handleIntent(@NonNull SharedPreferences prefs, @NonNull Intent intent) {
         final String action = intent.getAction();
         LogUtils.v("AlarmStateManager received intent " + intent);
         if (CHANGE_STATE_ACTION.equals(action)) {
@@ -1010,7 +971,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 return;
             }
 
-            AlarmInstance instance = AlarmInstance.getInstance(context.getContentResolver(), AlarmInstance.getId(uri));
+            AlarmInstance instance = AlarmInstance.getInstance(AlarmInstance.getId(uri));
             if (instance == null) {
                 LogUtils.e("Can not change state for unknown instance: " + uri);
                 return;
@@ -1037,22 +998,22 @@ public final class AlarmStateManager extends BroadcastReceiver {
             }
 
             if (alarmState >= 0) {
-                setAlarmState(context, prefs, instance, alarmState);
+                setAlarmState(prefs, instance, alarmState);
             } else {
-                registerInstance(context, prefs, instance, true);
+                registerInstance(prefs, instance, true);
             }
         } else if (ACTION_DISMISS_MISSED_ALARM.equals(action)) {
             int notificationId = intent.getIntExtra(AlarmNotifications.EXTRA_NOTIFICATION_ID, -1);
             long instanceId = intent.getLongExtra(AlarmNotifications.EXTRA_MISSED_ALARM_INSTANCE_ID, -1);
 
             // Update the missed alarm notifications group
-            AlarmNotifications.updateMissedAlarmGroupNotification(context, notificationId, null);
+            AlarmNotifications.updateMissedAlarmGroupNotification(notificationId, null);
 
             // Clean instance
             if (instanceId != -1) {
-                AlarmInstance instance = AlarmInstance.getInstance(context.getContentResolver(), instanceId);
+                AlarmInstance instance = AlarmInstance.getInstance(instanceId);
                 if (instance != null) {
-                    deleteInstanceAndUpdateParent(context, prefs, instance, false);
+                    deleteInstanceAndUpdateParent(prefs, instance, false);
                 }
             }
         }
@@ -1063,8 +1024,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * indicators.
      */
     @NonNull
-    public static Intent createIndicatorIntent(@NonNull Context context) {
-        return new Intent(context, AlarmStateManager.class).setAction(INDICATOR_ACTION);
+    public static Intent createIndicatorIntent() {
+        return new Intent(DeskClockApplication.getAppContext(), AlarmStateManager.class).setAction(INDICATOR_ACTION);
     }
 
     /**
@@ -1073,14 +1034,16 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * On certain models (e.g., ZTE Libero 5G II), this action is blocked by the system.
      * This method performs a compatibility check before sending the broadcast.</p>
      */
-    private static void setPowerOffAlarm(@NonNull Context context, @NonNull AlarmInstance instance) {
+    private static void setPowerOffAlarm(@NonNull AlarmInstance instance) {
+        final Context appContext = DeskClockApplication.getAppContext();
+
         try {
             LogUtils.i("Set next Power-off alarm : instance id " + instance.mId);
             Intent intent = new Intent(ACTION_SET_POWEROFF_ALARM);
             intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             intent.setPackage(POWER_OFF_ALARM_PACKAGE);
             intent.putExtra(TIME, instance.getAlarmTime().getTimeInMillis());
-            context.sendBroadcast(intent);
+            appContext.sendBroadcast(intent);
         } catch (Exception ignored) {
             // Power-off alarm feature is unsupported or blocked.
         }
@@ -1092,14 +1055,16 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * Some manufacturers (e.g., ZTE Libero 5G II) do not support this broadcast,
      * in which case the method safely aborts and logs a warning.
      */
-    private static void cancelPowerOffAlarm(@NonNull Context context, @NonNull AlarmInstance instance) {
+    private static void cancelPowerOffAlarm(@NonNull AlarmInstance instance) {
+        final Context appContext = DeskClockApplication.getAppContext();
+
         try {
             LogUtils.i("Cancel Power-off alarm : instance id " + instance.mId);
             Intent intent = new Intent(ACTION_CANCEL_POWEROFF_ALARM);
             intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             intent.putExtra(TIME, instance.getAlarmTime().getTimeInMillis());
             intent.setPackage(POWER_OFF_ALARM_PACKAGE);
-            context.sendBroadcast(intent);
+            appContext.sendBroadcast(intent);
         } catch (Exception ignored) {
             // Power-off alarm feature is unsupported or blocked.
         }
@@ -1111,14 +1076,13 @@ public final class AlarmStateManager extends BroadcastReceiver {
             return;
         }
 
-        final Context appContext = context.getApplicationContext();
         final PendingResult result = goAsync();
-        final PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock(appContext);
+        final PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock();
         wl.acquire(60_000L);
 
         AppExecutors.getDiskIO().execute(() -> {
             try {
-                handleIntent(appContext, getDefaultSharedPreferences(appContext), intent);
+                handleIntent(getDefaultSharedPreferences(), intent);
             } finally {
                 result.finish();
                 if (wl.isHeld()) {
@@ -1133,8 +1097,10 @@ public final class AlarmStateManager extends BroadcastReceiver {
      */
     private static class AlarmManagerStateChangeScheduler implements StateChangeScheduler {
         @Override
-        public void scheduleInstanceStateChange(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Calendar time,
-                                                @NonNull AlarmInstance instance, int newState) {
+        public void scheduleInstanceStateChange(@NonNull SharedPreferences prefs, @NonNull Calendar time, @NonNull AlarmInstance instance,
+                                                int newState) {
+
+            final Context appContext = DeskClockApplication.getAppContext();
 
             final long timeInMillis = time.getTimeInMillis();
             SimpleDateFormat logFormat = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.US);
@@ -1143,20 +1109,21 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 logFormat.format(time.getTime()), timeInMillis);
 
             final Intent stateChangeIntent = createStateChangeIntent(
-                context, instance, ALARM_MANAGER_TAG, newState, SettingsDAO.getGlobalIntentId(prefs));
+                instance, ALARM_MANAGER_TAG, newState, SettingsDAO.getGlobalIntentId(prefs)
+            );
             // Treat alarm state change as high priority, use foreground broadcasts
             stateChangeIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
 
-            cancelLegacyServicePendingIntent(context, instance);
+            cancelLegacyServicePendingIntent(instance);
 
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, instance.hashCode(),
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(appContext, instance.hashCode(),
                 stateChangeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            final AlarmManager am = context.getApplicationContext().getSystemService(AlarmManager.class);
+            final AlarmManager am = appContext.getSystemService(AlarmManager.class);
 
             if (newState == AlarmInstance.FIRED_STATE) {
-                PendingIntent viewIntent = PendingIntent.getActivity(context, instance.hashCode(),
-                    AlarmNotifications.createViewAlarmIntent(context, instance),
+                PendingIntent viewIntent = PendingIntent.getActivity(appContext, instance.hashCode(),
+                    AlarmNotifications.createViewAlarmIntent(instance),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
                 AlarmClockInfo info = new AlarmClockInfo(timeInMillis, viewIntent);
@@ -1168,36 +1135,38 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         @Override
-        public void cancelScheduledInstanceStateChange(@NonNull Context context, @NonNull SharedPreferences prefs,
-                                                       @NonNull AlarmInstance instance) {
-
+        public void cancelScheduledInstanceStateChange(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance) {
             LogUtils.v("Canceling instance " + instance.mId + " timers");
 
+            final Context appContext = DeskClockApplication.getAppContext();
+
             // Create a PendingIntent that will match any one set for this instance
-            Intent intent = createStateChangeIntent(context, instance, ALARM_MANAGER_TAG, null, SettingsDAO.getGlobalIntentId(prefs));
+            Intent intent = createStateChangeIntent(instance, ALARM_MANAGER_TAG, null, SettingsDAO.getGlobalIntentId(prefs));
 
-            cancelLegacyServicePendingIntent(context, instance);
+            cancelLegacyServicePendingIntent(instance);
 
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, instance.hashCode(), intent,
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(appContext, instance.hashCode(), intent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
 
             if (pendingIntent != null) {
-                AlarmManager am = context.getApplicationContext().getSystemService(AlarmManager.class);
+                AlarmManager am = appContext.getSystemService(AlarmManager.class);
                 am.cancel(pendingIntent);
                 pendingIntent.cancel();
             }
         }
 
-        private void cancelLegacyServicePendingIntent(@NonNull Context context, @NonNull AlarmInstance instance) {
-            Intent legacyIntent = AlarmInstance.createIntent(context, AlarmService.class, instance.mId);
+        private void cancelLegacyServicePendingIntent(@NonNull AlarmInstance instance) {
+            final Context appContext = DeskClockApplication.getAppContext();
+
+            Intent legacyIntent = AlarmInstance.createIntent(AlarmService.class, instance.mId);
             legacyIntent.setAction(CHANGE_STATE_ACTION);
             legacyIntent.addCategory(ALARM_MANAGER_TAG);
 
-            PendingIntent legacyPendingIntent = PendingIntent.getService(context, instance.hashCode(),
+            PendingIntent legacyPendingIntent = PendingIntent.getService(appContext, instance.hashCode(),
                 legacyIntent, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
 
             if (legacyPendingIntent != null) {
-                AlarmManager am = context.getApplicationContext().getSystemService(AlarmManager.class);
+                AlarmManager am = appContext.getApplicationContext().getSystemService(AlarmManager.class);
                 am.cancel(legacyPendingIntent);
                 legacyPendingIntent.cancel();
             }
@@ -1211,10 +1180,9 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * implementations, such as test case mocks can subvert this behavior.
      */
     interface StateChangeScheduler {
-        void scheduleInstanceStateChange(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Calendar time,
-                                         @NonNull AlarmInstance instance, int newState);
+        void scheduleInstanceStateChange(@NonNull SharedPreferences prefs, @NonNull Calendar time, @NonNull AlarmInstance instance,
+                                         int newState);
 
-        void cancelScheduledInstanceStateChange(@NonNull Context context, @NonNull SharedPreferences prefs,
-                                                @NonNull AlarmInstance instance);
+        void cancelScheduledInstanceStateChange(@NonNull SharedPreferences prefs, @NonNull AlarmInstance instance);
     }
 }

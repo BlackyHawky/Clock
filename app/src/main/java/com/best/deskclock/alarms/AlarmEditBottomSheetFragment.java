@@ -15,7 +15,6 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_PAUSE_ALARM_NOTE_H
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SNOOZE_WARNING_HIDDEN;
 
 import android.app.Dialog;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -145,7 +144,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mHasVibrator;
     private boolean mHasBackFlash;
     private UiConfig.CardStyle mCardStyleConfig;
-    private String mLanguagecode;
     private Locale mLocale;
     private Typeface mGeneralTypeface;
     private Typeface mAlarmFont;
@@ -254,7 +252,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 FileUtils.clearFile(oldImagePath);
 
                 // Copy the new image to the device's protected storage
-                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(appContext, sourceUri, safeTitle);
+                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(sourceUri, safeTitle);
 
                 // Save the new path
                 if (copiedUri != null) {
@@ -264,9 +262,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 AppExecutors.getMainThread().post(() -> {
                     if (copiedUri != null) {
                         CustomToast.show(
-                            appContext, mAccentStyle, mGeneralTypeface, mLanguagecode, R.string.background_image_toast_message_selected);
+                            appContext, mAccentStyle, mGeneralTypeface, R.string.background_image_toast_message_selected);
                     } else {
-                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, mLanguagecode, R.string.image_message_error);
+                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, R.string.image_message_error);
                     }
 
                     if (!isAdded() || mBinding == null) {
@@ -288,9 +286,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mIsNewAlarm = requireArguments().getBoolean(ARG_IS_NEW_ALARM, false);
 
-        mPrefs = getDefaultSharedPreferences(requireContext());
-        mHasVibrator = DeviceUtils.hasVibrator(requireContext());
-        mHasBackFlash = DeviceUtils.hasBackFlash(requireContext());
+        mPrefs = getDefaultSharedPreferences();
+        mHasVibrator = DeviceUtils.hasVibrator();
+        mHasBackFlash = DeviceUtils.hasBackFlash();
         mAlarmFeaturesToDisplay = SettingsDAO.getAlarmFeaturesToDisplay(mPrefs);
         mIsVibrationEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
         mIsFadeTransition = SettingsDAO.isFadeTransitionEnabled(mPrefs);
@@ -323,7 +321,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         initializeDayButtonColors();
 
-        mLanguagecode = SettingsDAO.getLanguageCode(mPrefs);
         mLocale = Utils.getLocaleFromContext(requireContext());
         mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
@@ -348,8 +345,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         DeskClock activity = (DeskClock) requireActivity();
         DeskClockBinding activityBinding = activity.getDeskClockBinding();
 
-        mAlarmUpdateHandler = new AlarmUpdateHandler(
-            requireContext(), mPrefs, mGeneralTypeface, null, activityBinding.contentView, mIsVibrationEnabled);
+        mAlarmUpdateHandler = new AlarmUpdateHandler(mPrefs, mGeneralTypeface, null, activityBinding.contentView, mIsVibrationEnabled);
     }
 
     @Override
@@ -635,7 +631,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 SpinnerTimePickerDialogFragment.show(getChildFragmentManager(), fragment);
             } else {
                 MaterialTimePickerDialogFragment.show(
-                    requireContext(),
                     getChildFragmentManager(),
                     TAG,
                     mAlarm.hour,
@@ -679,7 +674,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         for (int i = 0; i < 7; i++) {
             final int weekday = weekdays.get(i);
-            final String longWeekday = mUiDataModel.getLongWeekday(weekday);
+            final String longWeekday = mUiDataModel.getLongWeekday(getString(R.string.full_wday_only), weekday);
 
             MaterialButton dayButton = mDayButtons[i];
 
@@ -779,7 +774,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             if (mAlarm.isDateInThePast()) {
                 clearSelectedDate(openCalendarText);
             } else {
-                mBinding.scheduleAlarm.setText(AlarmUtils.formatAlarmDate(requireContext(), mAlarm));
+                mBinding.scheduleAlarm.setText(AlarmUtils.formatAlarmDate(mAlarm));
 
                 mBinding.cancelScheduledAlarm.setOnClickListener(v -> {
                     Calendar now = Calendar.getInstance(mAlarm.getTimeZone());
@@ -814,7 +809,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.pauseAlarm.setEnabled(isRepeating);
 
         if (isRepeating && mAlarm.isPauseSet()) {
-            String dateRangeStr = AlarmUtils.formatPauseDateRange(requireContext(), mAlarm.pauseStartDate, mAlarm.pauseEndDate);
+            String dateRangeStr = AlarmUtils.formatPauseDateRange(mAlarm.pauseStartDate, mAlarm.pauseEndDate);
 
             mBinding.pauseAlarm.setText(getString(R.string.pause_alarm_range, dateRangeStr));
 
@@ -870,7 +865,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             long currentTime = Utils.currentTimeMillis();
             boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(mPrefs);
 
-            TimeZones timeZones = SettingsDAO.getTimeZones(requireContext(), currentTime, isFlagEnabled);
+            TimeZones timeZones = SettingsDAO.getTimeZones(currentTime, isFlagEnabled);
             CharSequence displayName = timeZones.getTimeZoneName(mAlarm.timeZone);
 
             mBinding.timezoneValue.setText(displayName != null ? displayName : mAlarm.timeZone);
@@ -918,11 +913,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        Context appContext = requireContext().getApplicationContext();
-        ContentResolver cr = appContext.getContentResolver();
-
         AppExecutors.getDiskIO().execute(() -> {
-            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
+            LinkedHashMap<Long, String> categories = Alarm.getCategories();
 
             AppExecutors.getMainThread().post(() -> {
                 if (mBinding == null || !isAdded()) {
@@ -936,7 +928,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     return;
                 }
 
-                updateCategoryText(appContext, categories, mAlarm.categoryIds);
+                updateCategoryText(categories, mAlarm.categoryIds);
 
                 mBinding.alarmCategoryLayout.setOnClickListener(v -> {
                     Events.sendAlarmEvent(R.string.action_set_category, R.string.label_deskclock);
@@ -971,7 +963,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.chooseRingtone.setOnClickListener(v -> {
             Events.sendAlarmEvent(R.string.action_set_ringtone, R.string.label_deskclock);
-            final Intent intent = RingtonePickerActivity.createAlarmRingtonePickerIntent(requireContext(), mAlarm);
+            final Intent intent = RingtonePickerActivity.createAlarmRingtonePickerIntent(mAlarm);
             mRingtonePickerLauncher.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), mIsFadeTransition));
         });
     }
@@ -994,7 +986,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             bindVibrationPattern();
             updateThirdGroup();
             if (isChecked) {
-                Utils.setVibrationTime(requireContext(), mIsVibrationEnabled, 300);
+                Utils.setVibrationTime(mIsVibrationEnabled, 300);
             }
         });
 
@@ -1087,7 +1079,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindDisableDND() {
-        if (!PermissionUtils.isDNDPermissionEnabled(requireContext()) || !mAlarmFeaturesToDisplay.contains(VISIBLE_DISABLE_DND)) {
+        if (!PermissionUtils.isDNDPermissionEnabled() || !mAlarmFeaturesToDisplay.contains(VISIBLE_DISABLE_DND)) {
             mBinding.dndOnOff.setVisibility(GONE);
             mBinding.dndOnOff.setOnCheckedChangeListener(null);
             return;
@@ -1154,7 +1146,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
             mBinding.autoSilenceDurationLayout.setOnClickListener(null);
         } else {
-            mBinding.autoSilenceDurationValue.setText(Utils.formatAutoSilenceDurationText(requireContext(), autoSilenceDuration));
+            mBinding.autoSilenceDurationValue.setText(
+                FormattedTextUtils.formatAutoSilenceDurationText(autoSilenceDuration)
+            );
             mBinding.autoSilenceNote.setOnClickListener(null);
             mBinding.autoSilenceNote.setOnLongClickListener(null);
 
@@ -1182,7 +1176,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.snoozeDurationValue.setText(snoozeDuration == ALARM_SNOOZE_DURATION_DISABLED
             ? getString(R.string.snooze_duration_none)
-            : AlarmUtils.getSnoozeText(requireContext(), snoozeDuration, true));
+            : AlarmUtils.getSnoozeText(snoozeDuration, true));
 
         mBinding.snoozeDurationLayout.setOnClickListener(v -> {
             Events.sendAlarmEvent(R.string.action_set_snooze_duration, R.string.label_deskclock);
@@ -1281,7 +1275,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         int crescendoDuration = mAlarm.crescendoDuration;
 
-        mBinding.crescendoDurationValue.setText(Utils.formatCrescendoDurationText(requireContext(), crescendoDuration));
+        mBinding.crescendoDurationValue.setText(FormattedTextUtils.formatCrescendoDurationText(crescendoDuration));
 
         mBinding.crescendoDurationLayout.setOnClickListener(v -> {
             Events.sendAlarmEvent(R.string.action_set_crescendo_duration, R.string.label_deskclock);
@@ -1375,7 +1369,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.alarmBackgroundImageLayout.setOnClickListener(v -> {
             Events.sendAlarmEvent(R.string.action_set_background_image, R.string.label_deskclock);
-            FileUtils.selectFile(requireContext(), mImagePickerLauncher, false, mIsFadeTransition);
+            final Intent selectFileIntent = FileUtils.selectFileIntent(false);
+            mImagePickerLauncher.launch(selectFileIntent, ThemeUtils.getFadeActivityOptions(requireContext(), mIsFadeTransition));
         });
 
         mBinding.alarmBackgroundImageLayout.setVisibility(VISIBLE);
@@ -1387,11 +1382,10 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mBinding.alarmBackgroundImageButton.setOnClickListener(v -> {
                 Utils.performHapticFeedback(v, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
-                final Context appContext = requireContext().getApplicationContext();
                 final int style = mAccentStyle;
                 final Typeface font = mGeneralTypeface;
 
-                FileUtils.deleteCustomFile(appContext, style, font, mAlarm.backgroundImage, mLanguagecode, false);
+                FileUtils.deleteCustomFile(style, font, mAlarm.backgroundImage, false);
                 mAlarm.backgroundImage = DEFAULT_ALARM_BACKGROUND_IMAGE;
                 bindAlarmBackgroundImage();
                 bindBlurIntensity();
@@ -1824,7 +1818,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.scheduleAlarm.setText(getString(text));
     }
 
-    private void updateCategoryText(@NonNull Context appContext, @NonNull LinkedHashMap<Long, String> categories, long[] categoryIds) {
+    private void updateCategoryText(@NonNull LinkedHashMap<Long, String> categories, long[] categoryIds) {
         if (categoryIds == null || categoryIds.length == 0) {
             mBinding.categoryValue.setText(R.string.label_default);
             mAlarm.categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
@@ -1832,10 +1826,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         List<String> names = new ArrayList<>();
+        final String labelDefault = mBinding.categoryValue.getContext().getString(R.string.label_default);
 
         for (long id : categoryIds) {
             if (id == CategoryUtils.DEFAULT_CATEGORY_ID) {
-                names.add(appContext.getString(R.string.label_default));
+                names.add(labelDefault);
             } else {
                 String name = categories.get(id);
 
@@ -1867,8 +1862,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             if (!TextUtils.isEmpty(duplicatedAlarm.backgroundImage) &&
                 duplicatedAlarm.backgroundImage.contains(FILE_SPECIFIC_ALARM_BACKGROUND)) {
 
-                final Context appContext = requireContext().getApplicationContext();
-
                 AppExecutors.getBackgroundPool().execute(() -> {
                     File sourceFile = new File(duplicatedAlarm.backgroundImage);
 
@@ -1876,7 +1869,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                         String safeTitle = FileUtils.toSafeFileName(
                             FILE_SPECIFIC_ALARM_BACKGROUND + "_dup_" + Utils.currentTimeMillis()
                         );
-                        Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(appContext, Uri.fromFile(sourceFile), safeTitle);
+                        Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(Uri.fromFile(sourceFile), safeTitle);
 
                         if (copiedUri != null) {
                             duplicatedAlarm.backgroundImage = copiedUri.getPath();
@@ -1983,13 +1976,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         if (updateWidgets) {
-            Context appContext = requireContext().getApplicationContext();
-
             if (WidgetDAO.isNextAlarmDisplayedOnDigitalWidget(mPrefs) && WidgetDAO.isNextAlarmTitleDisplayedOnDigitalWidget(mPrefs)) {
-                WidgetUtils.updateWidget(appContext, DigitalAppWidgetProvider.class);
+                WidgetUtils.updateWidget(DigitalAppWidgetProvider.class);
             }
 
-            WidgetUtils.updateWidget(appContext, NextAlarmAppWidgetProvider.class);
+            WidgetUtils.updateWidget(NextAlarmAppWidgetProvider.class);
         }
     }
 

@@ -6,7 +6,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_TIME_
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
-import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.format.DateFormat;
@@ -21,6 +20,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.Observer;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
@@ -43,12 +43,11 @@ public class MaterialTimePickerDialogFragment {
     /**
      * Displays a dialog to select the hour and minutes and AM/PM for 12-hour mode.
      */
-    public static void show(@NonNull Context context, @NonNull FragmentManager fragmentManager, @NonNull String tag, int initialHour,
-                            int initialMinute, @NonNull String timePickerStyle, @Nullable Typeface alarmFont,
-                            @NonNull Typeface generalFont) {
+    public static void show(@NonNull FragmentManager fragmentManager, @NonNull String tag, int initialHour, int initialMinute,
+                            @NonNull String timePickerStyle, @Nullable Typeface alarmFont, @NonNull Typeface generalFont) {
 
         @TimeFormat int clockFormat;
-        boolean isSystem24Hour = DateFormat.is24HourFormat(context);
+        boolean isSystem24Hour = DateFormat.is24HourFormat(DeskClockApplication.getAppContext());
         clockFormat = isSystem24Hour ? TimeFormat.CLOCK_24H : TimeFormat.CLOCK_12H;
 
         int inputMode = timePickerStyle.equals(DEFAULT_TIME_PICKER_STYLE)

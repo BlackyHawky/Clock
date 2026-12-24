@@ -10,7 +10,6 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_STATUS_ICONS_TO_DI
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_FEATURES_TO_DISPLAY;
 
 import android.app.Dialog;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -110,7 +109,6 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Context context = requireContext();
         resolvePreferenceIfNeeded();
 
         Bundle args = requireArguments();
@@ -141,7 +139,7 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
             }
         }
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         DialogMultiListPreferenceCustomBinding binding = DialogMultiListPreferenceCustomBinding.inflate(getLayoutInflater());
@@ -149,7 +147,7 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
         final List<MaterialCheckBox> checkBoxes = new ArrayList<>();
 
         for (int i = 0; i < Objects.requireNonNull(entries).length; i++) {
-            MaterialCheckBox checkBox = new MaterialCheckBox(context);
+            MaterialCheckBox checkBox = new MaterialCheckBox(requireContext());
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
 
@@ -212,7 +210,7 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
             getString(mNewValues.size() == totalItems ? R.string.uncheck_all : R.string.check_all) : null;
 
         return CustomDialog.create(
-            context,
+            requireContext(),
             null,
             null,
             title,

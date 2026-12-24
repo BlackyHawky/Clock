@@ -23,11 +23,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel.CitySort;
 import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.SdkUtils;
-import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
 import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 
@@ -45,8 +45,6 @@ import java.util.TimeZone;
  * All {@link City} data is accessed via this model.
  */
 final class CityModel {
-
-    private final Context mContext;
 
     private final SharedPreferences mPrefs;
 
@@ -101,7 +99,6 @@ final class CityModel {
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     CityModel(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        mContext = context.getApplicationContext();
         mPrefs = prefs;
 
         // Clear caches affected by locale when locale changes.
@@ -113,9 +110,9 @@ final class CityModel {
         }
 
         if (SdkUtils.isAtLeastAndroid13()) {
-            mContext.registerReceiver(mLocaleChangedReceiver, localeBroadcastFilter, Context.RECEIVER_NOT_EXPORTED);
+            context.registerReceiver(mLocaleChangedReceiver, localeBroadcastFilter, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            mContext.registerReceiver(mLocaleChangedReceiver, localeBroadcastFilter);
+            context.registerReceiver(mLocaleChangedReceiver, localeBroadcastFilter);
         }
 
         // Clear caches affected by preferences when preferences change.
@@ -158,8 +155,8 @@ final class CityModel {
      */
     City getHomeCity() {
         if (mHomeCity == null) {
-            final String name = Utils.getLocalizedContext(mContext, SettingsDAO.getLanguageCode(mPrefs)).getString(R.string.home_label);
-            final TimeZone timeZone = SettingsDAO.getHomeTimeZone(mContext, mPrefs, TimeZone.getDefault());
+            final String name = DeskClockApplication.getLocalizedContext().getString(R.string.home_label);
+            final TimeZone timeZone = SettingsDAO.getHomeTimeZone(mPrefs, TimeZone.getDefault());
             mHomeCity = new City(City.HOME_CITY_ID, -1, null, name, name, name, timeZone);
         }
 
@@ -289,7 +286,7 @@ final class CityModel {
         checkLocaleCache();
 
         if (mCityMap == null) {
-            mCityMap = CityDAO.getCities(mContext, mPrefs);
+            mCityMap = CityDAO.getCities();
         }
 
         return mCityMap;
@@ -339,7 +336,7 @@ final class CityModel {
      * <p>Also updates the list of cities in digital widgets.</p>
      */
     private void fireCitiesChanged() {
-        WidgetUtils.updateWidget(mContext, DigitalAppWidgetProvider.class);
+        WidgetUtils.updateWidget(DigitalAppWidgetProvider.class);
 
         for (CityListener listener : mCityListeners) {
             listener.citiesChanged();

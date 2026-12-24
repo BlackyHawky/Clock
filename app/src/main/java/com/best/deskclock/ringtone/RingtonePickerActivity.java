@@ -48,6 +48,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmUpdateHandler;
 import com.best.deskclock.base.AppExecutors;
@@ -212,8 +213,8 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * {@code alarm}
      */
     @NonNull
-    public static Intent createAlarmRingtonePickerIntent(@NonNull Context context, @NonNull Alarm alarm) {
-        return new Intent(context, RingtonePickerActivity.class)
+    public static Intent createAlarmRingtonePickerIntent(@NonNull Alarm alarm) {
+        return new Intent(DeskClockApplication.getAppContext(), RingtonePickerActivity.class)
             .putExtra(EXTRA_TITLE, R.string.alarm_sound)
             .putExtra(EXTRA_RINGTONE_URI, alarm.alert)
             .putExtra(EXTRA_DEFAULT_RINGTONE_URI, RingtoneManager.getDefaultUri(TYPE_ALARM))
@@ -225,8 +226,8 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * @return an intent that launches the ringtone picker to edit the ringtone of a specific timer
      */
     @NonNull
-    public static Intent createPerTimerRingtonePickerIntent(@NonNull Context context, @NonNull Uri currentTimerUri) {
-        return new Intent(context, RingtonePickerActivity.class)
+    public static Intent createPerTimerRingtonePickerIntent(@NonNull Uri currentTimerUri) {
+        return new Intent(DeskClockApplication.getAppContext(), RingtonePickerActivity.class)
             .putExtra(EXTRA_TITLE, R.string.timer_sound)
             .putExtra(EXTRA_RINGTONE_URI, currentTimerUri)
             .putExtra(EXTRA_DEFAULT_RINGTONE_URI, DataModel.getDataModel().getDefaultTimerRingtoneUri())
@@ -238,9 +239,9 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * @return an intent that launches the ringtone picker to edit the ringtone of all timers in the settings
      */
     @NonNull
-    public static Intent createTimerRingtonePickerIntentForSettings(@NonNull Context context) {
+    public static Intent createTimerRingtonePickerIntentForSettings() {
         final DataModel dataModel = DataModel.getDataModel();
-        return new Intent(context, RingtonePickerActivity.class)
+        return new Intent(DeskClockApplication.getAppContext(), RingtonePickerActivity.class)
             .putExtra(EXTRA_TITLE, R.string.timer_sound)
             .putExtra(EXTRA_RINGTONE_URI, dataModel.getTimerRingtoneUri())
             .putExtra(EXTRA_DEFAULT_RINGTONE_URI, dataModel.getDefaultTimerRingtoneUri())
@@ -251,9 +252,9 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * @return an intent that launches the ringtone picker to edit the ringtone of all alarms in the settings
      */
     @NonNull
-    public static Intent createAlarmRingtonePickerIntentForSettings(@NonNull Context context) {
+    public static Intent createAlarmRingtonePickerIntentForSettings() {
         final DataModel dataModel = DataModel.getDataModel();
-        return new Intent(context, RingtonePickerActivity.class)
+        return new Intent(DeskClockApplication.getAppContext(), RingtonePickerActivity.class)
             .putExtra(EXTRA_TITLE, R.string.default_alarm_ringtone_title)
             .putExtra(EXTRA_RINGTONE_URI, dataModel.getAlarmRingtoneUriFromSettings())
             .putExtra(EXTRA_DEFAULT_RINGTONE_URI, dataModel.getDefaultAlarmRingtoneUriFromSettings())
@@ -422,12 +423,12 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     protected void onPause() {
         if (mSelectedRingtoneUri != null) {
             if (RingtoneUtils.isRandomRingtone(mSelectedRingtoneUri)) {
-                RingtoneUtils.copyAllSystemRingtonesToSafeStorage(getApplicationContext());
+                RingtoneUtils.copyAllSystemRingtonesToSafeStorage();
             } else if (!RingtoneUtils.RINGTONE_SILENT.equals(mSelectedRingtoneUri) &&
                 !RingtoneUtils.isRandomCustomRingtone(mSelectedRingtoneUri) &&
-                !RingtoneUtils.isCopiedSystemRingtone(getApplicationContext(), mSelectedRingtoneUri)) {
+                !RingtoneUtils.isCopiedSystemRingtone(mSelectedRingtoneUri)) {
 
-                RingtoneUtils.copySystemRingtoneToSafeStorage(getApplicationContext(), mSelectedRingtoneUri);
+                RingtoneUtils.copySystemRingtoneToSafeStorage(mSelectedRingtoneUri);
             }
 
             if (!mReturnResultOnly) {
@@ -593,7 +594,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         }
 
         if (!ringtone.isPlaying() && !ringtone.isSilent()) {
-            if (RingtoneUtils.isRingtoneUriReadable(this, ringtoneUri)) {
+            if (RingtoneUtils.isRingtoneUriReadable(ringtoneUri)) {
                 RingtonePlayer.Config playerConfig = new RingtonePlayer.Config(
                     SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs()),
                     SettingsDAO.shouldUseCustomMediaVolume(getPrefs()),
@@ -840,15 +841,14 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             AlarmUpdateHandler alarmUpdateHandler = null;
 
             // Update all alarms that use the custom ringtone to use the system default.
-            final List<Alarm> alarms = Alarm.getAlarms(cr, null);
+            final List<Alarm> alarms = Alarm.getAlarms(null);
 
             for (Alarm alarm : alarms) {
                 if (removeUri.equals(alarm.alert)) {
                     alarm.alert = systemDefaultRingtoneUri;
                     // Start a second background task to persist the updated alarm.
                     if (alarmUpdateHandler == null) {
-                        alarmUpdateHandler = new AlarmUpdateHandler(
-                            appContext, getPrefs(), getGeneralTypeface(), null, null, mIsVibrationsEnabled);
+                        alarmUpdateHandler = new AlarmUpdateHandler(getPrefs(), getGeneralTypeface(), null, null, mIsVibrationsEnabled);
                     }
 
                     alarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
@@ -973,15 +973,14 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             AlarmUpdateHandler alarmUpdateHandler = null;
 
             // Update all alarms that use one of these ringtones
-            final List<Alarm> alarms = Alarm.getAlarms(cr, null);
+            final List<Alarm> alarms = Alarm.getAlarms(null);
 
             for (Alarm alarm : alarms) {
                 if (customUris.contains(alarm.alert)) {
                     alarm.alert = systemDefaultRingtoneUri;
 
                     if (alarmUpdateHandler == null) {
-                        alarmUpdateHandler = new AlarmUpdateHandler(
-                            appContext, getPrefs(), getGeneralTypeface(), null, null, mIsVibrationsEnabled);
+                        alarmUpdateHandler = new AlarmUpdateHandler(getPrefs(), getGeneralTypeface(), null, null, mIsVibrationsEnabled);
                     }
 
                     alarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
@@ -1073,7 +1072,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
                 return super.onCreateDialog(savedInstanceState);
             }
 
-            final int message = RingtoneUtils.isRingtoneUriReadable(requireContext(), toRemove)
+            final int message = RingtoneUtils.isRingtoneUriReadable(toRemove)
                 ? R.string.confirm_remove_custom_ringtone
                 : R.string.custom_ringtone_lost_permissions;
 

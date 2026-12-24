@@ -11,7 +11,6 @@ import static com.best.deskclock.utils.WidgetUtils.METHOD_SET_IMAGE_ICON;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
@@ -26,13 +25,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
-import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.ClockUtils;
 import com.best.deskclock.utils.SdkUtils;
-import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
 
 import java.util.Locale;
@@ -233,8 +231,8 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected String getNextAlarmTime(@NonNull Context context) {
-        return AlarmUtils.getNextAlarm(context, false);
+    protected String getNextAlarmTime() {
+        return AlarmUtils.getNextAlarm(false);
     }
 
     @Override
@@ -287,15 +285,13 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureDate(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                 @NonNull Locale locale) {
+    protected void configureDate(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull Locale locale) {
     }
 
     @Override
-    protected void configureNextAlarm(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                      @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale) {
+    protected void configureNextAlarm(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                      @NonNull String timeZoneSuffix, @NonNull Locale locale) {
 
-        final Context localizedContext = Utils.getLocalizedContext(context, SettingsDAO.getLanguageCode(prefs));
         final boolean isDefaultTitleColor = WidgetDAO.isNextAlarmWidgetDefaultTitleColor(prefs);
         final int customTitleColor = WidgetDAO.getNextAlarmWidgetCustomTitleColor(prefs);
 
@@ -307,7 +303,7 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             rv.setViewVisibility(getTimeZoneCustomViewId(), GONE);
             rv.setViewVisibility(getNextAlarmIconCustomId(), GONE);
 
-            String noAlarmTitle = localizedContext.getString(R.string.next_alarm_widget_title_no_alarm);
+            String noAlarmTitle = DeskClockApplication.getLocalizedContext().getString(R.string.next_alarm_widget_title_no_alarm);
             String noAlarmTitleText = isTextUppercase(prefs) ? noAlarmTitle.toUpperCase(locale) : noAlarmTitle;
 
             if (isDefaultTitleColor) {
@@ -393,8 +389,8 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureBackground(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                       @NonNull DisplayMetrics displayMetrics, int widthPx, int heightPx) {
+    protected void configureBackground(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull DisplayMetrics displayMetrics,
+                                       int widthPx, int heightPx) {
 
         if (!WidgetDAO.isBackgroundDisplayedOnNextAlarmWidget(prefs) || widthPx <= 0 || heightPx <= 0) {
             rv.setIcon(R.id.digitalWidgetBackground, METHOD_SET_IMAGE_ICON, null);
@@ -411,9 +407,9 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
 
         if (SdkUtils.isAtLeastAndroid12()) {
             if (isDefaultBackgroundColor) {
-                Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(context), radius);
+                Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(), radius);
 
-                Icon nightIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorNight(context), radius);
+                Icon nightIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorNight(), radius);
 
                 rv.setIcon(R.id.digitalWidgetBackground, METHOD_SET_IMAGE_ICON, dayIcon, nightIcon);
             } else {
@@ -422,7 +418,8 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             }
         } else {
             if (isDefaultBackgroundColor) {
-                final Icon backgroundIcon = Icon.createWithResource(context, R.drawable.appwidget_digital_background);
+                final Icon backgroundIcon =
+                    Icon.createWithResource(DeskClockApplication.getAppContext(), R.drawable.appwidget_digital_background);
                 rv.setIcon(R.id.digitalWidgetBackground, METHOD_SET_IMAGE_ICON, backgroundIcon);
             } else {
                 Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
@@ -436,15 +433,13 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureSizerDate(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                      @NonNull Locale locale) {
+    protected void configureSizerDate(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull Locale locale) {
     }
 
     @Override
-    protected void configureSizerNextAlarm(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                           @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale) {
+    protected void configureSizerNextAlarm(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                           @NonNull String timeZoneSuffix, @NonNull Locale locale) {
 
-        final Context localizedContext = Utils.getLocalizedContext(context, SettingsDAO.getLanguageCode(prefs));
         final TextView nextAlarmIcon = sizer.findViewById(getNextAlarmIconId());
         final TextView nextAlarm = sizer.findViewById(getNextAlarmViewId());
         final TextView timeZone = sizer.findViewById(getTimeZoneViewId());
@@ -466,7 +461,7 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             timeZoneForCustomColor.setVisibility(GONE);
             nextAlarmIconForCustomColor.setVisibility(GONE);
 
-            String noAlarm = localizedContext.getString(R.string.next_alarm_widget_title_no_alarm);
+            String noAlarm = DeskClockApplication.getLocalizedContext().getString(R.string.next_alarm_widget_title_no_alarm);
             String noAlarmText = isTextUppercase(prefs) ? noAlarm.toUpperCase(locale) : noAlarm;
 
             if (isDefaultTitleColor) {
@@ -492,7 +487,7 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
                 timeZoneForCustomColor.setVisibility(GONE);
                 nextAlarmIconForCustomColor.setVisibility(GONE);
                 nextAlarm.setText(nextAlarmText);
-                nextAlarmIcon.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+                nextAlarmIcon.setTypeface(ClockUtils.getAlarmIconTypeface());
 
                 if (TextUtils.isEmpty(timeZoneSuffix)) {
                     timeZone.setVisibility(GONE);
@@ -508,7 +503,7 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
                 nextAlarmIconForCustomColor.setVisibility(VISIBLE);
                 nextAlarmForCustomColor.setText(nextAlarmText);
                 nextAlarmForCustomColor.setTextColor(customAlarmColor);
-                nextAlarmIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+                nextAlarmIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface());
                 nextAlarmIconForCustomColor.setTextColor(customAlarmColor);
 
                 if (TextUtils.isEmpty(timeZoneSuffix)) {
@@ -523,10 +518,10 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureSizerNextAlarmTitle(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                                @NonNull String nextAlarmTime, @NonNull Locale locale) {
+    protected void configureSizerNextAlarmTitle(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                                @NonNull Locale locale) {
 
-        final String nextAlarmTitle = AlarmUtils.getNextAlarmTitle(context);
+        final String nextAlarmTitle = AlarmUtils.getNextAlarmTitle();
         final TextView labelIcon = sizer.findViewById(getLabelIconViewId());
         final TextView nextAlarmTitleView = sizer.findViewById(getNextAlarmTitleViewId());
         final TextView labelIconForCustomColor = sizer.findViewById(getLabelIconCustomViewId());
@@ -547,7 +542,7 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             nextAlarmTitleView.setVisibility(VISIBLE);
             labelIconForCustomColor.setVisibility(GONE);
             nextAlarmTitleViewForCustomColor.setVisibility(GONE);
-            labelIcon.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+            labelIcon.setTypeface(ClockUtils.getAlarmIconTypeface());
             nextAlarmTitleView.setText(nextAlarmTitleText);
         } else {
             int nextAlarmTitleColor = WidgetDAO.getNextAlarmWidgetCustomAlarmTitleColor(prefs);
@@ -556,7 +551,7 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             nextAlarmTitleView.setVisibility(GONE);
             labelIconForCustomColor.setVisibility(VISIBLE);
             nextAlarmTitleViewForCustomColor.setVisibility(VISIBLE);
-            labelIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+            labelIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface());
             labelIconForCustomColor.setTextColor(nextAlarmTitleColor);
             nextAlarmTitleViewForCustomColor.setText(nextAlarmTitleText);
             nextAlarmTitleViewForCustomColor.setTextColor(nextAlarmTitleColor);
@@ -649,16 +644,16 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
 
     @NonNull
     @Override
-    protected Intent getClockIntent(@NonNull Context context) {
-        Intent intent = super.getClockIntent(context);
+    protected Intent getClockIntent() {
+        Intent intent = super.getClockIntent();
         intent.setAction(DeskClock.ACTION_SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET);
 
         return intent;
     }
 
     @Keep
-    public static void updateAppWidget(@NonNull Context context, @NonNull AppWidgetManager wm, int widgetId) {
-        new NextAlarmAppWidgetProvider().relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId));
+    public static void updateAppWidget(@NonNull AppWidgetManager wm, int widgetId) {
+        new NextAlarmAppWidgetProvider().relayoutWidget(wm, widgetId, wm.getAppWidgetOptions(widgetId));
     }
 
 }

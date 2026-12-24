@@ -72,7 +72,7 @@ public class AlarmTileService extends TileService {
         }
 
         Context appContext = getApplicationContext();
-        SharedPreferences prefs = getDefaultSharedPreferences(appContext);
+        SharedPreferences prefs = getDefaultSharedPreferences();
 
         AppExecutors.getDiskIO().execute(() -> {
             if (!SettingsDAO.isAlarmTabVisible(prefs)) {
@@ -88,9 +88,9 @@ public class AlarmTileService extends TileService {
                 return;
             }
 
-            final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm(appContext);
+            final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm();
 
-            final String nextAlarmText = nextAlarm != null ? AlarmUtils.getNextAlarm(appContext) : null;
+            final String nextAlarmText = nextAlarm != null ? AlarmUtils.getNextAlarm() : null;
 
             AppExecutors.getMainThread().post(() -> {
                 if (nextAlarm == null) {

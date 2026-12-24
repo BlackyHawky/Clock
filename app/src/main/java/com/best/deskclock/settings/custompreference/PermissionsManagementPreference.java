@@ -48,7 +48,7 @@ public class PermissionsManagementPreference extends Preference {
     public PermissionsManagementPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        mRegularTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(context)));
+        mRegularTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
     }
 
     @Override
@@ -76,18 +76,18 @@ public class PermissionsManagementPreference extends Preference {
             mBinding.statusTitle.setText(getContext().getString(R.string.permission_status_title));
 
             if (isIgnoreBatteryOptimizationsPreference()) {
-                setStatusText(PermissionUtils.isIgnoringBatteryOptimizations(getContext()));
+                setStatusText(PermissionUtils.isIgnoringBatteryOptimizations());
             } else if (isDNDPermissionPreference()) {
-                setStatusText(PermissionUtils.isDNDPermissionEnabled(getContext()));
+                setStatusText(PermissionUtils.isDNDPermissionEnabled());
             } else if (isNotificationPermissionPreference()) {
-                setStatusText(PermissionUtils.areNotificationsEnabled(getContext()));
+                setStatusText(PermissionUtils.areNotificationsEnabled());
             } else if (isFullScreenNotificationPermissionPreference()) {
-                setStatusText(PermissionUtils.areFullScreenNotificationsEnabled(getContext()));
+                setStatusText(PermissionUtils.areFullScreenNotificationsEnabled());
             } else if (isCoverScreenPermissionPreference()) {
-                setStatusText(PermissionUtils.canDrawOverlays(getContext()));
+                setStatusText(PermissionUtils.canDrawOverlays());
             } else if (isMotorolaCoverScreenAccessPreference()) {
                 // The cover display is only listed when the app is allowed on it.
-                setStatusText(CoverScreenAlarmLauncher.hasBuiltInSecondDisplay(getContext()));
+                setStatusText(CoverScreenAlarmLauncher.hasBuiltInSecondDisplay());
             }
 
             mBinding.statusState.setVisibility(VISIBLE);

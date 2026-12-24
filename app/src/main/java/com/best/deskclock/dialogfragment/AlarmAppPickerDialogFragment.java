@@ -102,7 +102,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext())));
+        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
         final Locale locale = Utils.getLocaleFromContext(requireContext());
         mDisplayMetrics = getResources().getDisplayMetrics();
 

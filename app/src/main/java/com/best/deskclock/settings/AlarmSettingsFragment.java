@@ -192,7 +192,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             final SharedPreferences prefs = getPrefs();
             final int style = getAccentStyle();
             final Typeface font = getGeneralTypeface();
-            final String languageCode = getLanguageCode();
 
             // Take persistent permission
             appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -208,7 +207,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                 ThemeUtils.removeFontFromCache(oldFontPath);
 
                 // Copy the new font to the device's protected storage
-                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(appContext, sourceUri, safeTitle);
+                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(sourceUri, safeTitle);
 
                 // Save the new path
                 if (copiedUri != null) {
@@ -217,9 +216,9 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 AppExecutors.getMainThread().post(() -> {
                     if (copiedUri != null) {
-                        CustomToast.show(appContext, style, font, languageCode, R.string.custom_font_toast_message_selected);
+                        CustomToast.show(appContext, style, font, R.string.custom_font_toast_message_selected);
                     } else {
-                        CustomToast.show(appContext, style, font, languageCode, R.string.font_message_error);
+                        CustomToast.show(appContext, style, font, R.string.font_message_error);
                     }
 
                     if (!isAdded() || mAlarmFontPref == null) {
@@ -247,11 +246,10 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         final Context appContext = requireContext().getApplicationContext();
         mAudioManager = appContext.getSystemService(AudioManager.class);
         SensorManager sensorManager = appContext.getSystemService(SensorManager.class);
-        mAlarmUpdateHandler = new AlarmUpdateHandler(
-            requireContext(), getPrefs(), getGeneralTypeface(), null, null, isVibrationsEnabled());
+        mAlarmUpdateHandler = new AlarmUpdateHandler(getPrefs(), getGeneralTypeface(), null, null, isVibrationsEnabled());
 
-        mHasVibrator = DeviceUtils.hasVibrator(appContext);
-        mHasBackFlash = DeviceUtils.hasBackFlash(appContext);
+        mHasVibrator = DeviceUtils.hasVibrator();
+        mHasBackFlash = DeviceUtils.hasBackFlash();
         mHasAccelerometer = sensorManager != null && sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null;
         mHasProximitySensor = sensorManager != null && sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null;
         mActionNothing = getResources().getStringArray(R.array.side_button_setting_values)[3];
@@ -364,7 +362,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     @Override
     public boolean onPreferenceChange(@NonNull Preference pref, @NonNull Object newValue) {
         final Context appContext = requireContext().getApplicationContext();
-        final ContentResolver cr = appContext.getContentResolver();
 
         switch (pref.getKey()) {
             case KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_DISPLAY_ENABLED_ALARMS_FIRST, KEY_DISPLAY_LOCKED_ALARMS_FIRST,
@@ -395,7 +392,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     final int missedAlarmRepeatLimit = Integer.parseInt((String) newValue);
 
                     AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                        List<Alarm> currentAlarms = Alarm.getAlarms(null);
                         for (Alarm alarm : currentAlarms) {
                             if (!alarm.lock) {
                                 alarm.missedAlarmRepeatLimit = missedAlarmRepeatLimit;
@@ -411,7 +408,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 if ((boolean) newValue) {
                     AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                        List<Alarm> currentAlarms = Alarm.getAlarms(null);
                         for (Alarm alarm : currentAlarms) {
                             if (!alarm.lock) {
                                 alarm.vibrate = true;
@@ -504,10 +501,9 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     || backgroundImageHidden|| lockHidden) {
 
                     final int alarmVolume = mAudioManager.getStreamVolume(AudioManager.STREAM_ALARM);
-                    final String languageCode = getLanguageCode();
 
                     AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                        List<Alarm> currentAlarms = Alarm.getAlarms(null);
 
                         boolean imageDeleted = false;
 
@@ -633,7 +629,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         if (imageDeleted) {
                             AppExecutors.getMainThread().post(() -> CustomToast.show(appContext, getAccentStyle(), getGeneralTypeface(),
-                                languageCode, R.string.background_image_toast_message_deleted)
+                                R.string.background_image_toast_message_deleted)
                             );
                         }
                     });
@@ -647,7 +643,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 if ((boolean) newValue) {
                     AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                        List<Alarm> currentAlarms = Alarm.getAlarms(null);
                         for (Alarm alarm : currentAlarms) {
                             if (!alarm.lock) {
                                 alarm.disableDND = true;
@@ -666,7 +662,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 if ((boolean) newValue) {
                     AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                        List<Alarm> currentAlarms = Alarm.getAlarms(null);
                         for (Alarm alarm : currentAlarms) {
                             if (!alarm.lock) {
                                 alarm.flash = true;
@@ -685,7 +681,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 if ((boolean) newValue) {
                     AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                        List<Alarm> currentAlarms = Alarm.getAlarms(null);
                         for (Alarm alarm : currentAlarms) {
                             if (!alarm.lock) {
                                 alarm.deleteAfterUse = true;
@@ -722,7 +718,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                 KEY_ALARM_FONT, true, false, null);
 
             case KEY_DEFAULT_ALARM_RINGTONE -> {
-                final Intent ringtonePickerIntent = RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext());
+                final Intent ringtonePickerIntent = RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings();
                 ThemeUtils.startActivityWithFadeTransition(requireContext(), ringtonePickerIntent, isFadeTransitionEnabled());
             }
         }
@@ -802,7 +798,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_ENABLE_ALARM_PROXIMITY_SENSOR -> mHasProximitySensor;
 
-            case KEY_DISABLE_DND_FOR_TRIGGERED_ALARM -> PermissionUtils.isDNDPermissionEnabled(requireContext());
+            case KEY_DISABLE_DND_FOR_TRIGGERED_ALARM -> PermissionUtils.isDNDPermissionEnabled();
 
             case KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM -> mHasBackFlash;
 
@@ -819,7 +815,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
     private void refreshExternalAudioDeviceState() {
         mHasExternalAudioDeviceConnected = RingtoneUtils.hasExternalAudioDeviceConnected(
-            requireContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs())
+            SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs())
         );
 
         mAlarmVolumePref.setEnabled(!mHasExternalAudioDeviceConnected);
@@ -935,16 +931,15 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     private void setupDefaultCategoryPref() {
         mDefaultCategoryPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
 
-        Context appContext = requireContext().getApplicationContext();
-        ContentResolver cr = appContext.getContentResolver();
+        final String defaultCategoryName = getString(R.string.label_default);
 
         AppExecutors.getDiskIO().execute(() -> {
-            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
+            LinkedHashMap<Long, String> categories = Alarm.getCategories();
             List<CharSequence> entriesList = new ArrayList<>();
             List<CharSequence> valuesList = new ArrayList<>();
 
             // Add the "Default" category in the first position
-            entriesList.add(appContext.getString(R.string.label_default));
+            entriesList.add(defaultCategoryName);
             valuesList.add(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
 
             // Add custom categories.
@@ -1008,8 +1003,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     private void setupFragmentResultListeners() {
         final FragmentManager parentFragmentManager = getParentFragmentManager();
         final LifecycleOwner viewLifecycleOwner = getViewLifecycleOwner();
-        final Context appContext = requireContext().getApplicationContext();
-        final ContentResolver cr = appContext.getContentResolver();
 
         // Alarm auto silence duration preference
         parentFragmentManager.setFragmentResultListener(AutoSilenceDurationDialogFragment.REQUEST_KEY, viewLifecycleOwner,
@@ -1030,7 +1023,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         if (!SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(VISIBLE_AUTO_SILENCE)) {
                             AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                                List<Alarm> currentAlarms = Alarm.getAlarms(null);
                                 for (Alarm alarm : currentAlarms) {
                                     if (!alarm.lock) {
                                         alarm.autoSilenceDuration = newValue;
@@ -1062,7 +1055,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         if (!SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(VISIBLE_SNOOZE_DURATION)) {
                             AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                                List<Alarm> currentAlarms = Alarm.getAlarms(null);
                                 for (Alarm alarm : currentAlarms) {
                                     if (!alarm.lock) {
                                         alarm.snoozeDuration = newValue;
@@ -1088,7 +1081,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         if (!SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(VISIBLE_CRESCENDO_DURATION)) {
                             AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                                List<Alarm> currentAlarms = Alarm.getAlarms(null);
                                 for (Alarm alarm : currentAlarms) {
                                     if (!alarm.lock) {
                                         alarm.crescendoDuration = newValue;
@@ -1114,7 +1107,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         if (!SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(VISIBLE_VIBRATION_PATTERN)) {
                             AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                                List<Alarm> currentAlarms = Alarm.getAlarms(null);
                                 for (Alarm alarm : currentAlarms) {
                                     if (!alarm.lock) {
                                         alarm.vibrationPattern = newValue;
@@ -1155,7 +1148,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                     if (!SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(VISIBLE_MATH_HARDNESS_LEVEL)) {
                         AppExecutors.getDiskIO().execute(() -> {
-                            List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                            List<Alarm> currentAlarms = Alarm.getAlarms(null);
                             for (Alarm alarm : currentAlarms) {
                                 if (!alarm.lock) {
                                     alarm.mathHardnessLevel = newValue;
@@ -1179,7 +1172,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                         pref.setAlarmNotificationReminderTime(newValue);
 
                         AppExecutors.getDiskIO().execute(() -> {
-                            List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                            List<Alarm> currentAlarms = Alarm.getAlarms(null);
                             for (Alarm alarm : currentAlarms) {
                                 if (alarm.enabled) {
                                     mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, false);
@@ -1268,11 +1261,8 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             null,
             getString(android.R.string.ok),
             (d, w) -> {
-                final Context appContext = requireContext().getApplicationContext();
-                final ContentResolver cr = appContext.getContentResolver();
-
                 AppExecutors.getDiskIO().execute(() -> {
-                    List<Alarm> currentAlarms = Alarm.getAlarms(cr, null);
+                    List<Alarm> currentAlarms = Alarm.getAlarms(null);
                     for (Alarm alarm : currentAlarms) {
                         if (!alarm.lock) {
                             alarmUpdater.update(alarm);
@@ -1311,7 +1301,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
     private void updateRingtonePreferences() {
         mAlarmRingtonePref.setSummary(getDataModel().getAlarmRingtoneTitle());
-        mAlarmRingtonePref.setIntent(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext()));
+        mAlarmRingtonePref.setIntent(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings());
     }
 
     /**

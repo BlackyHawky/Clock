@@ -23,6 +23,7 @@ import android.os.PowerManager;
 
 import androidx.annotation.NonNull;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.data.DataModel;
@@ -59,16 +60,15 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
 
         LogUtils.i("MY_PACKAGE_REPLACED received");
 
-        final Context appContext = context.getApplicationContext();
-        final SharedPreferences prefs = getDefaultSharedPreferences(appContext);
+        final SharedPreferences prefs = getDefaultSharedPreferences();
         final PendingResult result = goAsync();
-        final PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock(appContext);
+        final PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock();
         wl.acquire(60_000L);
 
         AppExecutors.getDiskIO().execute(() -> {
             try {
                 // Update all the alarm instances
-                AlarmStateManager.fixAlarmInstances(appContext, prefs);
+                AlarmStateManager.fixAlarmInstances(prefs);
 
                 // Update all the timer keys stored in SharedPreferences
                 updateTimerKeys(prefs);
@@ -80,7 +80,7 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
                 migrateAlarmBackgroundColor(prefs);
 
                 // Migrate all system ringtones currently used by alarms to the device's protected storage
-                RingtoneUtils.migrateSystemRingtonesToLocal(appContext);
+                RingtoneUtils.migrateSystemRingtonesToLocal();
 
                 // Update all the "per alarm" keys stored in SharedPreferences
                 updatePerAlarmKeys(prefs);
@@ -89,7 +89,7 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
                 updatePerTimerKeys(prefs);
 
                 // Update the default timer ringtone
-                migrateDefaultTimerRingtone(appContext, prefs);
+                migrateDefaultTimerRingtone(prefs);
             } finally {
                 result.finish();
 
@@ -283,14 +283,17 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
     }
 
     @SuppressLint("ApplySharedPref")
-    private void migrateDefaultTimerRingtone(@NonNull Context context, @NonNull SharedPreferences prefs) {
+    private void migrateDefaultTimerRingtone(@NonNull SharedPreferences prefs) {
         LogUtils.i("PackageReplacedReceiver - Migration of timer ringtone started");
 
         // Old URIs of the Release and Nightly versions
-        final Uri oldReleaseUri = Uri.parse("android.resource://" + context.getPackageName() + "/2131886081");
+        final Uri oldReleaseUri = Uri.parse("android.resource://"
+            + DeskClockApplication.getAppContext().getPackageName()
+            + "/2131886081"
+        );
 
         // Corresponding older local copies
-        final File oldReleaseFile = FileUtils.getLocalRingtoneFile(context, oldReleaseUri);
+        final File oldReleaseFile = FileUtils.getLocalRingtoneFile(oldReleaseUri);
 
         // All legacy URIs to be migrated
         final Set<String> oldUris = new HashSet<>();
@@ -298,7 +301,7 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
         oldUris.add(Uri.fromFile(oldReleaseFile).toString());
 
         // New ringtone
-        final Uri newUri = RingtoneUtils.getResourceUri(context, R.raw.default_app_ringtone);
+        final Uri newUri = RingtoneUtils.getResourceUri(R.raw.default_app_ringtone);
 
         // Migration of the general timer ringtone
         final Uri defaultRingtone = SettingsDAO.getTimerRingtoneUri(prefs, null);

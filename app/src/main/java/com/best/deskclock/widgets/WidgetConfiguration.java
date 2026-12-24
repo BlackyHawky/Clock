@@ -89,7 +89,7 @@ public class WidgetConfiguration {
     public static void showFragmentFromWidget(@NonNull AppCompatActivity activity, @Nullable Bundle savedInstanceState,
                                               @NonNull Fragment fragment) {
 
-        ThemeUtils.setActivityEnterTransition(activity, SettingsDAO.isFadeTransitionEnabled(getDefaultSharedPreferences(activity)));
+        ThemeUtils.setActivityEnterTransition(activity, SettingsDAO.isFadeTransitionEnabled(getDefaultSharedPreferences()));
 
         if (savedInstanceState == null) {
             Bundle args = fragment.getArguments();

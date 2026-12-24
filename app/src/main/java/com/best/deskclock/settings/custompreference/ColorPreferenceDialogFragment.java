@@ -65,13 +65,11 @@ public class ColorPreferenceDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Context context = requireContext();
-
         resolvePreferenceIfNeeded();
 
-        ColorPickerView colorPickerView = getColorPickerView(context);
+        ColorPickerView colorPickerView = getColorPickerView(requireContext());
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
         EditText hexEdit = colorPickerView.findViewById(com.rarepebble.colorpicker.R.id.hexEdit);
 
@@ -81,7 +79,7 @@ public class ColorPreferenceDialogFragment extends DialogFragment {
         }
 
         return CustomDialog.create(
-            context,
+            requireContext(),
             null,
             null,
             preference.getTitle(),

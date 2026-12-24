@@ -51,7 +51,7 @@ public class CustomDialog {
         @NonNull SoftInputMode softInputMode
     ) {
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
 

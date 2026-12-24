@@ -88,7 +88,7 @@ public class RingtoneLoader extends AsyncTaskLoader<List<RingtoneAdapter.Rington
             List<CustomRingtoneHolder> tempCustomRingtoneHolders = new ArrayList<>(mCustomRingtones.size());
 
             for (CustomRingtone ringtone : mCustomRingtones) {
-                boolean isReadable = RingtoneUtils.isRingtoneUriReadable(getContext(), ringtone.getUri());
+                boolean isReadable = RingtoneUtils.isRingtoneUriReadable(ringtone.getUri());
                 if (isReadable) {
                     readableCount++;
                 }

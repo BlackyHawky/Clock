@@ -66,6 +66,7 @@ import androidx.transition.TransitionManager;
 import androidx.transition.TransitionSet;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.DeskClockFragment;
 import com.best.deskclock.base.RunnableFragment;
@@ -83,6 +84,7 @@ import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.ClockUtils;
+import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.SearchUtils;
@@ -170,8 +172,8 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
      * @return an Intent that selects the timers tab with the setup screen for a new timer in place.
      */
     @NonNull
-    public static Intent createTimerSetupIntent(@NonNull Context context) {
-        return new Intent(context, DeskClock.class)
+    public static Intent createTimerSetupIntent() {
+        return new Intent(DeskClockApplication.getAppContext(), DeskClock.class)
             .setAction(TimerService.ACTION_SHOW_TIMER)
             .putExtra(EXTRA_TIMER_SETUP, true);
     }
@@ -204,7 +206,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
                         return;
                     }
 
-                    boolean animationsEnabled = !ThemeUtils.areSystemAnimationsDisabled(requireContext());
+                    boolean animationsEnabled = !ThemeUtils.areSystemAnimationsDisabled();
                     boolean wasEmpty = mEmptyViewController.isEmpty();
 
                     if (animationsEnabled && !wasEmpty) {
@@ -296,7 +298,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         mBinding.timerVolumeBanner.volumeWarningButton.setOnClickListener(v -> {
             Utils.performHapticFeedback(v, isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            RingtoneUtils.fixAlarmStreamLow(requireContext());
+            RingtoneUtils.fixAlarmStreamLow();
         });
 
         mBinding.timerRecyclerView.setLayoutManager(getLayoutManager(requireContext()));
@@ -697,7 +699,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         if (mCurrentView == mBinding.timerContentView) {
             if (mSettings.areTimersSortedByCategory && mSettings.areCategoryNavigationButtonsDisplayed) {
                 CategoryUtils.configureCategoryNavigationButtons(
-                    requireContext(), left, right, mBinding.timerCategoryTabs, getFontsConfig(), getScreenConfig()
+                    left, right, mBinding.timerCategoryTabs, getFontsConfig(), getScreenConfig()
                 );
             } else {
                 left.setVisibility(INVISIBLE);
@@ -751,7 +753,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
                 // Create the new timer.
                 final long timerLength = getTimeInMillis();
-                String defaultLabel = Utils.buildDefaultTimerLabel(requireContext(), timerLength);
+                String defaultLabel = FormattedTextUtils.buildDefaultTimerLabel(timerLength);
                 String defaultTimeToAddToTimer = String.valueOf(SettingsDAO.getDefaultTimeToAddToTimer(getPrefs()));
                 String defaultTimeToRemoveToTimer = String.valueOf(SettingsDAO.getDefaultTimeToRemoveToTimer(getPrefs()));
                 String vibrationPattern = SettingsDAO.getTimerVibrationPattern(getPrefs());
@@ -1160,7 +1162,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             return;
         }
 
-        CategoryUtils.prepareCategoryTabsHeader(requireContext(), getParentFragmentManager(), mBinding.addCategoryButton,
+        CategoryUtils.prepareCategoryTabsHeader(getParentFragmentManager(), mBinding.addCategoryButton,
             mBinding.timerCategoryTabsContainer, mBinding.timerRecyclerView, getFontsConfig(), getScreenConfig(), true
         );
 
@@ -1178,9 +1180,9 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             }
         }
 
-        CategoryUtils.populateCategoryTabs(requireContext(), mBinding.timerCategoryTabs, mDefaultTabIndicator,
-            mBinding.timerCategoryTabsContainer, mBinding.addCategoryButton, categoriesMap, mCurrentCategoryId, getCardStyleConfig(),
-            getScreenConfig(), getFontsConfig(), getFabClearancePx(), mTimerTabListener
+        CategoryUtils.populateCategoryTabs(mBinding.timerCategoryTabs, mDefaultTabIndicator, mBinding.timerCategoryTabsContainer,
+            mBinding.addCategoryButton, categoriesMap, mCurrentCategoryId, getCardStyleConfig(), getScreenConfig(), getFontsConfig(),
+            getFabClearancePx(), mTimerTabListener
         );
 
         updateCategoryBadges();
@@ -1426,7 +1428,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         // Target state for the volume warning banner
         boolean shouldShowBanner = SettingsDAO.isLowAlarmVolumeWarningDisplayed(getPrefs())
             && getDataModel().hasRunningTimer()
-            && RingtoneUtils.isAlarmStreamLow(requireContext());
+            && RingtoneUtils.isAlarmStreamLow();
         int targetBannerVisibility = shouldShowBanner ? VISIBLE : GONE;
         boolean bannerWillChange = mBinding.timerVolumeBanner.volumeWarningBanner.getVisibility() != targetBannerVisibility;
 
@@ -1448,7 +1450,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         boolean canAnimate = mBinding.timerContentView.isLaidOut()
             && isWindowStable
-            && !ThemeUtils.areSystemAnimationsDisabled(requireContext());
+            && !ThemeUtils.areSystemAnimationsDisabled();
 
         if (bannerWillChange || tabsWillChange || emptyStateWillChange) {
             if (canAnimate) {

@@ -41,7 +41,7 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
         if (getSnoozeDuration() == ALARM_SNOOZE_DURATION_DISABLED) {
             return getContext().getString(R.string.snooze_duration_none);
         } else {
-            return AlarmUtils.getSnoozeText(getContext(), getSnoozeDuration(), false);
+            return AlarmUtils.getSnoozeText(getSnoozeDuration(), false);
         }
     }
 

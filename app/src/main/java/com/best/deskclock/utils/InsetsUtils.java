@@ -6,7 +6,6 @@
 
 package com.best.deskclock.utils;
 
-import android.content.Context;
 import android.os.Build;
 import android.view.View;
 import android.view.WindowInsets;
@@ -17,6 +16,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.best.deskclock.DeskClockApplication;
 
 /**
  * Utility class for handling window insets in a consistent and reusable way.
@@ -78,12 +79,12 @@ public class InsetsUtils {
      *
      * @return the height of the display cutout at the bottom of the window, or 0 if there is none.
      */
-    public static int getBottomCutoutHeight(@NonNull Context context) {
+    public static int getBottomCutoutHeight() {
         if (!SdkUtils.isAtLeastAndroid11()) {
             return 0;
         }
 
-        WindowManager windowManager = context.getSystemService(WindowManager.class);
+        WindowManager windowManager = DeskClockApplication.getAppContext().getSystemService(WindowManager.class);
         if (windowManager == null) {
             return 0;
         }

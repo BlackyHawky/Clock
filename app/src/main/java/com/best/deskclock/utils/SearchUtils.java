@@ -54,12 +54,10 @@ public class SearchUtils {
     public static void styleSearchView(@NonNull SearchView searchView, @Nullable Typeface typeface,
                                        @NonNull DisplayMetrics displayMetrics) {
 
-        final Context context = searchView.getContext();
-
         searchView.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         searchView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         searchView.setBackground(ThemeUtils.pillBackgroundFromAttr(
-            context, displayMetrics, com.google.android.material.R.attr.colorSecondaryContainer)
+            searchView.getContext(), displayMetrics, com.google.android.material.R.attr.colorSecondaryContainer)
         );
 
         // Apply custom font to the search text and remove the "Autofill" menu

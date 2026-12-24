@@ -562,7 +562,7 @@ public final class TimerModel {
      */
     Uri getDefaultTimerRingtoneUri() {
         if (mDefaultTimerRingtoneUri == null) {
-            mDefaultTimerRingtoneUri = RingtoneUtils.getResourceUri(mContext, R.raw.default_app_ringtone);
+            mDefaultTimerRingtoneUri = RingtoneUtils.getResourceUri(R.raw.default_app_ringtone);
         }
 
         return mDefaultTimerRingtoneUri;
@@ -836,7 +836,7 @@ public final class TimerModel {
         }
 
         // Build the intent that signals the timer expiration.
-        final Intent intent = TimerService.createTimerExpiredIntent(mContext, nextExpiringTimer);
+        final Intent intent = TimerService.createTimerExpiredIntent(nextExpiringTimer);
 
         if (nextExpiringTimer == null) {
             // Cancel the existing timer expiration callback.
@@ -869,7 +869,7 @@ public final class TimerModel {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         if (remainingTime > 0 && remainingTime <= WAKELOCK_THRESHOLD_MS) {
-            PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock(mContext);
+            PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock();
             wl.acquire(remainingTime + 1500L);
             AppExecutors.getMainThread().postDelayed(this::updateAlarmManager, remainingTime);
         }
@@ -941,7 +941,7 @@ public final class TimerModel {
 
         // Timer silence has been set to "At the end of the ringtone"
         if (getTimerAutoSilenceDuration(timer) == TIMEOUT_END_OF_RINGTONE) {
-            duration = RingtoneUtils.getRingtoneDuration(mContext, mTimerRingtoneUri);
+            duration = RingtoneUtils.getRingtoneDuration(mTimerRingtoneUri);
         } else {
             duration = getTimerAutoSilenceDuration(timer) * 1000L;
         }
@@ -978,7 +978,7 @@ public final class TimerModel {
     @SuppressLint("WakelockTimeout")
     private void acquireTimerWakeLock() {
         if (mCpuWakeLock == null) {
-            mCpuWakeLock = AlarmAlertWakeLock.createPartialWakeLock(mContext);
+            mCpuWakeLock = AlarmAlertWakeLock.createPartialWakeLock();
             mCpuWakeLock.setReferenceCounted(false);
         }
 
@@ -1005,7 +1005,6 @@ public final class TimerModel {
 
         final boolean inForeground = mNotificationModel.isApplicationInForeground();
         final Timer primaryTimer = getPrimaryTimer(inForeground);
-        final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
         final boolean useMetric = SdkUtils.isAtLeastAndroid17() && SettingsDAO.areTimerMetricNotificationsEnabled(mPrefs);
         final boolean useLiveUpdate = !useMetric
             && SdkUtils.isAtLeastAndroid16()
@@ -1021,12 +1020,12 @@ public final class TimerModel {
 
                 if (useMetric) {
                     notification =
-                        mNotificationBuilder.buildMetricNotification(mContext, mNotificationModel, timer, languageCode, isPrimary);
+                        mNotificationBuilder.buildMetricNotification(mNotificationModel, timer, isPrimary);
                 } else if (useLiveUpdate) {
                     notification =
-                        mNotificationBuilder.buildLiveUpdateNotification(mContext, mNotificationModel, timer, languageCode, isPrimary);
+                        mNotificationBuilder.buildLiveUpdateNotification(mNotificationModel, timer, isPrimary);
                 } else {
-                    notification = mNotificationBuilder.build(mContext, mNotificationModel, timer, languageCode);
+                    notification = mNotificationBuilder.build(mNotificationModel, timer);
                 }
 
                 mNotificationManager.notify(notificationId, notification);
@@ -1090,7 +1089,8 @@ public final class TimerModel {
             // Notifications should be displayed if the app is not open and the timer is missed.
             if (!inForeground && timer.isMissed()) {
                 Notification notification = mNotificationBuilder.buildMissed(
-                    mContext, mNotificationModel, timer, SettingsDAO.getLanguageCode(mPrefs), SettingsDAO.isSingleTimerModeEnabled(mPrefs));
+                    mNotificationModel, timer, SettingsDAO.isSingleTimerModeEnabled(mPrefs)
+                );
                 mNotificationManager.notify(notificationId, notification);
             } else {
                 mNotificationManager.cancel(notificationId);
@@ -1112,7 +1112,7 @@ public final class TimerModel {
         boolean hasMissedTimers = !getMissedTimers().isEmpty();
 
         if ((hasActiveTimers || hasMissedTimers) && !mNotificationModel.isApplicationInForeground()) {
-            Notification summary = mNotificationBuilder.buildSummaryNotification(mContext, mNotificationModel);
+            Notification summary = mNotificationBuilder.buildSummaryNotification(mNotificationModel);
             mNotificationManager.notify(mNotificationModel.getSummaryNotificationId(), summary);
         } else {
             mNotificationManager.cancel(mNotificationModel.getSummaryNotificationId());
@@ -1142,9 +1142,7 @@ public final class TimerModel {
         final boolean inForeground = mNotificationModel.isApplicationInForeground();
 
         final Notification notification = mNotificationBuilder.buildHeadsUp(
-            mContext,
             expired,
-            SettingsDAO.getLanguageCode(mPrefs),
             mNotificationModel,
             SettingsDAO.isSingleTimerModeEnabled(mPrefs),
             inForeground
@@ -1195,7 +1193,7 @@ public final class TimerModel {
                 long timeUntilTrigger = targetElapsedTime - currentElapsedTime;
                 long triggerTime = Utils.elapsedRealtime() + timeUntilTrigger;
 
-                Intent intent = TimerService.createUpdateNotificationIntent(mContext);
+                Intent intent = TimerService.createUpdateNotificationIntent();
                 intent.setClass(mContext, TimerAlertReceiver.class);
 
                 int requestCode = (timer.getId() * 10) + i;
@@ -1221,7 +1219,7 @@ public final class TimerModel {
         }
 
         for (int i = 0; i < 3; i++) {
-            Intent intent = TimerService.createUpdateNotificationIntent(mContext);
+            Intent intent = TimerService.createUpdateNotificationIntent();
             intent.setClass(mContext, TimerAlertReceiver.class);
 
             int requestCode = (timer.getId() * 10) + i;

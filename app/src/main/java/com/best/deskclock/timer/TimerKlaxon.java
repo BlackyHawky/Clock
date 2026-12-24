@@ -78,12 +78,11 @@ public final class TimerKlaxon {
         stop();
         LogUtils.i("TimerKlaxon.start()");
 
-        Context appContext = DeskClockApplication.getAppContext();
         TimerKlaxon instance = getInstance();
         Uri uri = timer.getRingtoneUri();
 
         if (uri == null) {
-            uri = RingtoneUtils.getResourceUri(appContext, R.raw.default_app_ringtone);
+            uri = RingtoneUtils.getResourceUri(R.raw.default_app_ringtone);
         }
 
         // Look up user-selected timer ringtone.
@@ -112,7 +111,7 @@ public final class TimerKlaxon {
         instance.mCurrentRingtoneUri = uri;
 
         if (timer.isVibrate()) {
-            final Vibrator vibrator = appContext.getSystemService(Vibrator.class);
+            final Vibrator vibrator = DeskClockApplication.getAppContext().getSystemService(Vibrator.class);
 
             String patternKey = timer.getVibrationPattern();
             long[] pattern = Utils.getVibrationPatternForKey(patternKey);
@@ -154,7 +153,7 @@ public final class TimerKlaxon {
     // MediaPlayer
     private AsyncRingtonePlayer getAsyncRingtonePlayer() {
         if (mAsyncRingtonePlayer == null) {
-            mAsyncRingtonePlayer = new AsyncRingtonePlayer(DeskClockApplication.getAppContext());
+            mAsyncRingtonePlayer = new AsyncRingtonePlayer();
         }
 
         return mAsyncRingtonePlayer;
@@ -163,7 +162,7 @@ public final class TimerKlaxon {
     // ExoPlayer
     private RingtonePlayer getRingtonePlayer(@NonNull RingtonePlayer.Config config) {
         if (mRingtonePlayer == null) {
-            mRingtonePlayer = new RingtonePlayer(DeskClockApplication.getAppContext(), config);
+            mRingtonePlayer = new RingtonePlayer(config);
         }
 
         return mRingtonePlayer;

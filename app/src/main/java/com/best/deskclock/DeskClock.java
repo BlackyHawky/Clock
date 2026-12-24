@@ -311,13 +311,12 @@ public class DeskClock extends BaseActivity implements FabContainer {
         Intent intent = getIntent();
         if (intent != null) {
             if (intent.getBooleanExtra(EXTRA_UPDATE_WIDGETS, false)) {
-                WidgetUtils.updateAllWidgets(this);
+                WidgetUtils.updateAllWidgets();
                 intent.removeExtra(EXTRA_UPDATE_WIDGETS);
             }
 
             if (intent.getBooleanExtra(EXTRA_UPDATE_ALARM_NOTIFICATIONS, false)) {
-                NotificationUtils.updateAlarmNotifications(
-                    this, SettingsDAO.getLanguageCode(getPrefs()), SettingsDAO.getGlobalIntentId(getPrefs()));
+                NotificationUtils.updateAlarmNotifications(SettingsDAO.getGlobalIntentId(getPrefs()));
                 intent.removeExtra(EXTRA_UPDATE_ALARM_NOTIFICATIONS);
             }
         }
@@ -451,7 +450,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
             .setIcon(R.drawable.ic_settings)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
 
-        if (PermissionUtils.areEssentialPermissionsNotGranted(this)) {
+        if (PermissionUtils.areEssentialPermissionsNotGranted()) {
             final Drawable warningIcon = AppCompatResources.getDrawable(this, R.drawable.ic_error);
             if (warningIcon != null) {
                 DrawableCompat.setTint(warningIcon, ContextCompat.getColor(this, R.color.colorAlert));
@@ -549,11 +548,9 @@ public class DeskClock extends BaseActivity implements FabContainer {
             return;
         }
 
-        Context appContext = getApplicationContext();
-
         AppExecutors.getDiskIO().execute(() -> {
             LogUtils.i("Debug deployment: fixAlarmInstances called.");
-            AlarmStateManager.fixAlarmInstances(appContext, getPrefs());
+            AlarmStateManager.fixAlarmInstances(getPrefs());
         });
 
         AppExecutors.getMainThread().post(() -> {
@@ -699,7 +696,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
             v.setPadding(bars.left, bars.top, bars.right, 0);
 
-            int cutoutHeight = InsetsUtils.getBottomCutoutHeight(this);
+            int cutoutHeight = InsetsUtils.getBottomCutoutHeight();
             int bottomInset = Math.max(bars.bottom, cutoutHeight);
             mBinding.deskClockBottomMenu.setPadding(0, 0, 0, bottomInset);
 
@@ -1511,7 +1508,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
                             SettingsDAO.getAccentColor(prefs),
                             SettingsDAO.getNightAccentColor(prefs));
 
-                        CustomToast.show(DeskClock.this, style, mGeneralTypeface, getLanguageCode(), R.string.app_message_error);
+                        CustomToast.show(DeskClock.this, style, mGeneralTypeface, R.string.app_message_error);
                     }
                 });
             }

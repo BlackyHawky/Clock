@@ -95,7 +95,7 @@ public class AlarmTaskDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext())));
+        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
         final Bundle args = requireArguments();
         String taskName = args.getString(ARG_TASK_NAME);
         String taskUrl = args.getString(ARG_TASK_URL);

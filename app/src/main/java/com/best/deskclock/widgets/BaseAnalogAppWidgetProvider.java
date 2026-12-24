@@ -17,6 +17,7 @@ import android.widget.RemoteViews;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.utils.LogUtils;
@@ -36,13 +37,13 @@ public abstract class BaseAnalogAppWidgetProvider extends AppWidgetProvider {
 
     protected abstract int getWidgetViewId();
 
-    protected abstract Icon getDialIcon(@NonNull Context context, @NonNull SharedPreferences prefs);
+    protected abstract Icon getDialIcon(@NonNull SharedPreferences prefs);
 
-    protected abstract Icon getHourHandIcon(@NonNull Context context, @NonNull SharedPreferences prefs);
+    protected abstract Icon getHourHandIcon(@NonNull SharedPreferences prefs);
 
-    protected abstract Icon getMinuteHandIcon(@NonNull Context context, @NonNull SharedPreferences prefs);
+    protected abstract Icon getMinuteHandIcon(@NonNull SharedPreferences prefs);
 
-    protected abstract Icon getSecondHandIcon(@NonNull Context context, @NonNull SharedPreferences prefs);
+    protected abstract Icon getSecondHandIcon(@NonNull SharedPreferences prefs);
 
     protected abstract boolean isSecondHandDisplayed(@NonNull SharedPreferences prefs);
 
@@ -54,30 +55,29 @@ public abstract class BaseAnalogAppWidgetProvider extends AppWidgetProvider {
 
     protected abstract void applySecondHandColor(@NonNull Icon secondHandIcon, @NonNull SharedPreferences prefs);
 
-    protected void updateAnalogWidget(@NonNull Context context, @NonNull AppWidgetManager wm, int widgetId) {
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
-        RemoteViews views = relayoutWidget(context, prefs, wm, widgetId);
+    protected void updateAnalogWidget(@NonNull AppWidgetManager wm, int widgetId) {
+        SharedPreferences prefs = getDefaultSharedPreferences();
+        RemoteViews views = relayoutWidget(prefs, wm, widgetId);
         wm.updateAppWidget(widgetId, views);
     }
 
-    protected RemoteViews relayoutWidget(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull AppWidgetManager wm,
-                                         int widgetId) {
-
-        RemoteViews rv = new RemoteViews(context.getPackageName(), getLayoutId(prefs));
+    protected RemoteViews relayoutWidget(@NonNull SharedPreferences prefs, @NonNull AppWidgetManager wm, int widgetId) {
+        Context appContext = DeskClockApplication.getAppContext();
+        RemoteViews rv = new RemoteViews(appContext.getPackageName(), getLayoutId(prefs));
 
         // Tapping on the widget opens the app (if not on the lock screen).
         if (WidgetUtils.isWidgetClickable(wm, widgetId)) {
-            Intent openApp = new Intent(context, DeskClock.class);
-            PendingIntent pi = PendingIntent.getActivity(context, 0, openApp, PendingIntent.FLAG_IMMUTABLE);
+            Intent openApp = new Intent(appContext, DeskClock.class);
+            PendingIntent pi = PendingIntent.getActivity(appContext, 0, openApp, PendingIntent.FLAG_IMMUTABLE);
             rv.setOnClickPendingIntent(getWidgetViewId(), pi);
         }
 
         // Configure child views of the remote view for Android 12+.
         if (SdkUtils.isAtLeastAndroid12()) {
-            Icon dialIcon = getDialIcon(context, prefs);
-            Icon hourHandIcon = getHourHandIcon(context, prefs);
-            Icon minuteHandIcon = getMinuteHandIcon(context, prefs);
-            Icon secondHandIcon = getSecondHandIcon(context, prefs);
+            Icon dialIcon = getDialIcon(prefs);
+            Icon hourHandIcon = getHourHandIcon(prefs);
+            Icon minuteHandIcon = getMinuteHandIcon(prefs);
+            Icon secondHandIcon = getSecondHandIcon(prefs);
 
             rv.setIcon(getWidgetViewId(), "setDial", dialIcon);
             rv.setIcon(getWidgetViewId(), "setHourHand", hourHandIcon);
@@ -104,7 +104,7 @@ public abstract class BaseAnalogAppWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(@NonNull Context context, @NonNull AppWidgetManager wm, @NonNull int[] widgetIds) {
         for (int widgetId : widgetIds) {
-            updateAnalogWidget(context, wm, widgetId);
+            updateAnalogWidget(wm, widgetId);
         }
     }
 
@@ -121,7 +121,7 @@ public abstract class BaseAnalogAppWidgetProvider extends AppWidgetProvider {
 
         ComponentName provider = new ComponentName(context, getClass());
         int widgetCount = wm.getAppWidgetIds(provider).length;
-        int delta = WidgetDAO.updateWidgetCount(getDefaultSharedPreferences(context), getClass(), widgetCount);
+        int delta = WidgetDAO.updateWidgetCount(getDefaultSharedPreferences(), getClass(), widgetCount);
 
         WidgetUtils.updateWidgetCount(delta, R.string.category_analog_widget);
     }

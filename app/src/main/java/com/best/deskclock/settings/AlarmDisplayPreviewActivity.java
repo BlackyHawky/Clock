@@ -175,7 +175,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         getWindow().setBackgroundDrawable(new ColorDrawable(alarmBackgroundColor));
 
-        mMathMissionController = new AlarmMathMissionController(this, getGeneralBoldTypeface(), getDisplayMetrics(),
+        mMathMissionController = new AlarmMathMissionController(getGeneralBoldTypeface(), getDisplayMetrics(),
             SettingsDAO.isVibrationsEnabled(getPrefs()), new AlarmMathMissionController.Callback() {
             @Override
             public void onMissionResolved(int action) {
@@ -200,8 +200,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         }
 
         mIsFlashEnabled = getIntent().getBooleanExtra(
-            AlarmUtils.EXTRA_PREVIEW_FLASH, SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(getPrefs()))
-            && DeviceUtils.hasBackFlash(this);
+            AlarmUtils.EXTRA_PREVIEW_FLASH, SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(getPrefs())) && DeviceUtils.hasBackFlash();
 
         if (mIsFlashEnabled) {
             mCameraManager = getApplicationContext().getSystemService(CameraManager.class);
@@ -873,12 +872,12 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
                         String.format("%s (%s)", getString(R.string.label_default), getString(R.string.snooze_duration_none));
                 } else {
                     // "Default (X min)"
-                    String defaultTimeStr = AlarmUtils.getSnoozeText(this, mDefaultSnoozeMinutes, true);
+                    String defaultTimeStr = AlarmUtils.getSnoozeText(mDefaultSnoozeMinutes, true);
                     mSnoozeSelectorEntries[i] = String.format("%s (%s)", getString(R.string.label_default), defaultTimeStr);
                 }
             } else {
                 // "Snooze X min"
-                String timeStr = AlarmUtils.getSnoozeText(this, snoozeValue, true);
+                String timeStr = AlarmUtils.getSnoozeText(snoozeValue, true);
                 mSnoozeSelectorEntries[i] = getString(R.string.alarm_alert_snooze_text) + " " + timeStr;
             }
         }
@@ -1155,7 +1154,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         resetAnimations();
 
-        mMathMissionController.requestMissionAction(action, mathHardnessLevel, mMissionRandom);
+        mMathMissionController.requestMissionAction(this, action, mathHardnessLevel, mMissionRandom);
     }
 
     /**
@@ -1187,8 +1186,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
                 Utils.executeVibrations(mVibrator, new long[]{700, 200, 100, 500}, -1);
             }
 
-            finishWithActionMessage(R.string.alarm_alert_snoozed_text,
-                AlarmUtils.getSnoozeText(this, mCurrentSnoozeMinutes, false));
+            finishWithActionMessage(R.string.alarm_alert_snoozed_text, AlarmUtils.getSnoozeText(mCurrentSnoozeMinutes, false));
         }
     }
 

@@ -108,7 +108,7 @@ public class AppWidgetNextAlarmSettingsFragment extends BaseSettingsScreenFragme
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
         }
 
-        WidgetUtils.scheduleWidgetUpdate(requireContext(), NextAlarmAppWidgetProvider.class);
+        WidgetUtils.scheduleWidgetUpdate(NextAlarmAppWidgetProvider.class);
 
         blockSearchResetForAWhile();
 
@@ -198,7 +198,7 @@ public class AppWidgetNextAlarmSettingsFragment extends BaseSettingsScreenFragme
 
     private void updateNextAlarmWidget() {
         AppWidgetManager wm = AppWidgetManager.getInstance(requireContext());
-        NextAlarmAppWidgetProvider.updateAppWidget(requireContext(), wm, mAppWidgetId);
+        NextAlarmAppWidgetProvider.updateAppWidget(wm, mAppWidgetId);
 
         Intent result = new Intent();
         result.putExtra(EXTRA_APPWIDGET_ID, mAppWidgetId);

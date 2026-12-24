@@ -25,6 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.core.os.ParcelCompat;
 import androidx.loader.content.CursorLoader;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.Weekdays;
@@ -534,8 +535,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     }
 
     @NonNull
-    public static Intent createIntent(@NonNull Context context, @NonNull Class<?> cls, long alarmId) {
-        return new Intent(context, cls).setData(getContentUri(alarmId));
+    public static Intent createIntent(@NonNull Class<?> cls, long alarmId) {
+        return new Intent(DeskClockApplication.getAppContext(), cls).setData(getContentUri(alarmId));
     }
 
     @NonNull
@@ -613,13 +614,14 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     /**
      * Get alarm by id.
      *
-     * @param cr      provides access to the content model
      * @param alarmId for the desired alarm.
      * @return alarm if found, null otherwise
      */
     @Nullable
-    public static Alarm getAlarm(@NonNull ContentResolver cr, long alarmId) {
-        try (Cursor cursor = cr.query(getContentUri(alarmId), QUERY_COLUMNS, null, null, null)) {
+    public static Alarm getAlarm(long alarmId) {
+        try (Cursor cursor = DeskClockApplication.getAppContext().getContentResolver().query(
+            getContentUri(alarmId), QUERY_COLUMNS, null, null, null)) {
+
             if (cursor != null && cursor.moveToFirst()) {
                 return new Alarm(cursor);
             }
@@ -631,7 +633,6 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     /**
      * Get all alarms given conditions.
      *
-     * @param cr            provides access to the content model
      * @param selection     A filter declaring which rows to return, formatted as an
      *                      SQL WHERE clause (excluding the WHERE itself). Passing null will
      *                      return all rows for the given URI.
@@ -641,9 +642,11 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
      * @return list of alarms matching where clause or empty list if none found.
      */
     @NonNull
-    public static List<Alarm> getAlarms(@NonNull ContentResolver cr, @Nullable String selection, @NonNull String... selectionArgs) {
+    public static List<Alarm> getAlarms(@Nullable String selection, @NonNull String... selectionArgs) {
         final List<Alarm> result = new LinkedList<>();
-        try (Cursor cursor = cr.query(CONTENT_URI, QUERY_COLUMNS, selection, selectionArgs, null)) {
+        final ContentResolver contentResolver = DeskClockApplication.getAppContext().getContentResolver();
+
+        try (Cursor cursor = contentResolver.query(CONTENT_URI, QUERY_COLUMNS, selection, selectionArgs, null)) {
             if (cursor != null && cursor.moveToFirst()) {
                 do {
                     result.add(new Alarm(cursor));
@@ -658,15 +661,15 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
      * @return a list of enabled alarms.
      */
     @NonNull
-    public static List<Alarm> getEnabledAlarms(@NonNull Context context) {
+    public static List<Alarm> getEnabledAlarms() {
         final String selection = String.format("%s=?", Alarm.ENABLED);
         final String[] args = {"1"};
-        return getAlarms(context.getContentResolver(), selection, args);
+        return getAlarms(selection, args);
     }
 
-    public Alarm addAlarm(@NonNull ContentResolver contentResolver) {
+    public Alarm addAlarm() {
         ContentValues values = createContentValues();
-        Uri uri = contentResolver.insert(CONTENT_URI, values);
+        Uri uri = DeskClockApplication.getAppContext().getContentResolver().insert(CONTENT_URI, values);
 
         if (uri == null) {
             throw new IllegalStateException("Failed to insert alarm into ContentResolver");
@@ -680,8 +683,9 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
      * @return a set of labels for the synchronized alarms.
      */
     @NonNull
-    public static Set<String> getSyncedLabels(@NonNull ContentResolver resolver) {
+    public static Set<String> getSyncedLabels() {
         Set<String> labels = new HashSet<>();
+        ContentResolver resolver = DeskClockApplication.getAppContext().getContentResolver();
 
         try (Cursor cursor = resolver.query(ClockProvider.SYNCED_LABELS_URI, null, null, null, null)) {
             if (cursor != null) {
@@ -700,10 +704,11 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
      * Retrieves all categories as a Map (ID -> Name) while preserving the sort order (ASC).
      */
     @NonNull
-    public static LinkedHashMap<Long, String> getCategories(@NonNull ContentResolver cr) {
-        LinkedHashMap<Long, String> categories = new LinkedHashMap<>();
+    public static LinkedHashMap<Long, String> getCategories() {
+        final LinkedHashMap<Long, String> categories = new LinkedHashMap<>();
+        final ContentResolver contentResolver = DeskClockApplication.getAppContext().getContentResolver();
 
-        try (Cursor cursor = cr.query(
+        try (Cursor cursor = contentResolver.query(
             ClockContract.CategoryColumns.CONTENT_URI,
             new String[]{ClockContract.CategoryColumns._ID, ClockContract.CategoryColumns.NAME},
             null, null,
@@ -724,46 +729,46 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     /**
      * Deletes the category from the database.
      */
-    public static void deleteCategory(@NonNull ContentResolver cr, long categoryId) {
+    public static void deleteCategory(long categoryId) {
         Uri deleteUri = ContentUris.withAppendedId(ClockContract.CategoryColumns.CONTENT_URI, categoryId);
-        cr.delete(deleteUri, null, null);
+        DeskClockApplication.getAppContext().getContentResolver().delete(deleteUri, null, null);
     }
 
     /**
      * Retrieves all alarms belonging to a specific category.
      */
     @NonNull
-    public static List<Alarm> getAlarmsByCategory(@NonNull ContentResolver cr, long categoryId) {
+    public static List<Alarm> getAlarmsByCategory(long categoryId) {
         String selection = ClockContract.AlarmsColumns.CATEGORY_IDS + " LIKE ?";
         String[] selectionArgs = new String[]{"%," + categoryId + ",%"};
 
-        return getAlarms(cr, selection, selectionArgs);
+        return getAlarms(selection, selectionArgs);
     }
 
     /**
      * Updates category IDs for a specific alarm.
      */
-    public static void updateCategoryIds(@NonNull ContentResolver cr, long alarmId, long[] newCategoryIds) {
+    public static void updateCategoryIds(long alarmId, long[] newCategoryIds) {
         ContentValues values = new ContentValues();
         values.put(ClockContract.AlarmsColumns.CATEGORY_IDS, CategoryUtils.formatCategoryIds(newCategoryIds));
 
         Uri updateUri = ContentUris.withAppendedId(ClockContract.AlarmsColumns.CONTENT_URI, alarmId);
-        cr.update(updateUri, values, null, null);
+        DeskClockApplication.getAppContext().getContentResolver().update(updateUri, values, null, null);
     }
 
-    public void updateAlarm(@NonNull ContentResolver contentResolver) {
+    public void updateAlarm() {
         if (id == Alarm.INVALID_ID) {
             return;
         }
         ContentValues values = createContentValues();
-        contentResolver.update(getContentUri(id), values, null, null);
+        DeskClockApplication.getAppContext().getContentResolver().update(getContentUri(id), values, null, null);
     }
 
-    public static boolean deleteAlarm(@NonNull ContentResolver contentResolver, long alarmId) {
+    public static boolean deleteAlarm(long alarmId) {
         if (alarmId == INVALID_ID) {
             return false;
         }
-        int deletedRows = contentResolver.delete(getContentUri(alarmId), "", null);
+        int deletedRows = DeskClockApplication.getAppContext().getContentResolver().delete(getContentUri(alarmId), "", null);
         return deletedRows == 1;
     }
 
@@ -1123,7 +1128,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     /**
      * Returns the next alarm time for sorting purposes.
      */
-    public Calendar getSortableNextAlarmTime(@NonNull Context context, @Nullable AlarmInstance instance, @NonNull Calendar now) {
+    public Calendar getSortableNextAlarmTime(@Nullable AlarmInstance instance, @NonNull Calendar now) {
         Calendar alarmNow = Calendar.getInstance(getTimeZone());
         alarmNow.setTimeInMillis(now.getTimeInMillis());
 
@@ -1135,7 +1140,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             }
 
             // Rely on the timeout algorithm to determine if the past instance is still firing or is an obsolete ghost.
-            Calendar timeout = instance.getTimeout(context, false);
+            Calendar timeout = instance.getTimeout(false);
 
             if (timeout != null) {
                 // Return the instance time if the current time has not exceeded the timeout limit.

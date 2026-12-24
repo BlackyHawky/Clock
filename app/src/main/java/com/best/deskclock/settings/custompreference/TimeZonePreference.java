@@ -31,11 +31,10 @@ public class TimeZonePreference extends DialogPreference {
     public CharSequence getSummary() {
         String tzId = getTimeZone();
 
-        boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(getDefaultSharedPreferences(getContext()));
+        boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(getDefaultSharedPreferences());
         long currentTime = Utils.currentTimeMillis();
 
-        SettingsDAO.TimeZoneDescriptor descriptor = SettingsDAO.TimeZoneDescriptor.create(
-            getContext(), Utils.getLocaleFromContext(getContext()), tzId, currentTime, isFlagEnabled);
+        SettingsDAO.TimeZoneDescriptor descriptor = SettingsDAO.TimeZoneDescriptor.create(tzId, currentTime, isFlagEnabled);
 
         return descriptor.timeZoneName();
     }

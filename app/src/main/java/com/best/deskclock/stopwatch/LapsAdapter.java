@@ -80,7 +80,6 @@ public class LapsAdapter extends RecyclerView.Adapter<LapsAdapter.LapItemHolder>
     private final int mMaxLapColor;
 
     LapsAdapter(@NonNull Context context, @NonNull DataModel dataModel, @NonNull UiDataModel uiDataModel, @NonNull UiConfig.Fonts fonts) {
-
         mContext = context;
         mDataModel = dataModel;
         mUiDataModel = uiDataModel;

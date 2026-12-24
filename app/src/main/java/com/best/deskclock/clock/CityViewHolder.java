@@ -165,7 +165,7 @@ public class CityViewHolder extends RecyclerView.ViewHolder {
         final boolean displayDifference = hoursDifferent != 0 || displayMinutes;
 
         mBinding.worldClockCityContainer.hoursAhead.setVisibility(displayDifference ? VISIBLE : GONE);
-        final String timeString = createHoursDifferentString(mContext, displayMinutes, isAhead, hoursDifferent, minutesDifferent);
+        final String timeString = createHoursDifferentString(displayMinutes, isAhead, hoursDifferent, minutesDifferent);
         mBinding.worldClockCityContainer.hoursAhead.setText(displayDayOfWeek
             ? (mContext.getString(isAhead
             ? R.string.world_hours_tomorrow
@@ -222,7 +222,6 @@ public class CityViewHolder extends RecyclerView.ViewHolder {
     }
 
     /**
-     * @param context          to obtain strings.
      * @param displayMinutes   whether minutes should be included
      * @param isAhead          {@code true} if the time should be marked 'ahead', else 'behind'
      * @param hoursDifferent   the number of hours the time is ahead/behind
@@ -230,27 +229,27 @@ public class CityViewHolder extends RecyclerView.ViewHolder {
      * @return String describing the hours/minutes ahead or behind
      */
     @NonNull
-    public static String createHoursDifferentString(@NonNull Context context, boolean displayMinutes, boolean isAhead, int hoursDifferent,
-                                                    int minutesDifferent) {
-
+    private String createHoursDifferentString(boolean displayMinutes, boolean isAhead, int hoursDifferent, int minutesDifferent) {
         String timeString;
+
         if (displayMinutes && hoursDifferent != 0) {
             // Both minutes and hours
             final String hoursShortQuantityString = FormattedTextUtils.getNumberFormattedQuantityString(
-                context, R.plurals.hours_short, Math.abs(hoursDifferent));
+                R.plurals.hours_short, Math.abs(hoursDifferent));
             final String minsShortQuantityString = FormattedTextUtils.getNumberFormattedQuantityString(
-                context, R.plurals.minutes_short, Math.abs(minutesDifferent));
+                R.plurals.minutes_short, Math.abs(minutesDifferent));
             final @StringRes int stringType = isAhead ? R.string.world_hours_minutes_ahead : R.string.world_hours_minutes_behind;
-            timeString = context.getString(stringType, hoursShortQuantityString, minsShortQuantityString);
+            timeString = mContext.getString(stringType, hoursShortQuantityString, minsShortQuantityString);
         } else {
             // Minutes alone or hours alone
             final String hoursQuantityString = FormattedTextUtils.getNumberFormattedQuantityString(
-                context, R.plurals.hours, Math.abs(hoursDifferent));
+                R.plurals.hours, Math.abs(hoursDifferent));
             final String minutesQuantityString = FormattedTextUtils.getNumberFormattedQuantityString(
-                context, R.plurals.minutes, Math.abs(minutesDifferent));
+                R.plurals.minutes, Math.abs(minutesDifferent));
             final @StringRes int stringType = isAhead ? R.string.world_time_ahead : R.string.world_time_behind;
-            timeString = context.getString(stringType, displayMinutes ? minutesQuantityString : hoursQuantityString);
+            timeString = mContext.getString(stringType, displayMinutes ? minutesQuantityString : hoursQuantityString);
         }
+
         return timeString;
     }
 

@@ -8,6 +8,7 @@ package com.best.deskclock;
 
 import static com.best.deskclock.settings.PreferencesDefaultValues.DARK_THEME;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEBUG_LANGUAGE_CODE;
+import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_SYSTEM_LANGUAGE_CODE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.LIGHT_THEME;
 import static com.best.deskclock.settings.PreferencesDefaultValues.PURPLE_ACCENT_COLOR;
 import static com.best.deskclock.settings.PreferencesDefaultValues.RED_ACCENT_COLOR;
@@ -15,15 +16,18 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.SYSTEM_THEME;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ACCENT_COLOR;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_LANGUAGE_CODE;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 import androidx.preference.PreferenceManager;
 
 import com.best.deskclock.controller.Controller;
@@ -37,6 +41,7 @@ import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
 
 import java.io.File;
+import java.util.Locale;
 import java.util.Objects;
 
 public class DeskClockApplication extends Application implements Application.ActivityLifecycleCallbacks {
@@ -53,7 +58,7 @@ public class DeskClockApplication extends Application implements Application.Act
 
         sInstance = this;
 
-        SharedPreferences prefs = getDefaultSharedPreferences(this);
+        SharedPreferences prefs = getDefaultSharedPreferences();
 
         initDebugAndNightlyDefaults(prefs);
 
@@ -65,12 +70,12 @@ public class DeskClockApplication extends Application implements Application.Act
         UiDataModel.getUiDataModel().init(prefs);
 
         Controller controller = Controller.getController();
-        controller.init(this, prefs);
+        controller.init(prefs);
         controller.addEventTracker(new LogEventTracker());
         controller.updateShortcuts();
 
         if (SdkUtils.isAtLeastAndroid8()) {
-            NotificationUtils.updateNotificationChannels(this);
+            NotificationUtils.updateNotificationChannels();
         }
 
         registerActivityLifecycleCallbacks(this);
@@ -133,12 +138,69 @@ public class DeskClockApplication extends Application implements Application.Act
         return Objects.requireNonNull(sInstance, "DeskClockApplication not initialized");
     }
 
+    public static Context getProtectedStorageContext() {
+        return getAppContext().createDeviceProtectedStorageContext();
+    }
+
+    /**
+     * Creates and returns a {@link Context} configured with the user's preferred Locale.
+     *
+     * <p>If the user selected the system default language, the system Locale is used.
+     * Otherwise, a Locale is built from the stored custom language code.</p>
+     *
+     * @return A new Context whose configuration applies the selected Locale.
+     */
+    @SuppressLint("AppBundleLocaleChanges")
+    @NonNull
+    public static Context getLocalizedContext() {
+        final Context appContext = getAppContext();
+        final String languageCode = SettingsDAO.getLanguageCode(getDefaultSharedPreferences());
+
+        Locale locale = null;
+        LocaleListCompat appLocales = AppCompatDelegate.getApplicationLocales();
+
+        if (appLocales.isEmpty()) {
+            if (languageCode != null
+                && !DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode)
+                && !languageCode.isEmpty()) {
+                locale = Locale.forLanguageTag(languageCode);
+            }
+        } else {
+            locale = appLocales.get(0);
+        }
+
+        if (locale == null) {
+            return appContext;
+        }
+
+        // Normalize legacy JVM language codes to modern ISO standards
+        String langOnly = locale.getLanguage();
+        String normalizedLang = switch (langOnly) {
+            case "iw" -> "he";
+            case "in" -> "id";
+            case "ji" -> "yi";
+            default -> langOnly;
+        };
+
+        if (!normalizedLang.equals(langOnly)) {
+            locale = new Locale.Builder()
+                .setLocale(locale)
+                .setLanguage(normalizedLang)
+                .build();
+        }
+
+        Configuration config = new Configuration(appContext.getResources().getConfiguration());
+        config.setLocale(locale);
+
+        return appContext.createConfigurationContext(config);
+    }
+
     /**
      * Returns the default {@link SharedPreferences} instance from the underlying storage context.
      */
-    public static SharedPreferences getDefaultSharedPreferences(@NonNull Context context) {
-        final Context appContext = context.getApplicationContext();
-        final Context storageContext = appContext.createDeviceProtectedStorageContext();
+    public static SharedPreferences getDefaultSharedPreferences() {
+        final Context appContext = getAppContext();
+        final Context storageContext = getProtectedStorageContext();
 
         final String name = appContext.getPackageName() + "_preferences";
         final File prefs = new File(storageContext.getDataDir(), "shared_prefs/" + name + ".xml");

@@ -8,7 +8,13 @@ package com.best.deskclock.utils;
 
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 import static android.app.PendingIntent.FLAG_UPDATE_CURRENT;
-import static com.best.deskclock.settings.PreferencesDefaultValues.*;
+import static com.best.deskclock.settings.PreferencesDefaultValues.DEBUG_LANGUAGE_CODE;
+import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_SYSTEM_LANGUAGE_CODE;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VIBRATION_PATTERN_ESCALATING;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VIBRATION_PATTERN_HEARTBEAT;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VIBRATION_PATTERN_SOFT;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VIBRATION_PATTERN_STRONG;
+import static com.best.deskclock.settings.PreferencesDefaultValues.VIBRATION_PATTERN_TICK_TOCK;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -23,7 +29,6 @@ import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.text.Spanned;
-import android.text.format.DateUtils;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
@@ -49,6 +54,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.best.deskclock.BuildConfig;
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -153,12 +159,12 @@ public class Utils {
     /**
      * Convenience method to stop a service.
      *
-     * @param context The context required to stop the service.
      * @param cls     The class that handles the service shutdown.
      */
-    public static void stopService(@NonNull Context context, @NonNull Class<?> cls) {
-        Intent serviceIntent = new Intent(context, cls);
-        context.stopService(serviceIntent);
+    public static void stopService(@NonNull Class<?> cls) {
+        Context appContext = DeskClockApplication.getAppContext();
+        Intent serviceIntent = new Intent(appContext, cls);
+        appContext.stopService(serviceIntent);
     }
 
     /**
@@ -255,59 +261,6 @@ public class Utils {
     }
 
     /**
-     * Creates and returns a {@link Context} configured with the user's preferred Locale.
-     *
-     * <p>If the user selected the system default language, the system Locale is used.
-     * Otherwise, a Locale is built from the stored custom language code.</p>
-     *
-     * @param context       The base context used to read resources.
-     * @param languageCode  The custom language code to set the {@link Locale}.
-     * @return A new Context whose configuration applies the selected Locale.
-     */
-    @SuppressLint("AppBundleLocaleChanges")
-    public static Context getLocalizedContext(@NonNull Context context, @Nullable String languageCode) {
-        Locale locale = null;
-
-        LocaleListCompat appLocales = AppCompatDelegate.getApplicationLocales();
-
-        if (appLocales.isEmpty()) {
-            if (languageCode != null
-                && !DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode)
-                && !languageCode.isEmpty()) {
-                locale = Locale.forLanguageTag(languageCode);
-            }
-        } else {
-            locale = appLocales.get(0);
-        }
-
-        if (locale == null) {
-            return context;
-        }
-
-        // Normalize legacy JVM language codes to modern ISO standards
-        String langOnly = locale.getLanguage();
-        String normalizedLang = switch (langOnly) {
-            case "iw" -> "he";
-            case "in" -> "id";
-            case "ji" -> "yi";
-            default -> langOnly;
-        };
-
-        // Rebuild the Locale object only if the language code was mutated by the JVM
-        if (!normalizedLang.equals(langOnly)) {
-            locale = new Locale.Builder()
-                .setLocale(locale)
-                .setLanguage(normalizedLang)
-                .build();
-        }
-
-        Configuration config = new Configuration(context.getResources().getConfiguration());
-        config.setLocale(locale);
-
-        return context.createConfigurationContext(config);
-    }
-
-    /**
      * Retrieves the primary locale from the given context.
      *
      * @param context the context to retrieve the locale from.
@@ -362,28 +315,17 @@ public class Utils {
     }
 
     /**
-     * Returns a context that points to device-protected storage.
-     *
-     * @param context the base context
-     * @return a context suitable for accessing device-protected storage
-     */
-    public static Context getSafeStorageContext(@NonNull Context context) {
-        return context.createDeviceProtectedStorageContext();
-    }
-
-    /**
      * Set the vibration duration if the device is equipped with a vibrator and if vibration is enabled in the settings.
      *
-     * @param context             to define whether the device is equipped with a vibrator.
      * @param isVibrationsEnabled {@code true} if vibrations are enabled; {@code false} otherwise.
      * @param milliseconds        Hours to display (if any)
      */
-    public static void setVibrationTime(@NonNull Context context, boolean isVibrationsEnabled, long milliseconds) {
+    public static void setVibrationTime(boolean isVibrationsEnabled, long milliseconds) {
         if (!isVibrationsEnabled) {
             return;
         }
 
-        final Vibrator vibrator = context.getApplicationContext().getSystemService(Vibrator.class);
+        final Vibrator vibrator = DeskClockApplication.getAppContext().getSystemService(Vibrator.class);
 
         if (vibrator == null) {
             return;
@@ -531,7 +473,6 @@ public class Utils {
      */
     @NonNull
     public static AlertDialog displayKeepAndroidOpenDialog(@NonNull Context context, boolean isCancelable, @Nullable Runnable onOkClicked) {
-
         Spanned message = HtmlCompat.fromHtml(context.getString(R.string.keep_android_open_message_italic)
                 + context.getString(R.string.keep_android_open_message), HtmlCompat.FROM_HTML_MODE_LEGACY);
 
@@ -574,108 +515,6 @@ public class Utils {
         dialog.setCancelable(isCancelable);
 
         return dialog;
-    }
-
-    /**
-     * Builds the default label for a timer based on its duration.
-     *
-     * @param context the context to access resources.
-     * @param millis  the timer duration in milliseconds.
-     * @return the timer's default label.
-     */
-    @NonNull
-    @SuppressWarnings("SizeReplaceableByIsEmpty")
-    public static String buildDefaultTimerLabel(@NonNull Context context, long millis) {
-        long seconds = (millis / DateUtils.SECOND_IN_MILLIS) % 60;
-        long minutes = (millis / DateUtils.MINUTE_IN_MILLIS) % 60;
-        long hours = millis / DateUtils.HOUR_IN_MILLIS;
-
-        StringBuilder timeBuilder = new StringBuilder();
-
-        if (hours > 0) {
-            timeBuilder.append(hours).append(context.getString(R.string.hours_label));
-        }
-
-        if (minutes > 0) {
-            if (timeBuilder.length() > 0) {
-                timeBuilder.append(" ");
-            }
-
-            timeBuilder.append(minutes).append(context.getString(R.string.minutes_label));
-        }
-
-        if (seconds > 0) {
-            if (timeBuilder.length() > 0) {
-                timeBuilder.append(" ");
-            }
-
-            timeBuilder.append(seconds).append(context.getString(R.string.seconds_label));
-        }
-
-        if (timeBuilder.length() == 0) {
-            timeBuilder.append("0").append(context.getString(R.string.seconds_label));
-        }
-
-        return context.getString(R.string.timer_label_default, timeBuilder.toString());
-    }
-
-    /**
-     * Formats the auto-silence duration into a human-readable string.
-     * Handles special cases like "Never" or "End of ringtone", and formats the rest into minutes and/or seconds.
-     *
-     * @param context  The context used to retrieve string resources.
-     * @param duration The auto-silence duration in seconds, or a special constant (e.g., TIMEOUT_NEVER).
-     * @return A formatted string representing the auto-silence duration.
-     */
-    @NonNull
-    public static String formatAutoSilenceDurationText(@NonNull Context context, int duration) {
-        if (duration == TIMEOUT_NEVER) {
-            return context.getString(R.string.label_never);
-        }
-        if (duration == TIMEOUT_END_OF_RINGTONE) {
-            return context.getString(R.string.auto_silence_end_of_ringtone);
-        }
-
-        int m = duration / 60;
-        int s = duration % 60;
-        String secondsString = s + " " + context.getString(R.string.seconds_label);
-
-        if (m > 0 && s > 0) {
-            String minutesString = context.getResources().getQuantityString(R.plurals.minutes_short, m, m);
-            return String.format("%s %s", minutesString, secondsString);
-        } else if (m > 0) {
-            return context.getResources().getQuantityString(R.plurals.minutes_short, m, m);
-        } else {
-            return secondsString;
-        }
-    }
-
-    /**
-     * Formats the crescendo duration into a human-readable string.
-     * Handles the "Off" state, and formats the rest into minutes and/or seconds.
-     *
-     * @param context  The context used to retrieve string resources.
-     * @param duration The crescendo duration in seconds, or DEFAULT_VOLUME_CRESCENDO_DURATION for "Off".
-     * @return A formatted string representing the crescendo duration.
-     */
-    @NonNull
-    public static String formatCrescendoDurationText(@NonNull Context context, int duration) {
-        if (duration == DEFAULT_VOLUME_CRESCENDO_DURATION) {
-            return context.getString(R.string.label_off);
-        }
-
-        int m = duration / 60;
-        int s = duration % 60;
-        String secondsString = s + " " + context.getString(R.string.seconds_label);
-
-        if (m > 0 && s > 0) {
-            String minutesString = context.getResources().getQuantityString(R.plurals.minutes_short, m, m);
-            return String.format("%s %s", minutesString, secondsString);
-        } else if (m > 0) {
-            return context.getResources().getQuantityString(R.plurals.minutes_short, m, m);
-        } else {
-            return secondsString;
-        }
     }
 
     /**

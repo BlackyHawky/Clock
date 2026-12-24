@@ -30,12 +30,12 @@ public class AlarmActionRoutingActivity extends Activity {
 
         if (intent.getData() != null) {
             long instanceId = AlarmInstance.getId(intent.getData());
-            AlarmInstance instance = AlarmInstance.getInstance(getContentResolver(), instanceId);
+            AlarmInstance instance = AlarmInstance.getInstance(instanceId);
 
             if (instance != null) {
-                Alarm alarm = Alarm.getAlarm(getContentResolver(), instance.mAlarmId);
+                Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
                 if (alarm != null) {
-                    AlarmUtils.launchTask(this, alarm);
+                    AlarmUtils.launchTask(alarm);
                 }
             }
         }

@@ -98,7 +98,7 @@ public final class DataModel {
         Context appContext = DeskClockApplication.getAppContext();
 
         mNotificationModel = new NotificationModel();
-        mRingtoneModel = new RingtoneModel(appContext, prefs);
+        mRingtoneModel = new RingtoneModel(prefs);
         mCityModel = new CityModel(appContext, prefs);
         mAlarmModel = new AlarmModel(prefs, mRingtoneModel);
         mSilentSettingsModel = new SilentSettingsModel(appContext, mNotificationModel);
@@ -409,9 +409,9 @@ public final class DataModel {
         final Timer started = timer.start();
         mTimerModel.updateTimer(started);
         if (timer.getRemainingTime() <= 0) {
-            Context context = DeskClockApplication.getAppContext();
-            Intent intent = TimerService.createTimerExpiredIntent(context, started);
-            ContextCompat.startForegroundService(context, intent);
+            Intent intent = TimerService.createTimerExpiredIntent(started);
+
+            ContextCompat.startForegroundService(DeskClockApplication.getAppContext(), intent);
         }
     }
 
@@ -479,10 +479,9 @@ public final class DataModel {
         final Timer updatedTimer = timer.removeCustomTime();
 
         if (updatedTimer.isExpired() && !timer.isExpired()) {
-            Context context = DeskClockApplication.getAppContext();
-            Intent intent = TimerService.createTimerExpiredIntent(context, updatedTimer);
+            Intent intent = TimerService.createTimerExpiredIntent(updatedTimer);
 
-            ContextCompat.startForegroundService(context, intent);
+            ContextCompat.startForegroundService(DeskClockApplication.getAppContext(), intent);
         } else {
             mTimerModel.updateTimer(updatedTimer);
         }

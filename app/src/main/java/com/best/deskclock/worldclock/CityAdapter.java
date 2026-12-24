@@ -77,7 +77,6 @@ public class CityAdapter extends BaseAdapter implements View.OnClickListener, Co
      */
     private static final int VIEW_TYPE_CITY = 1;
 
-    private final Context mContext;
     private final DataModel mDataModel;
     private final CityAdapterProvider mProvider;
     private final UiConfig.Fonts mFonts;
@@ -130,7 +129,6 @@ public class CityAdapter extends BaseAdapter implements View.OnClickListener, Co
     public CityAdapter(@NonNull Context context, @NonNull DataModel dataModel, @NonNull UiConfig.Fonts fonts,
                        @NonNull UiConfig.TimeFormat timeFormat, boolean showFlags, boolean isRtl, @NonNull CityAdapterProvider provider) {
 
-        mContext = context;
         mDataModel = dataModel;
         mProvider = provider;
         mFonts = fonts;
@@ -271,14 +269,15 @@ public class CityAdapter extends BaseAdapter implements View.OnClickListener, Co
 
     @Override
     public void onCheckedChanged(@NonNull CompoundButton b, boolean checked) {
+        final Context context = b.getContext();
         final City city = (City) b.getTag();
 
         if (checked) {
             mUserSelectedCities.add(city);
-            ViewCompat.setStateDescription(b, mContext.getString(R.string.city_checked, city.getName()));
+            ViewCompat.setStateDescription(b, context.getString(R.string.city_checked, city.getName()));
         } else {
             mUserSelectedCities.remove(city);
-            ViewCompat.setStateDescription(b, mContext.getString(R.string.city_unchecked, city.getName()));
+            ViewCompat.setStateDescription(b, context.getString(R.string.city_unchecked, city.getName()));
 
             mProvider.onCityDeselected(city);
         }

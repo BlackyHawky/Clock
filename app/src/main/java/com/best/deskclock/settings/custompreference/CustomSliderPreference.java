@@ -79,7 +79,7 @@ public class CustomSliderPreference extends Preference {
     public CustomSliderPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        mPrefs = getDefaultSharedPreferences(context);
+        mPrefs = getDefaultSharedPreferences();
         mBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getGeneralFont(mPrefs));
     }
 
@@ -490,7 +490,7 @@ public class CustomSliderPreference extends Preference {
             && !isAlarmAnalogClockSizePreference()
             && !isDigitalClockFontSizePreference()) {
 
-            WidgetUtils.updateAllDigitalWidgets(getContext());
+            WidgetUtils.updateAllDigitalWidgets();
         }
     }
 
@@ -699,7 +699,7 @@ public class CustomSliderPreference extends Preference {
      */
     private void startRingtonePreviewForExternalAudioDevices() {
         if (!isExternalAudioDeviceVolumePreference()
-            || !RingtoneUtils.hasExternalAudioDeviceConnected(getContext(), SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs))) {
+            || !RingtoneUtils.hasExternalAudioDeviceConnected(SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs))) {
             return;
         }
 

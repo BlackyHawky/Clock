@@ -33,6 +33,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.DeviceUtils;
@@ -40,7 +41,6 @@ import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
-import com.best.deskclock.utils.Utils;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -105,8 +105,8 @@ public final class RingtoneModel {
 
     private boolean mIsCachePrimed = false;
 
-    public RingtoneModel(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        mContext = Utils.getSafeStorageContext(context.getApplicationContext());
+    public RingtoneModel(@NonNull SharedPreferences prefs) {
+        mContext = DeskClockApplication.getProtectedStorageContext();
 
         mPrefs = prefs;
 
@@ -131,7 +131,7 @@ public final class RingtoneModel {
 
     Uri customRingtoneToAdd(@NonNull Uri uri, @NonNull String title) {
         // If the new ringtone is already present in an existing ringtone, do nothing.
-        long size = FileUtils.getFileSize(mContext, uri);
+        long size = FileUtils.getFileSize(uri);
 
         Uri existingRingtone = customRingtoneAlreadyAdded(title, size);
         if (existingRingtone != null) {
@@ -200,7 +200,7 @@ public final class RingtoneModel {
             // Compare the name
             if (ringtoneName.equalsIgnoreCase(name)) {
                 // If the name is the same, try to compare the size
-                if (FileUtils.getFileSize(mContext, ringtoneUri) == size) {
+                if (FileUtils.getFileSize(ringtoneUri) == size) {
                     return ringtoneUri;
                 }
             }
@@ -263,8 +263,7 @@ public final class RingtoneModel {
         String defaultTitle = null;
 
         if (loadDefaultTitle) {
-            final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
-            final Context localizedContext = Utils.getLocalizedContext(mContext, languageCode);
+            final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
             final Ringtone defaultRingtone = RingtoneManager.getRingtone(localizedContext, RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI);
 
@@ -287,8 +286,7 @@ public final class RingtoneModel {
     String getRingtoneTitle(@NonNull Uri uri) {
         checkLocaleCache();
 
-        final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
-        final Context localizedContext = Utils.getLocalizedContext(mContext, languageCode);
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
         // Special case: no ringtone has a title of "random" or "random_custom.
         if (RANDOM_RINGTONE.equals(uri) || RANDOM_CUSTOM_RINGTONE.equals(uri)) {
@@ -354,7 +352,7 @@ public final class RingtoneModel {
             }
 
             // Cache the title using the resolved URI.
-            if (!TextUtils.isEmpty(resolvedTitle) && DeviceUtils.isUserUnlocked(mContext)) {
+            if (!TextUtils.isEmpty(resolvedTitle) && DeviceUtils.isUserUnlocked()) {
                 mRingtoneTitles.put(uri, resolvedTitle);
             }
         }

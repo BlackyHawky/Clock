@@ -32,6 +32,7 @@ import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
@@ -39,7 +40,6 @@ import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.SdkUtils;
-import com.best.deskclock.utils.Utils;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -103,16 +103,15 @@ public final class AlarmNotifications {
      * extra parameters are needed due to a race condition which exists in
      * {@link NotificationManager#getActiveNotifications()}.
      *
-     * @param context                Context from which to grab the NotificationManager
      * @param group                  The group key to query for notifications
      * @param canceledNotificationId The id of the just-canceled notification (-1 if none)
      * @param postedNotification     The notification that was just posted
      * @return The first active notification for the group
      */
-    private static Notification getFirstActiveNotification(@NonNull Context context, @NonNull String group, int canceledNotificationId,
+    private static Notification getFirstActiveNotification(@NonNull String group, int canceledNotificationId,
                                                            @Nullable Notification postedNotification) {
 
-        final NotificationManager nm = context.getApplicationContext().getSystemService(NotificationManager.class);
+        final NotificationManager nm = DeskClockApplication.getAppContext().getSystemService(NotificationManager.class);
         final StatusBarNotification[] notifications = nm.getActiveNotifications();
         Notification firstActiveNotification = postedNotification;
 
@@ -136,8 +135,8 @@ public final class AlarmNotifications {
     }
 
     @Nullable
-    private static Notification getActiveGroupSummaryNotification(@NonNull Context context, @NonNull String group) {
-        final NotificationManager nm = context.getApplicationContext().getSystemService(NotificationManager.class);
+    private static Notification getActiveGroupSummaryNotification(@NonNull String group) {
+        final NotificationManager nm = DeskClockApplication.getAppContext().getSystemService(NotificationManager.class);
         final StatusBarNotification[] notifications = nm.getActiveNotifications();
 
         for (StatusBarNotification statusBarNotification : notifications) {
@@ -150,30 +149,28 @@ public final class AlarmNotifications {
         return null;
     }
 
-    private static void updateUpcomingAlarmGroupNotification(@NonNull Context context, int canceledNotificationId,
-                                                             @Nullable Notification postedNotification) {
-
-        final NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-        final Notification firstUpcoming = getFirstActiveNotification(
-            context, UPCOMING_GROUP_KEY, canceledNotificationId, postedNotification);
+    private static void updateUpcomingAlarmGroupNotification(int canceledNotificationId, @Nullable Notification postedNotification) {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final NotificationManagerCompat nm = NotificationManagerCompat.from(appContext);
+        final Notification firstUpcoming = getFirstActiveNotification(UPCOMING_GROUP_KEY, canceledNotificationId, postedNotification);
 
         if (firstUpcoming == null) {
             nm.cancel(ALARM_GROUP_NOTIFICATION_ID);
             return;
         }
 
-        Notification summary = getActiveGroupSummaryNotification(context, UPCOMING_GROUP_KEY);
+        Notification summary = getActiveGroupSummaryNotification(UPCOMING_GROUP_KEY);
 
         if (summary == null || !Objects.equals(summary.contentIntent, firstUpcoming.contentIntent)) {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 // Always false, because notification activation is always checked when the application is started.
                 return;
             }
 
-            summary = new NotificationCompat.Builder(context, ALARM_UPCOMING_NOTIFICATION_CHANNEL_ID)
+            summary = new NotificationCompat.Builder(appContext, ALARM_UPCOMING_NOTIFICATION_CHANNEL_ID)
                 .setShowWhen(true)
                 .setContentIntent(firstUpcoming.contentIntent)
-                .setColor(ContextCompat.getColor(context, R.color.notificationColor))
+                .setColor(ContextCompat.getColor(appContext, R.color.notificationColor))
                 .setSmallIcon(R.drawable.ic_tab_alarm_static)
                 .setGroup(UPCOMING_GROUP_KEY)
                 .setGroupSummary(true)
@@ -187,30 +184,29 @@ public final class AlarmNotifications {
         }
     }
 
-    public static void updateMissedAlarmGroupNotification(@NonNull Context context, int canceledNotificationId,
-                                                          @Nullable Notification postedNotification) {
-
-        final NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-        final Notification firstMissed = getFirstActiveNotification(context, MISSED_GROUP_KEY,
-            canceledNotificationId, postedNotification);
+    public static void updateMissedAlarmGroupNotification(int canceledNotificationId, @Nullable Notification postedNotification) {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final NotificationManagerCompat nm = NotificationManagerCompat.from(appContext);
+        final Notification firstMissed = getFirstActiveNotification(MISSED_GROUP_KEY, canceledNotificationId, postedNotification);
 
         if (firstMissed == null) {
             nm.cancel(ALARM_GROUP_MISSED_NOTIFICATION_ID);
             return;
         }
 
-        Notification summary = getActiveGroupSummaryNotification(context, MISSED_GROUP_KEY);
+        Notification summary = getActiveGroupSummaryNotification(MISSED_GROUP_KEY);
 
         if (summary == null || !Objects.equals(summary.contentIntent, firstMissed.contentIntent)) {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
                 // Always false, because notification activation is always checked when the application is started.
                 return;
             }
 
-            summary = new NotificationCompat.Builder(context, ALARM_MISSED_NOTIFICATION_CHANNEL_ID)
+            summary = new NotificationCompat.Builder(appContext, ALARM_MISSED_NOTIFICATION_CHANNEL_ID)
                 .setShowWhen(true)
                 .setContentIntent(firstMissed.contentIntent)
-                .setColor(ContextCompat.getColor(context, R.color.colorAlert))
+                .setColor(ContextCompat.getColor(appContext, R.color.colorAlert))
                 .setSmallIcon(R.drawable.ic_tab_alarm_static)
                 .setGroup(MISSED_GROUP_KEY)
                 .setGroupSummary(true)
@@ -226,19 +222,19 @@ public final class AlarmNotifications {
         }
     }
 
-    public static synchronized void showUpcomingNotification(@NonNull Context context, @NonNull AlarmInstance instance,
-                                                             @NonNull String languageCode, int globalIntentId) {
+    public static synchronized void showUpcomingNotification(@NonNull AlarmInstance instance, int globalIntentId) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             // Always false, because notification activation is always checked when the application is started.
             return;
         }
 
         LogUtils.v("Displaying upcoming alarm notification for alarm instance: " + instance.mId);
 
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
-        final Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        final Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
 
         if (alarm == null) {
             LogUtils.wtf("Failed to retrieve alarm with ID: %d", instance.mAlarmId);
@@ -256,16 +252,16 @@ public final class AlarmNotifications {
             : R.string.alarm_alert_dismiss_text);
 
         // Setup content action if instance is owned by alarm
-        Intent viewAlarmIntent = createViewAlarmIntent(context, instance);
-        PendingIntent contentIntent = PendingIntent.getActivity(context, id, viewAlarmIntent,
+        Intent viewAlarmIntent = createViewAlarmIntent(instance);
+        PendingIntent contentIntent = PendingIntent.getActivity(appContext, id, viewAlarmIntent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, ALARM_UPCOMING_NOTIFICATION_CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, ALARM_UPCOMING_NOTIFICATION_CHANNEL_ID)
             .setShowWhen(false)
             .setContentTitle(contentTitle)
-            .setContentText(NotificationUtils.getNotificationAlarmText(localizedContext, instance, languageCode, false))
+            .setContentText(NotificationUtils.getNotificationAlarmText(instance, false))
             .setContentIntent(contentIntent)
-            .setColor(ContextCompat.getColor(context, R.color.notificationColor))
+            .setColor(ContextCompat.getColor(appContext, R.color.notificationColor))
             .setSmallIcon(R.drawable.ic_tab_alarm_static)
             .setSortKey(createSortKey(instance))
             .setDefaults(0) // No sound on Android 7
@@ -278,33 +274,33 @@ public final class AlarmNotifications {
 
         // Setup up dismiss action
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
-            context, instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.PREDISMISSED_STATE, globalIntentId);
+            instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.PREDISMISSED_STATE, globalIntentId);
         dismissIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
 
         builder.addAction(R.drawable.ic_alarm_off, dismissActionTitle, PendingIntent.getBroadcast(
-            context, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            appContext, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+        NotificationManagerCompat nm = NotificationManagerCompat.from(appContext);
         final Notification notification = builder.build();
 
         nm.notify(id, notification);
 
-        updateUpcomingAlarmGroupNotification(context, -1, notification);
+        updateUpcomingAlarmGroupNotification(-1, notification);
     }
 
-    public static synchronized void showSnoozeNotification(@NonNull Context context, @NonNull AlarmInstance instance,
-                                                           @NonNull String languageCode, int globalIntentId) {
+    public static synchronized void showSnoozeNotification(@NonNull AlarmInstance instance, int globalIntentId) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             // Always false, because notification activation is always checked when the application is started.
             return;
         }
 
         LogUtils.v("Displaying snoozed notification for alarm instance: " + instance.mId);
 
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
-        final Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        final Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
 
         if (alarm == null) {
             LogUtils.wtf("Failed to retrieve alarm with ID: %d", instance.mAlarmId);
@@ -318,25 +314,25 @@ public final class AlarmNotifications {
         final int id = instance.hashCode();
 
         // Setup content action if instance is owned by alarm
-        Intent viewAlarmIntent = createViewAlarmIntent(context, instance);
-        PendingIntent contentIntent = PendingIntent.getActivity(context, id, viewAlarmIntent,
+        Intent viewAlarmIntent = createViewAlarmIntent(instance);
+        PendingIntent contentIntent = PendingIntent.getActivity(appContext, id, viewAlarmIntent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Setup up dismiss action
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
-            context, instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.DISMISSED_STATE, globalIntentId);
-        dismissIntent.setClass(context, AlarmActionRoutingActivity.class);
+            instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.DISMISSED_STATE, globalIntentId);
+        dismissIntent.setClass(appContext, AlarmActionRoutingActivity.class);
 
         PendingIntent dismissPendingIntent = PendingIntent.getActivity(
-            context, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            appContext, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, ALARM_SNOOZE_NOTIFICATION_CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, ALARM_SNOOZE_NOTIFICATION_CHANNEL_ID)
             .setShowWhen(false)
             .setContentTitle(instance.getLabelOrDefault(localizedContext))
             .setContentText(localizedContext.getString(R.string.alarm_alert_snooze_until,
-                NotificationUtils.getNotificationAlarmText(localizedContext, instance, languageCode, true)))
+                NotificationUtils.getNotificationAlarmText(instance, true)))
             .setContentIntent(contentIntent)
-            .setColor(ContextCompat.getColor(context, R.color.notificationColor))
+            .setColor(ContextCompat.getColor(appContext, R.color.notificationColor))
             .setSmallIcon(R.drawable.ic_snooze)
             .setSortKey(createSortKey(instance))
             .setDefaults(0) // No sound on Android 7
@@ -348,50 +344,50 @@ public final class AlarmNotifications {
 
         builder.addAction(R.drawable.ic_alarm_off, dismissActionTitle, dismissPendingIntent);
 
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+        NotificationManagerCompat nm = NotificationManagerCompat.from(appContext);
         final Notification notification = builder.build();
 
         nm.notify(id, notification);
 
-        updateUpcomingAlarmGroupNotification(context, -1, notification);
+        updateUpcomingAlarmGroupNotification(-1, notification);
     }
 
     @SuppressLint("LaunchActivityFromNotification")
-    static synchronized void showMissedNotification(@NonNull Context context, @NonNull AlarmInstance instance,
-                                                    @NonNull String languageCode) {
+    static synchronized void showMissedNotification(@NonNull AlarmInstance instance) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             // Always false, because notification activation is always checked when the application is started.
             return;
         }
 
         LogUtils.v("Displaying missed notification for alarm instance: " + instance.mId);
 
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
         String label = instance.mLabel;
-        String alarmTime = AlarmUtils.getFormattedTime(localizedContext, instance.getAlarmTime());
+        String alarmTime = AlarmUtils.getFormattedTime(instance.getAlarmTime());
         final int id = instance.hashCode();
 
         // Setup dismiss intent
-        Intent dismissIntent = new Intent(context, AlarmStateManager.class)
+        Intent dismissIntent = new Intent(appContext, AlarmStateManager.class)
             .setAction(AlarmStateManager.ACTION_DISMISS_MISSED_ALARM)
             .putExtra(EXTRA_NOTIFICATION_ID, id)
             .putExtra(EXTRA_MISSED_ALARM_INSTANCE_ID, instance.mId)
             .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
 
         PendingIntent deleteIntent = PendingIntent.getBroadcast(
-            context, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            appContext, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Setup content intent
-        Intent viewAlarmIntent = createViewAlarmIntent(context, instance);
+        Intent viewAlarmIntent = createViewAlarmIntent(instance);
         viewAlarmIntent.putExtra(EXTRA_MISSED_ALARM_NOTIFICATION, true);
         viewAlarmIntent.putExtra(EXTRA_NOTIFICATION_ID, id);
         viewAlarmIntent.putExtra(EXTRA_MISSED_ALARM_INSTANCE_ID, instance.mId);
         PendingIntent contentIntent = PendingIntent.getActivity(
-            context, id, viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            appContext, id, viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, ALARM_MISSED_NOTIFICATION_CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, ALARM_MISSED_NOTIFICATION_CHANNEL_ID)
             .setShowWhen(false)
             .setContentTitle(localizedContext.getString(R.string.alarm_missed_title))
             .setContentText(label.isEmpty()
@@ -399,7 +395,7 @@ public final class AlarmNotifications {
                 : localizedContext.getString(R.string.alarm_missed_text, alarmTime, label))
             .setContentIntent(contentIntent)
             .setDeleteIntent(deleteIntent)
-            .setColor(ContextCompat.getColor(context, R.color.colorAlert))
+            .setColor(ContextCompat.getColor(appContext, R.color.colorAlert))
             .setSortKey(createSortKey(instance))
             .setSmallIcon(R.drawable.ic_alarm_miss)
             .setDefaults(NotificationCompat.DEFAULT_ALL) // Sound + Vibrate on Android 7
@@ -410,38 +406,75 @@ public final class AlarmNotifications {
             .setAutoCancel(true)
             .setGroup(MISSED_GROUP_KEY);
 
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+        NotificationManagerCompat nm = NotificationManagerCompat.from(appContext);
 
         final Notification notification = builder.build();
 
         nm.notify(id, notification);
-        updateMissedAlarmGroupNotification(context, -1, notification);
+        updateMissedAlarmGroupNotification(-1, notification);
     }
 
     /**
      * @return the intent that opens AlarmActivity in full screen for the given alarm instance.
      */
-    static Intent createFullScreenIntent(@NonNull Context context, @NonNull AlarmInstance instance) {
-        Intent fullScreenIntent = AlarmInstance.createIntent(context, AlarmActivity.class, instance.mId);
+    static Intent createFullScreenIntent(@NonNull AlarmInstance instance) {
+        Intent fullScreenIntent = AlarmInstance.createIntent(AlarmActivity.class, instance.mId);
         // Set action, so we can be different from content pending intent
         fullScreenIntent.setAction(ACTION_FULLSCREEN_ACTIVITY);
         fullScreenIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         return fullScreenIntent;
     }
 
-    @SuppressLint("FullScreenIntentPolicy")
-    static synchronized void showAlarmNotification(@NonNull Context context, @NonNull AlarmInstance instance,
-                                                   @NonNull String languageCode, int globalIntentId) {
+    static synchronized void showAlarmNotification(@NonNull AlarmInstance instance, int globalIntentId) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
+        if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            // Always false, because notification activation is always checked when the application is started.
+            return;
+        }
+
+        Notification notification = buildAlarmNotification(instance, globalIntentId);
+
+        if (notification == null) {
+            return;
+        }
+
+        NotificationManagerCompat.from(appContext).notify(ALARM_FIRING_NOTIFICATION_ID, notification);
+
+        clearNotification(instance);
+    }
+
+    static synchronized void showAlarmNotification(@NonNull Service service, @NonNull AlarmInstance instance, int globalIntentId) {
         LogUtils.v("Displaying alarm notification for alarm instance: " + instance.mId);
 
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+        Notification notification = buildAlarmNotification(instance, globalIntentId);
 
-        final Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        if (notification == null) {
+            return;
+        }
+
+        int foregroundServiceType = 0;
+
+        if (SdkUtils.isAtLeastAndroid14()) {
+            foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED;
+        }
+
+        ServiceCompat.startForeground(service, ALARM_FIRING_NOTIFICATION_ID, notification, foregroundServiceType);
+
+        clearNotification(instance);
+    }
+
+    @SuppressLint("FullScreenIntentPolicy")
+    @Nullable
+    private static Notification buildAlarmNotification(@NonNull AlarmInstance instance, int globalIntentId) {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
+
+        final Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
 
         if (alarm == null) {
             LogUtils.wtf("Failed to retrieve alarm with ID: %d", instance.mAlarmId);
-            return;
+            return null;
         }
 
         String dismissActionTitle = localizedContext.getString(alarm.isDeleteAfterUse()
@@ -449,34 +482,34 @@ public final class AlarmNotifications {
             : R.string.alarm_alert_dismiss_text);
 
         // Setup Content Action
-        Intent viewAlarmIntent = AlarmInstance.createIntent(context, AlarmActivity.class, instance.mId);
-        PendingIntent contentIntent = PendingIntent.getActivity(context, ALARM_FIRING_NOTIFICATION_ID,
+        Intent viewAlarmIntent = AlarmInstance.createIntent(AlarmActivity.class, instance.mId);
+        PendingIntent contentIntent = PendingIntent.getActivity(appContext, ALARM_FIRING_NOTIFICATION_ID,
             viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Setup up dismiss action
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
-            context, instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.DISMISSED_STATE, globalIntentId);
+            instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.DISMISSED_STATE, globalIntentId);
         dismissIntent.putExtra(AlarmStateManager.FROM_NOTIFICATION_EXTRA, true);
-        dismissIntent.setClass(context, AlarmActionRoutingActivity.class);
+        dismissIntent.setClass(appContext, AlarmActionRoutingActivity.class);
 
-        PendingIntent dismissPendingIntent = PendingIntent.getActivity(context,
+        PendingIntent dismissPendingIntent = PendingIntent.getActivity(appContext,
             ALARM_FIRING_NOTIFICATION_ID, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Setup delete intent (swipe on Android 14+: direct broadcast to AlarmStateManager, never blocked in the background)
         Intent deleteIntent = AlarmStateManager.createStateChangeIntent(
-            context, instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.DISMISSED_STATE, globalIntentId);
+            instance, AlarmStateManager.ALARM_DISMISS_TAG, AlarmInstance.DISMISSED_STATE, globalIntentId);
         deleteIntent.putExtra(AlarmStateManager.FROM_NOTIFICATION_EXTRA, true);
         deleteIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
 
-        PendingIntent deletePendingIntent = PendingIntent.getBroadcast(context,
+        PendingIntent deletePendingIntent = PendingIntent.getBroadcast(appContext,
             ALARM_FIRING_NOTIFICATION_ID, deleteIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder notification = new NotificationCompat.Builder(context, FIRING_NOTIFICATION_CHANNEL_ID)
+        NotificationCompat.Builder notification = new NotificationCompat.Builder(appContext, FIRING_NOTIFICATION_CHANNEL_ID)
             .setContentTitle(instance.getLabelOrDefault(localizedContext))
-            .setContentText(AlarmUtils.getFormattedTime(localizedContext, instance.getAlarmTime()))
+            .setContentText(AlarmUtils.getFormattedTime(instance.getAlarmTime()))
             .setContentIntent(contentIntent)
             .setDeleteIntent(deletePendingIntent)
-            .setColor(ContextCompat.getColor(context, R.color.notificationColor))
+            .setColor(ContextCompat.getColor(appContext, R.color.notificationColor))
             .setSmallIcon(R.drawable.ic_tab_alarm_static)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -490,11 +523,11 @@ public final class AlarmNotifications {
         // or if "Enable alarm snooze actions" is enabled in the alarm editing panel.
         if (instance.mSnoozeDuration != ALARM_SNOOZE_DURATION_DISABLED) {
             Intent snoozeIntent = AlarmStateManager.createStateChangeIntent(
-                context, instance, AlarmStateManager.ALARM_SNOOZE_TAG, AlarmInstance.SNOOZE_STATE, globalIntentId);
+                instance, AlarmStateManager.ALARM_SNOOZE_TAG, AlarmInstance.SNOOZE_STATE, globalIntentId);
             snoozeIntent.putExtra(AlarmStateManager.FROM_NOTIFICATION_EXTRA, true);
             snoozeIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
 
-            PendingIntent snoozePendingIntent = PendingIntent.getBroadcast(context,
+            PendingIntent snoozePendingIntent = PendingIntent.getBroadcast(appContext,
                 ALARM_FIRING_NOTIFICATION_ID, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             notification.addAction(R.drawable.ic_snooze, localizedContext.getString(R.string.alarm_alert_snooze_text), snoozePendingIntent);
@@ -503,62 +536,39 @@ public final class AlarmNotifications {
         notification.addAction(R.drawable.ic_alarm_off, dismissActionTitle, dismissPendingIntent);
 
         // Setup fullscreen intent
-        Intent fullScreenIntent = createFullScreenIntent(context, instance);
-        notification.setFullScreenIntent(PendingIntent.getActivity(context, ALARM_FIRING_NOTIFICATION_ID, fullScreenIntent,
+        Intent fullScreenIntent = createFullScreenIntent(instance);
+        notification.setFullScreenIntent(PendingIntent.getActivity(appContext, ALARM_FIRING_NOTIFICATION_ID, fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
 
-        clearNotification(context, instance);
-
-        final Notification builtNotification = notification.build();
-
-        if (context instanceof Service) {
-            int foregroundServiceType = 0;
-
-            if (SdkUtils.isAtLeastAndroid14()) {
-                foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED;
-            }
-
-            ServiceCompat.startForeground((Service) context, ALARM_FIRING_NOTIFICATION_ID, builtNotification, foregroundServiceType);
-        } else {
-            NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                // Always false, because notification activation is always checked when the application is started.
-                return;
-            }
-
-            nm.notify(ALARM_FIRING_NOTIFICATION_ID, builtNotification);
-        }
+        return notification.build();
     }
 
-    public static synchronized void clearNotification(@NonNull Context context, @NonNull AlarmInstance instance) {
+    public static synchronized void clearNotification(@NonNull AlarmInstance instance) {
         LogUtils.v("Clearing notifications for alarm instance: " + instance.mId);
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+        NotificationManagerCompat nm = NotificationManagerCompat.from(DeskClockApplication.getAppContext());
         final int id = instance.hashCode();
         nm.cancel(id);
-        updateUpcomingAlarmGroupNotification(context, id, null);
-        updateMissedAlarmGroupNotification(context, id, null);
+        updateUpcomingAlarmGroupNotification(id, null);
+        updateMissedAlarmGroupNotification(id, null);
     }
 
     /**
      * Updates the notification for an existing alarm.
      */
-    public static void updateNotification(@NonNull Context context, @NonNull AlarmInstance instance, @NonNull String languageCode,
-                                          int globalIntentId) {
-
+    public static void updateNotification(@NonNull AlarmInstance instance, int globalIntentId) {
         switch (instance.mAlarmState) {
-            case AlarmInstance.NOTIFICATION_STATE -> showUpcomingNotification(context, instance, languageCode, globalIntentId);
-            case AlarmInstance.FIRED_STATE -> showAlarmNotification(context, instance, languageCode, globalIntentId);
-            case AlarmInstance.SNOOZE_STATE -> showSnoozeNotification(context, instance, languageCode, globalIntentId);
-            case AlarmInstance.MISSED_STATE -> showMissedNotification(context, instance, languageCode);
+            case AlarmInstance.NOTIFICATION_STATE -> showUpcomingNotification(instance, globalIntentId);
+            case AlarmInstance.FIRED_STATE -> showAlarmNotification(instance, globalIntentId);
+            case AlarmInstance.SNOOZE_STATE -> showSnoozeNotification(instance, globalIntentId);
+            case AlarmInstance.MISSED_STATE -> showMissedNotification(instance);
             default -> LogUtils.d("No notification to update");
         }
     }
 
     @NonNull
-    public static Intent createViewAlarmIntent(@NonNull Context context, @NonNull AlarmInstance instance) {
+    public static Intent createViewAlarmIntent(@NonNull AlarmInstance instance) {
         final long alarmId = instance.mAlarmId == null ? Alarm.INVALID_ID : instance.mAlarmId;
-        return Alarm.createIntent(context, DeskClock.class, alarmId)
+        return Alarm.createIntent(DeskClock.class, alarmId)
             .putExtra(AlarmFragment.SCROLL_TO_ALARM_INTENT_EXTRA, alarmId)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }

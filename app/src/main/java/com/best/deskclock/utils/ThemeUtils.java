@@ -16,7 +16,6 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -57,8 +56,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
-import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uidata.UiConfig;
 import com.google.android.material.color.MaterialColors;
@@ -152,8 +151,8 @@ public class ThemeUtils {
     /**
      * @return {@code true} if the system animations are disabled. {@code false} otherwise.
      */
-    public static boolean areSystemAnimationsDisabled(@NonNull Context context) {
-        return android.provider.Settings.Global.getFloat(context.getContentResolver(),
+    public static boolean areSystemAnimationsDisabled() {
+        return android.provider.Settings.Global.getFloat(DeskClockApplication.getAppContext().getContentResolver(),
             android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
     }
 
@@ -825,30 +824,6 @@ public class ThemeUtils {
 
         recyclerView.setClipToPadding(false);
         recyclerView.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
-    }
-
-    /**
-     * Calculates the total clearance space in pixels required to safely bypass the
-     * Floating Action Button (FAB) without overlap.
-     *
-     * <p>This calculation accounts for the largest configured FAB size, the FAB's native
-     * margin from the screen edge, and a standard visual spacing gap.</p>
-     *
-     * @param prefs          The SharedPreferences used to retrieve the configured FAB sizes.
-     * @param displayMetrics The display metrics containing screen size and density.
-     * @return The total required clearance margin in pixels.
-     */
-    public static int getFabClearanceMarginPx(@NonNull SharedPreferences prefs, @NonNull DisplayMetrics displayMetrics) {
-        int centralFabSize = SettingsDAO.getCentralFabSize(prefs);
-        int sideFabSize = SettingsDAO.getSideFabSize(prefs);
-        int maxFabSizeDp = Math.max(centralFabSize, sideFabSize);
-
-        int fabSizePx = (int) dpToPx(maxFabSizeDp, displayMetrics);
-        int distanceToFabPx = (int) dpToPx(10, displayMetrics);
-        // Identical to the marginBottom of the FAB in the DeskClock.xml layout
-        int fabScreenMarginPx = (int) dpToPx(10, displayMetrics);
-
-        return fabSizePx + fabScreenMarginPx + distanceToFabPx;
     }
 
     /**

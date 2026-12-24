@@ -22,7 +22,6 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_SHOW_LOCKSCREEN_PE
 
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -190,7 +189,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                     showForegroundServiceDialog();
                     return false;
                 } else {
-                    Utils.stopService(requireContext(), KeepAliveService.class);
+                    Utils.stopService(KeepAliveService.class);
                 }
             }
 
@@ -199,11 +198,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
 
         @Override
         public boolean onPreferenceClick(@NonNull Preference pref) {
-            final Context context = getActivity();
-            if (context == null) {
-                return false;
-            }
-
             switch (pref.getKey()) {
                 case KEY_IGNORE_BATTERY_OPTIMIZATIONS -> launchIgnoreBatteryOptimizationsSettings();
                 case KEY_NOTIFICATION_PERMISSION -> grantOrRevokeNotificationsPermission();
@@ -281,7 +275,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                 new Intent().setAction(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).setData(
                     Uri.fromParts("package", requireContext().getPackageName(), null));
 
-            if (PermissionUtils.isIgnoringBatteryOptimizations(requireContext())) {
+            if (PermissionUtils.isIgnoringBatteryOptimizations()) {
                 displayRevocationDialog(KEY_IGNORE_BATTERY_OPTIMIZATIONS, getIgnoreBatteryOptimizationsIntentRevoke());
             } else {
                 startActivity(intentGrant);
@@ -296,7 +290,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
          * Grant or revoke Notifications permission.
          */
         private void grantOrRevokeNotificationsPermission() {
-            if (PermissionUtils.areNotificationsEnabled(requireContext())) {
+            if (PermissionUtils.areNotificationsEnabled()) {
                 displayRevocationDialog(KEY_NOTIFICATION_PERMISSION, getNotificationSettingsIntent());
             } else if (shouldShowRequestPermissionRationale(POST_NOTIFICATIONS)) {
                 showNotificationRationaleDialog();
@@ -344,7 +338,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
          * Grant or revoke Full Screen Notifications permission.
          */
         private void grantOrRevokeFullScreenNotificationsPermission() {
-            if (!PermissionUtils.areFullScreenNotificationsEnabled(requireContext())) {
+            if (!PermissionUtils.areFullScreenNotificationsEnabled()) {
                 startActivity(getFullScreenNotificationsIntent());
             } else {
                 displayRevocationDialog(KEY_FULL_SCREEN_NOTIFICATION_PERMISSION, getFullScreenNotificationsIntent());
@@ -387,7 +381,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
          * Grant or revoke "Do Not Disturb" permission.
          */
         private void grantOrRevokeDNDPermission() {
-            if (PermissionUtils.isDNDPermissionEnabled(requireContext())) {
+            if (PermissionUtils.isDNDPermissionEnabled()) {
                 displayRevocationDialog(KEY_DND_PERMISSION, getDNDSettingsIntent());
             } else {
                 startActivity(getDNDSettingsIntent());
@@ -402,7 +396,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
          * Grant or revoke "Display over other apps" permission, used to show alarms on the cover screen.
          */
         private void grantOrRevokeCoverScreenPermission() {
-            if (PermissionUtils.canDrawOverlays(requireContext())) {
+            if (PermissionUtils.canDrawOverlays()) {
                 displayRevocationDialog(KEY_COVER_SCREEN_PERMISSION, getOverlaySettingsIntent());
             } else {
                 startActivity(getOverlaySettingsIntent());
@@ -425,7 +419,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                 return;
             }
 
-            if (CoverScreenAlarmLauncher.hasBuiltInSecondDisplay(requireContext())) {
+            if (CoverScreenAlarmLauncher.hasBuiltInSecondDisplay()) {
                 displayRevocationDialog(KEY_MOTOROLA_COVER_SCREEN_ACCESS, intent);
             } else {
                 startActivity(intent);
@@ -434,7 +428,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
 
         @Nullable
         private Intent getMotorolaCoverScreenAccessIntent() {
-            final Intent intent = CoverScreenAlarmLauncher.getMotorolaCoverScreenAccessIntent(requireContext());
+            final Intent intent = CoverScreenAlarmLauncher.getMotorolaCoverScreenAccessIntent();
             return intent == null ? null : intent.addFlags(FLAG_ACTIVITY_NEW_TASK);
         }
 
@@ -448,10 +442,9 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                 return false;
             }
 
-            final Context context = requireContext();
-            return PermissionUtils.canDrawOverlays(context)
-                || context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
-                || CoverScreenAlarmLauncher.hasBuiltInSecondDisplay(context);
+            return PermissionUtils.canDrawOverlays()
+                || requireContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
+                || CoverScreenAlarmLauncher.hasBuiltInSecondDisplay();
         }
 
         /**
@@ -485,7 +478,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
          * Checks the current permission status and saves the result to SharedPreferences.
          */
         private void updateEssentialPermissionsPref() {
-            boolean granted = !PermissionUtils.areEssentialPermissionsNotGranted(requireContext());
+            boolean granted = !PermissionUtils.areEssentialPermissionsNotGranted();
             getPrefs().edit().putBoolean(KEY_ESSENTIAL_PERMISSIONS_GRANTED, granted).apply();
         }
 

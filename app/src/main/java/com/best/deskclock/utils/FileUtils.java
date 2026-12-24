@@ -4,6 +4,7 @@ package com.best.deskclock.utils;
 
 import static com.best.deskclock.settings.PreferencesKeys.*;
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -11,10 +12,10 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 
-import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.uicomponents.toast.CustomToast;
@@ -33,16 +34,15 @@ public class FileUtils {
     /**
      * Copies the given file to device-protected storage for Direct Boot compatibility.
      *
-     * @param context   a context used to resolve storage location
      * @param sourceUri the URI of the source file to copy
      * @param title     a title used to generate a safe filename
      * @return a URI pointing to the copied file in device-protected storage, or null if the copy failed
      */
     @Nullable
-    public static Uri copyFileToDeviceProtectedStorage(@NonNull Context context, @NonNull Uri sourceUri, @NonNull String title) {
-        final Context storageContext = Utils.getSafeStorageContext(context);
+    public static Uri copyFileToDeviceProtectedStorage(@NonNull Uri sourceUri, @NonNull String title) {
+        final Context storageContext = DeskClockApplication.getProtectedStorageContext();
 
-        long sourceSize = getFileSize(storageContext, sourceUri);
+        long sourceSize = getFileSize(sourceUri);
 
         File[] existingFiles = storageContext.getFilesDir().listFiles();
         String safeTitle = toSafeFileName(title);
@@ -86,7 +86,8 @@ public class FileUtils {
      * <p>File pickers usually use {@code content://} but files stored in DeviceProtected storage
      * use {@code file://}.</p>
      */
-    public static long getFileSize(@NonNull Context context, @NonNull Uri uri) {
+    public static long getFileSize(@NonNull Uri uri) {
+        final ContentResolver contentResolver = DeskClockApplication.getAppContext().getContentResolver();
         long size = -1;
 
         String scheme = uri.getScheme();
@@ -96,11 +97,11 @@ public class FileUtils {
                 size = file.length();
             }
         } else if ("content".equalsIgnoreCase(scheme)) {
-            try (Cursor cursor = context.getContentResolver().query(
+            try (Cursor cursor = contentResolver.query(
                 uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
                 if (cursor != null && cursor.moveToFirst()) {
                     int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
-                    if (!cursor.isNull(sizeIndex)) {
+                    if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
                         size = cursor.getLong(sizeIndex);
                     }
                 }
@@ -109,7 +110,7 @@ public class FileUtils {
 
         // As a fallback: read the whole stream
         if (size < 0) {
-            try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
+            try (InputStream inputStream = contentResolver.openInputStream(uri)) {
                 if (inputStream != null) {
                     byte[] buffer = new byte[8192];
                     int read;
@@ -150,49 +151,38 @@ public class FileUtils {
     }
 
     /**
-     * Opens a file picker allowing the user to select either a font file or an image file.
+     * @param isFontFile {@code true} to filter for font files, {@code false} to filter for image files.
      *
-     * @param launcher         The ActivityResultLauncher used to start the document picker.
-     * @param isFontFile       True to filter for font files, false to filter for image files.
-     * @param isFadeTransition Whether fade transitions are enabled.
+     * @return an Intent allowing the user to select either a font file or an image file.
      */
-    public static void selectFile(@NonNull Context context, @NonNull ActivityResultLauncher<Intent> launcher, boolean isFontFile,
-                                  boolean isFadeTransition) {
-
+    public static Intent selectFileIntent(boolean isFontFile) {
         final String type = isFontFile ? "*/*" : "image/*";
         final String[] mimeTypes = isFontFile
             ? new String[]{"application/x-font-ttf", "application/x-font-otf", "font/ttf", "font/otf"}
             : new String[]{"image/jpeg", "image/png"};
 
-        final Intent selectFileIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+        return new Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType(type)
             .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
-
-        launcher.launch(selectFileIntent, ThemeUtils.getFadeActivityOptions(context, isFadeTransition));
     }
 
     /**
      * Deletes a file from storage and removes its associated preference entry.
      *
-     * @param context     Application context.
      * @param accentStyle The resolved accent color (taking auto night mode into account).
      * @param font        The font used for the Toast message.
      * @param path        The absolute path of the file to delete.
      * @param isFontFile  True if the deleted file is a font, false if it is an image.
      */
-    public static void deleteCustomFile(@NonNull Context context, int accentStyle, @Nullable Typeface font, @NonNull String languageCode,
-                                        @NonNull String path, boolean isFontFile) {
-
+    public static void deleteCustomFile(int accentStyle, @Nullable Typeface font, @NonNull String path, boolean isFontFile) {
         AppExecutors.getBackgroundPool().execute(() -> {
             clearFile(path);
 
-            AppExecutors.getMainThread().post(() -> CustomToast.show(context.getApplicationContext(), accentStyle, font, languageCode,
-                isFontFile
-                    ? R.string.custom_font_toast_message_deleted
-                    : R.string.background_image_toast_message_deleted
-                )
+            AppExecutors.getMainThread().post(() -> CustomToast.show(DeskClockApplication.getAppContext(), accentStyle, font, isFontFile
+                ? R.string.custom_font_toast_message_deleted
+                : R.string.background_image_toast_message_deleted)
             );
         });
     }
@@ -220,12 +210,11 @@ public class FileUtils {
      *
      * <p>This prevents file leaks and ensures a completely clean state during a reset or a restore.</p>
      *
-     * @param context The context used to access the application's storage directories.
      */
-    public static void wipeAllCustomFiles(@NonNull Context context) {
+    public static void wipeAllCustomFiles() {
         File[] directoriesToScan = new File[] {
-            context.getFilesDir(),
-            Utils.getSafeStorageContext(context).getFilesDir()
+            DeskClockApplication.getAppContext().getFilesDir(),
+            DeskClockApplication.getProtectedStorageContext().getFilesDir()
         };
 
         for (File dir : directoriesToScan) {
@@ -249,19 +238,16 @@ public class FileUtils {
      * Returns the file used to store a local copy of the specified ringtone in device-protected storage,
      * making it accessible before the user unlocks the device.
      *
-     * @param context the context used to access device-protected storage
      * @param uri the ringtone URI used to generate the file name
      * @return the file corresponding to the ringtone's local copy
      */
     @NonNull
-    public static File getLocalRingtoneFile(@NonNull Context context, @NonNull Uri uri) {
-        Context safeContext = Utils.getSafeStorageContext(context);
-
+    public static File getLocalRingtoneFile(@NonNull Uri uri) {
         Uri stableUri = uri.buildUpon().clearQuery().build();
         String safeTitle = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
         String filename = FILE_SYSTEM_RINGTONE + safeTitle;
 
-        return new File(safeContext.getFilesDir(), filename);
+        return new File(DeskClockApplication.getProtectedStorageContext().getFilesDir(), filename);
     }
 
     /**

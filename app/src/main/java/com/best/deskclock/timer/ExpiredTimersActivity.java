@@ -396,7 +396,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
         boolean isExpiredTimerResetWithHeadphonesButton = SettingsDAO.isExpiredTimerResetWithHeadphonesButton(getPrefs());
 
         if (isAutoRouting && isExpiredTimerResetWithHeadphonesButton) {
-            mMediaSession = RingtoneUtils.createMediaSession(this, "TimerMediaSession", () ->
+            mMediaSession = RingtoneUtils.createMediaSession("TimerMediaSession", () ->
                 getDataModel().resetOrDeleteExpiredTimers(R.string.label_hardware_button)
             );
         }

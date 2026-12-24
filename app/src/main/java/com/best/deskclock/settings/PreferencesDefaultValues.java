@@ -5,6 +5,8 @@ package com.best.deskclock.settings;
 import android.content.Context;
 import android.graphics.Color;
 
+import androidx.annotation.NonNull;
+
 import com.google.android.material.color.MaterialColors;
 
 import java.util.Calendar;
@@ -209,7 +211,7 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_ALARM_BACKGROUND_IMAGE = "";
     public static final int DEFAULT_BLUR_INTENSITY = 0;
 
-    public static int getDefaultAlarmInversePrimaryColor(Context context) {
+    public static int getDefaultAlarmInversePrimaryColor(@NonNull Context context) {
         return MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimaryInverse, Color.BLACK);
     }
 

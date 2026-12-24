@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.SdkUtils;
@@ -119,8 +120,8 @@ public final class CoverScreenAlarmLauncher {
                 return null;
             }
 
-            if (!hasBuiltInSecondDisplay(service)) {
-                if (getMotorolaCoverScreenAccessIntent(service) != null) {
+            if (!hasBuiltInSecondDisplay()) {
+                if (getMotorolaCoverScreenAccessIntent() != null) {
                     LogUtils.i("CoverScreen: skip, no built-in second display found. Motorola hides the cover "
                         + "screen from apps that are not allowed on it in the Motorola settings");
                 } else {
@@ -181,7 +182,7 @@ public final class CoverScreenAlarmLauncher {
 
                 LogUtils.i("CoverScreen: hinge angle %.1f means closed", angle);
                 runSafely(() -> {
-                    final Display cover = findCoverDisplay(service);
+                    final Display cover = findCoverDisplay();
                     if (cover != null) {
                         launch(service, instance, pending, cover);
                     } else {
@@ -227,7 +228,7 @@ public final class CoverScreenAlarmLauncher {
             return;
         }
 
-        final Display cover = findCoverDisplay(service);
+        final Display cover = findCoverDisplay();
         if (cover == null) {
             pending.mDone = true;
             return;
@@ -272,7 +273,7 @@ public final class CoverScreenAlarmLauncher {
             return;
         }
 
-        final Intent intent = AlarmNotifications.createFullScreenIntent(service, instance);
+        final Intent intent = AlarmNotifications.createFullScreenIntent(instance);
         final ActivityOptions options = ActivityOptions.makeBasic();
         // Without a display id the system uses the default display, which is off when folded.
         options.setLaunchDisplayId(cover.getDisplayId());
@@ -298,13 +299,13 @@ public final class CoverScreenAlarmLauncher {
      * {@code null} if the device doesn't have it.
      */
     @Nullable
-    public static Intent getMotorolaCoverScreenAccessIntent(@NonNull Context context) {
+    public static Intent getMotorolaCoverScreenAccessIntent() {
         if (!SdkUtils.isAtLeastAndroid12()) {
             return null;
         }
 
         final Intent intent = new Intent(ACTION_MOTOROLA_MANAGE_COVER_SCREEN_APPS);
-        if (intent.resolveActivity(context.getPackageManager()) == null) {
+        if (intent.resolveActivity(DeskClockApplication.getAppContext().getPackageManager()) == null) {
             return null;
         }
 
@@ -316,12 +317,12 @@ public final class CoverScreenAlarmLauncher {
      *
      * @return {@code true} if a non-default display looks like a built-in panel, whatever its state.
      */
-    public static boolean hasBuiltInSecondDisplay(@NonNull Context context) {
+    public static boolean hasBuiltInSecondDisplay() {
         if (!SdkUtils.isAtLeastAndroid12()) {
             return false;
         }
 
-        final DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+        final DisplayManager dm = (DisplayManager) DeskClockApplication.getAppContext().getSystemService(Context.DISPLAY_SERVICE);
         if (dm == null) {
             return false;
         }
@@ -341,8 +342,8 @@ public final class CoverScreenAlarmLauncher {
      */
     @Nullable
     @RequiresApi(31)
-    private static Display findCoverDisplay(@NonNull Context context) {
-        final DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+    private static Display findCoverDisplay() {
+        final DisplayManager dm = (DisplayManager) DeskClockApplication.getAppContext().getSystemService(Context.DISPLAY_SERVICE);
         if (dm == null) {
             LogUtils.i("CoverScreen: skip, no DisplayManager");
             return null;

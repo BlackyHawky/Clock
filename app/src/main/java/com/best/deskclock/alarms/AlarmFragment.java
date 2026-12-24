@@ -202,7 +202,7 @@ public final class AlarmFragment extends DeskClockFragment
                 long delta = mNextAlarmTimeInMillis - currentTime;
 
                 if (delta > 0) {
-                    String remainingTime = AlarmUtils.formatTimeRemainingUntilNextAlarm(requireContext(), delta);
+                    String remainingTime = AlarmUtils.formatTimeRemainingUntilNextAlarm(delta);
 
                     mBinding.timeRemainingUntilNextAlarmText.setText(remainingTime);
 
@@ -254,7 +254,7 @@ public final class AlarmFragment extends DeskClockFragment
                     mCurrentCategoryId = newCategoryId;
                     mShouldAnimateCategoryChange = true;
 
-                    if (!ThemeUtils.areSystemAnimationsDisabled(requireContext()) && !mEmptyViewController.isEmpty()) {
+                    if (!ThemeUtils.areSystemAnimationsDisabled() && !mEmptyViewController.isEmpty()) {
                         mBinding.alarmRecyclerView.animate().cancel();
                         mBinding.alarmRecyclerView.animate()
                             .alpha(0f)
@@ -353,14 +353,13 @@ public final class AlarmFragment extends DeskClockFragment
 
         mBinding.alarmVolumeWarningBanner.volumeWarningButton.setOnClickListener(v -> {
                 Utils.performHapticFeedback(v, isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                RingtoneUtils.fixAlarmStreamLow(requireContext());
+                RingtoneUtils.fixAlarmStreamLow();
             }
         );
 
         mEmptyViewController = new EmptyViewController(mBinding.alarmRecyclerView, mBinding.alarmEmptyView);
 
-        mAlarmUpdateHandler = new AlarmUpdateHandler(
-            requireContext(), getPrefs(), getGeneralTypeface(), this, mBinding.alarmRootView, isVibrationsEnabled());
+        mAlarmUpdateHandler = new AlarmUpdateHandler(getPrefs(), getGeneralTypeface(), this, mBinding.alarmRootView, isVibrationsEnabled());
 
         AlarmTimeClickHandler.Config uiConfig = new AlarmTimeClickHandler.Config(
             SettingsDAO.getMaterialTimePickerStyle(getPrefs()),
@@ -500,7 +499,7 @@ public final class AlarmFragment extends DeskClockFragment
 
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
 
-        if (ThemeUtils.areSystemAnimationsDisabled(requireContext())) {
+        if (ThemeUtils.areSystemAnimationsDisabled()) {
             itemTouchHelper.attachToRecyclerView(null);
         } else {
             itemTouchHelper.attachToRecyclerView(mBinding.alarmRecyclerView);
@@ -557,11 +556,8 @@ public final class AlarmFragment extends DeskClockFragment
 
                 long alarmId = intent.getLongExtra(SCROLL_TO_ALARM_INTENT_EXTRA, Alarm.INVALID_ID);
                 if (alarmId != Alarm.INVALID_ID) {
-                    Context appContext = requireContext().getApplicationContext();
-                    ContentResolver cr = appContext.getContentResolver();
-
                     AppExecutors.getDiskIO().execute(() -> {
-                        Alarm targetAlarm = Alarm.getAlarm(cr, alarmId);
+                        Alarm targetAlarm = Alarm.getAlarm(alarmId);
 
                         AppExecutors.getMainThread().post(() -> {
                             if (mBinding != null && targetAlarm != null && isAdded()) {
@@ -591,17 +587,14 @@ public final class AlarmFragment extends DeskClockFragment
                         }
 
                         // Update the missed alarm notifications group
-                        AlarmNotifications.updateMissedAlarmGroupNotification(requireContext(), notificationId, null);
+                        AlarmNotifications.updateMissedAlarmGroupNotification(notificationId, null);
 
                         // Clean instance
                         if (instanceId != -1) {
-                            Context appContext = requireContext().getApplicationContext();
-                            ContentResolver cr = appContext.getContentResolver();
-
                             AppExecutors.getDiskIO().execute(() -> {
-                                AlarmInstance instance = AlarmInstance.getInstance(cr, instanceId);
+                                AlarmInstance instance = AlarmInstance.getInstance(instanceId);
                                 if (instance != null) {
-                                    AlarmStateManager.deleteInstanceAndUpdateParent(appContext, getPrefs(), instance, false);
+                                    AlarmStateManager.deleteInstanceAndUpdateParent(getPrefs(), instance, false);
                                 }
                             });
                         }
@@ -787,8 +780,8 @@ public final class AlarmFragment extends DeskClockFragment
                 }
 
                 // Get the next scheduled alarm time for each item
-                Calendar t1 = h1.item.getSortableNextAlarmTime(requireContext(), h1.getAlarmInstance(), now);
-                Calendar t2 = h2.item.getSortableNextAlarmTime(requireContext(), h2.getAlarmInstance(), now);
+                Calendar t1 = h1.item.getSortableNextAlarmTime(h1.getAlarmInstance(), now);
+                Calendar t2 = h2.item.getSortableNextAlarmTime(h2.getAlarmInstance(), now);
 
                 // Both alarms have valid upcoming times: compare them chronologically
                 return Long.compare(t1.getTimeInMillis(), t2.getTimeInMillis());
@@ -895,9 +888,7 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         if (mAreSortedByCategory && mAreCategoryNavigationButtonsDisplayed) {
-            CategoryUtils.configureCategoryNavigationButtons(
-                requireContext(), left, right, mBinding.alarmCategoryTabs, getFontsConfig(), getScreenConfig()
-            );
+            CategoryUtils.configureCategoryNavigationButtons(left, right, mBinding.alarmCategoryTabs, getFontsConfig(), getScreenConfig());
             return;
         }
 
@@ -975,6 +966,19 @@ public final class AlarmFragment extends DeskClockFragment
         return new UiConfig.Fonts(getGeneralTypeface(), getGeneralBoldTypeface(), getAlarmBoldTypeface(), null, null, null);
     }
 
+    /**
+     * Lazy loading for the alarm font.
+     *
+     * @return the bold alarm font.
+     */
+    private Typeface getAlarmBoldTypeface() {
+        if (mAlarmTypeface == null) {
+            mAlarmTypeface = ThemeUtils.boldTypeface(mAlarmFontPath);
+        }
+
+        return mAlarmTypeface;
+    }
+
     @NonNull
     private LinearLayoutManager getLayoutManager() {
         if (isTablet() && isLandscape()) {
@@ -1014,7 +1018,7 @@ public final class AlarmFragment extends DeskClockFragment
      */
     private void updateUIStatesAndAnimate(boolean noAlarms, boolean hasActiveAlarms) {
         // Determine the target visibility for the volume banner
-        boolean isStreamLow = mIsLowAlarmVolumeWarningEnabled && RingtoneUtils.isAlarmStreamLow(requireContext());
+        boolean isStreamLow = mIsLowAlarmVolumeWarningEnabled && RingtoneUtils.isAlarmStreamLow();
         boolean shouldShowBanner = hasActiveAlarms && isStreamLow && !mSearch.isActive();
         int targetBannerVisibility = shouldShowBanner ? VISIBLE : GONE;
         boolean bannerWillChange = !isAlarmVolumeDialogShowing()
@@ -1244,6 +1248,7 @@ public final class AlarmFragment extends DeskClockFragment
                 String categoryName = result.getString(CategoryDialogFragment.RESULT_CATEGORY_NAME);
 
                 Context appContext = requireContext().getApplicationContext();
+                ContentResolver contentResolver = appContext.getContentResolver();
 
                 AppExecutors.getDiskIO().execute(() -> {
                     if (action == CategoryDialogFragment.ACTION_SAVE) {
@@ -1252,7 +1257,7 @@ public final class AlarmFragment extends DeskClockFragment
 
                         if (categoryId == -1) {
                             // New category
-                            Uri newUri = appContext.getContentResolver().insert(ClockContract.CategoryColumns.CONTENT_URI, values);
+                            Uri newUri = contentResolver.insert(ClockContract.CategoryColumns.CONTENT_URI, values);
 
                             if (newUri != null && mShouldSwitchToNewCategory) {
                                 mCurrentCategoryId = ContentUris.parseId(newUri);
@@ -1260,12 +1265,12 @@ public final class AlarmFragment extends DeskClockFragment
                         } else {
                             // Renaming
                             Uri updateUri = ContentUris.withAppendedId(ClockContract.CategoryColumns.CONTENT_URI, categoryId);
-                            appContext.getContentResolver().update(updateUri, values, null, null);
+                            contentResolver.update(updateUri, values, null, null);
                         }
 
                     } else if (action == CategoryDialogFragment.ACTION_DELETE) {
                         // Delete the category from the database
-                        Alarm.deleteCategory(appContext.getContentResolver(), categoryId);
+                        Alarm.deleteCategory(categoryId);
 
                         // If the deleted category was the default one, reset to "Default".
                         long defaultStartupCategoryId = SettingsDAO.getDefaultAlarmCategory(getPrefs());
@@ -1275,13 +1280,13 @@ public final class AlarmFragment extends DeskClockFragment
                                 .apply();
                         }
 
-                        List<Alarm> alarmsToUpdate = Alarm.getAlarmsByCategory(appContext.getContentResolver(), categoryId);
+                        List<Alarm> alarmsToUpdate = Alarm.getAlarmsByCategory(categoryId);
 
                         for (Alarm alarm : alarmsToUpdate) {
                             if (mDeleteAlarmsWithCategory) {
                                 // Delete alarms with the category
-                                AlarmStateManager.deleteAllInstances(appContext, getPrefs(), alarm.id);
-                                Alarm.deleteAlarm(appContext.getContentResolver(), alarm.id);
+                                AlarmStateManager.deleteAllInstances(getPrefs(), alarm.id);
+                                Alarm.deleteAlarm(alarm.id);
                             } else {
                                 // Filter to remove the deleted ID
                                 List<Long> newIdsList = new ArrayList<>();
@@ -1295,7 +1300,7 @@ public final class AlarmFragment extends DeskClockFragment
                                 for (int i = 0; i < newIdsList.size(); i++) newIds[i] = newIdsList.get(i);
 
                                 // Move all alarms from this category to the "Default" category
-                                Alarm.updateCategoryIds(appContext.getContentResolver(), alarm.id, newIds);
+                                Alarm.updateCategoryIds(alarm.id, newIds);
                             }
                         }
 
@@ -1327,24 +1332,21 @@ public final class AlarmFragment extends DeskClockFragment
             return;
         }
 
-        CategoryUtils.prepareCategoryTabsHeader(requireContext(), getParentFragmentManager(), mBinding.addCategoryButton,
+        CategoryUtils.prepareCategoryTabsHeader(getParentFragmentManager(), mBinding.addCategoryButton,
             mBinding.alarmCategoryTabsContainer, mBinding.alarmRecyclerView, getFontsConfig(), getScreenConfig(), false
         );
 
-        Context appContext = requireContext().getApplicationContext();
-        ContentResolver cr = appContext.getContentResolver();
-
         AppExecutors.getDiskIO().execute(() -> {
-            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
+            LinkedHashMap<Long, String> categories = Alarm.getCategories();
 
             AppExecutors.getMainThread().post(() -> {
                 if (mBinding == null || !isAdded()) {
                     return;
                 }
 
-                CategoryUtils.populateCategoryTabs(requireContext(), mBinding.alarmCategoryTabs, mDefaultTabIndicator,
-                    mBinding.alarmCategoryTabsContainer, mBinding.addCategoryButton, categories, mCurrentCategoryId, getCardStyleConfig(),
-                    getScreenConfig(), getFontsConfig(), getFabClearancePx(), mAlarmTabListener
+                CategoryUtils.populateCategoryTabs(mBinding.alarmCategoryTabs, mDefaultTabIndicator, mBinding.alarmCategoryTabsContainer,
+                    mBinding.addCategoryButton, categories, mCurrentCategoryId, getCardStyleConfig(), getScreenConfig(), getFontsConfig(),
+                    getFabClearancePx(), mAlarmTabListener
                 );
             });
         });
@@ -1445,17 +1447,13 @@ public final class AlarmFragment extends DeskClockFragment
         final boolean wasSortedByCategory = !mSearch.isActive() && mAreSortedByCategory;
         final long expectedCategoryId = mCurrentCategoryId;
 
-        Context appContext = requireContext().getApplicationContext();
-        ContentResolver cr = appContext.getContentResolver();
-        Context localizedContext = Utils.getLocalizedContext(appContext, SettingsDAO.getLanguageCode(getPrefs()));
-
         AppExecutors.getDiskIO().execute(() -> {
-            Set<String> syncedLabels = Alarm.getSyncedLabels(cr);
-            List<Alarm> enabledAlarms = Alarm.getEnabledAlarms(appContext);
+            Set<String> syncedLabels = Alarm.getSyncedLabels();
+            List<Alarm> enabledAlarms = Alarm.getEnabledAlarms();
             final boolean hasActive = !enabledAlarms.isEmpty();
             final Map<Long, Integer> activeAlarmsCount = getActiveAlarmsCount(enabledAlarms);
 
-            AlarmInstance nextInstance = AlarmInstance.getNextFiringAlarm(appContext);
+            AlarmInstance nextInstance = AlarmInstance.getNextFiringAlarm();
             long nextTimeInMillis = -1;
             String nextAlarmFormattedTime = null;
 
@@ -1464,14 +1462,14 @@ public final class AlarmFragment extends DeskClockFragment
                 nextTimeInMillis = nextInstance.getAlarmTime().getTimeInMillis();
                 Calendar alarmCalendar = Calendar.getInstance(nextInstance.getTimeZone());
                 alarmCalendar.setTimeInMillis(nextTimeInMillis);
-                nextAlarmFormattedTime = AlarmUtils.getFormattedTime(localizedContext, alarmCalendar);
+                nextAlarmFormattedTime = AlarmUtils.getFormattedTime(alarmCalendar);
             } else if (hasActive) {
                 // Case where the instance is null, for example, after closing the BottomSheet because this recreates the instance
                 // and consequently updates the database: we calculate the time of the next alarm on the fly from our list in memory.
                 Calendar now = Calendar.getInstance();
                 for (AlarmItemHolder holder : items) {
                     if (holder.item.enabled) {
-                        Calendar calendar = holder.item.getSortableNextAlarmTime(appContext, holder.getAlarmInstance(), now);
+                        Calendar calendar = holder.item.getSortableNextAlarmTime(holder.getAlarmInstance(), now);
 
                         if (calendar != null) {
                             if (nextTimeInMillis == -1 || calendar.getTimeInMillis() < nextTimeInMillis) {
@@ -1480,7 +1478,7 @@ public final class AlarmFragment extends DeskClockFragment
 
                                 alarmCalendar.setTimeInMillis(nextTimeInMillis);
 
-                                nextAlarmFormattedTime = AlarmUtils.getFormattedTime(localizedContext, alarmCalendar);
+                                nextAlarmFormattedTime = AlarmUtils.getFormattedTime(alarmCalendar);
                             }
                         }
                     }
@@ -1503,7 +1501,7 @@ public final class AlarmFragment extends DeskClockFragment
                 mNextAlarmTimeInMillis = finalNextTime;
 
                 final boolean shouldAnimate = mShouldAnimateCategoryChange;
-                final boolean animationsEnabled = !ThemeUtils.areSystemAnimationsDisabled(requireContext());
+                final boolean animationsEnabled = !ThemeUtils.areSystemAnimationsDisabled();
                 final boolean wasEmpty = mEmptyViewController.isEmpty();
 
                 if (wasEmpty) {
@@ -1625,11 +1623,8 @@ public final class AlarmFragment extends DeskClockFragment
         } else {
             // Trying to display a deleted alarm should only happen from a missed notification for
             // an alarm that has been marked deleted after use.
-            Context appContext = requireContext().getApplicationContext();
-            ContentResolver cr = appContext.getContentResolver();
-
             AppExecutors.getDiskIO().execute(() -> {
-                Alarm alarm = Alarm.getAlarm(cr, alarmId);
+                Alarm alarm = Alarm.getAlarm(alarmId);
 
                 if (alarm == null) {
                     AppExecutors.getMainThread().post(() -> {
@@ -1822,9 +1817,6 @@ public final class AlarmFragment extends DeskClockFragment
             return;
         }
 
-        Context appContext = context.getApplicationContext();
-        ContentResolver cr = appContext.getContentResolver();
-
         AppExecutors.getDiskIO().execute(() -> {
             for (int i = 0; i < currentItems.size(); i++) {
                 Alarm alarm = currentItems.get(i).item;
@@ -1832,7 +1824,7 @@ public final class AlarmFragment extends DeskClockFragment
                 if (alarm.manualSortOrder != i) {
                     alarm.manualSortOrder = i;
 
-                    alarm.updateAlarm(cr);
+                    alarm.updateAlarm();
                 }
             }
 
@@ -1918,19 +1910,6 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         return activeAlarmsCount;
-    }
-
-    /**
-     * Lazy loading for the alarm font.
-     *
-     * @return the bold alarm font.
-     */
-    private Typeface getAlarmBoldTypeface() {
-        if (mAlarmTypeface == null) {
-            mAlarmTypeface = ThemeUtils.boldTypeface(mAlarmFontPath);
-        }
-
-        return mAlarmTypeface;
     }
 
     /**

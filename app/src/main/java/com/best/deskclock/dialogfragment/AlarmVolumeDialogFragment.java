@@ -102,7 +102,7 @@ public class AlarmVolumeDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -117,7 +117,7 @@ public class AlarmVolumeDialogFragment extends DialogFragment {
         if (uriString != null) {
             mRingtoneUri = Uri.parse(uriString);
         } else {
-            mRingtoneUri = RingtoneUtils.getFallbackRingtoneUri(requireContext());
+            mRingtoneUri = RingtoneUtils.getFallbackRingtoneUri();
         }
 
         mAudioManager = requireContext().getApplicationContext().getSystemService(AudioManager.class);

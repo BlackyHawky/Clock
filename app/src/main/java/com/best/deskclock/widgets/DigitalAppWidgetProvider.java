@@ -11,7 +11,6 @@ import static com.best.deskclock.utils.WidgetUtils.METHOD_SET_IMAGE_ICON;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
 import android.text.TextUtils;
@@ -26,6 +25,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.utils.AlarmUtils;
@@ -233,8 +233,8 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected String getNextAlarmTime(@NonNull Context context) {
-        return AlarmUtils.getNextAlarm(context, false);
+    protected String getNextAlarmTime() {
+        return AlarmUtils.getNextAlarm(false);
     }
 
     @Override
@@ -311,9 +311,7 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureDate(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                 @NonNull Locale locale) {
-
+    protected void configureDate(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull Locale locale) {
         if (!WidgetDAO.isDateDisplayedOnDigitalWidget(prefs)) {
             rv.setViewVisibility(getDateViewId(), GONE);
             rv.setViewVisibility(getTopDateViewId(), GONE);
@@ -323,11 +321,11 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             return;
         }
 
-        String nextAlarmTime = getNextAlarmTime(context);
+        String nextAlarmTime = getNextAlarmTime();
         boolean isAlarmVisible = WidgetDAO.isNextAlarmDisplayedOnDigitalWidget(prefs) && !TextUtils.isEmpty(nextAlarmTime);
         boolean isTopDateDisplayed = WidgetDAO.isTopDateDisplayedOnDigitalWidget(prefs);
         boolean isDefaultDateColor = WidgetDAO.isDigitalWidgetDefaultDateColor(prefs);
-        String dateFormat = WidgetUtils.getDateFormat(context, isAlarmVisible);
+        String dateFormat = WidgetUtils.getDateFormat(isAlarmVisible);
         String dateText = isTextUppercase(prefs) ? dateFormat.toUpperCase(locale) : dateFormat;
 
         if (isTopDateDisplayed) {
@@ -364,8 +362,8 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureNextAlarm(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                      @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale) {
+    protected void configureNextAlarm(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                      @NonNull String timeZoneSuffix, @NonNull Locale locale) {
 
         if (!WidgetDAO.isNextAlarmDisplayedOnDigitalWidget(prefs) || TextUtils.isEmpty(nextAlarmTime)) {
             rv.setViewVisibility(getNextAlarmViewId(), GONE);
@@ -453,8 +451,8 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureBackground(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                       @NonNull DisplayMetrics displayMetrics, int widthPx, int heightPx) {
+    protected void configureBackground(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull DisplayMetrics displayMetrics,
+                                       int widthPx, int heightPx) {
 
         if (!WidgetDAO.isBackgroundDisplayedOnDigitalWidget(prefs) || widthPx <= 0 || heightPx <= 0) {
             rv.setIcon(R.id.digitalWidgetBackground, METHOD_SET_IMAGE_ICON, null);
@@ -471,10 +469,10 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
 
         if (SdkUtils.isAtLeastAndroid12()) {
             if (isDefaultBackgroundColor) {
-                Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(context), radius);
+                Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(), radius);
 
                 Icon nightIcon = WidgetUtils.createRoundedIcon(
-                    widthPx, heightPx, WidgetUtils.getBackgroundColorNight(context), radius);
+                    widthPx, heightPx, WidgetUtils.getBackgroundColorNight(), radius);
 
                 rv.setIcon(R.id.digitalWidgetBackground, METHOD_SET_IMAGE_ICON, dayIcon, nightIcon);
             } else {
@@ -483,7 +481,8 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             }
         } else {
             if (isDefaultBackgroundColor) {
-                final Icon backgroundIcon = Icon.createWithResource(context, R.drawable.appwidget_digital_background);
+                final Icon backgroundIcon = Icon.createWithResource(
+                    DeskClockApplication.getAppContext(), R.drawable.appwidget_digital_background);
                 rv.setIcon(R.id.digitalWidgetBackground, METHOD_SET_IMAGE_ICON, backgroundIcon);
             } else {
                 Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
@@ -507,9 +506,7 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureSizerDate(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                      @NonNull Locale locale) {
-
+    protected void configureSizerDate(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull Locale locale) {
         final TextView date = sizer.findViewById(getDateViewId());
         final TextView topDate = sizer.findViewById(getTopDateViewId());
         final TextView dateForCustomColor = sizer.findViewById(getDateCustomViewId());
@@ -525,11 +522,11 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             return;
         }
 
-        String nextAlarmTime = getNextAlarmTime(context);
+        String nextAlarmTime = getNextAlarmTime();
         boolean isAlarmVisible = WidgetDAO.isNextAlarmDisplayedOnDigitalWidget(prefs) && !TextUtils.isEmpty(nextAlarmTime);
         boolean isTopDateDisplayed = WidgetDAO.isTopDateDisplayedOnDigitalWidget(prefs);
         boolean isDefaultDateColor = WidgetDAO.isDigitalWidgetDefaultDateColor(prefs);
-        String dateFormat = WidgetUtils.getDateFormat(context, isAlarmVisible);
+        String dateFormat = WidgetUtils.getDateFormat(isAlarmVisible);
         String dateText = isTextUppercase(prefs) ? dateFormat.toUpperCase(locale) : dateFormat;
 
         if (isTopDateDisplayed) {
@@ -564,8 +561,8 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureSizerNextAlarm(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                           @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale) {
+    protected void configureSizerNextAlarm(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                           @NonNull String timeZoneSuffix, @NonNull Locale locale) {
 
         final TextView nextAlarmIcon = sizer.findViewById(getNextAlarmIconId());
         final TextView nextAlarm = sizer.findViewById(getNextAlarmViewId());
@@ -593,7 +590,7 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             nextAlarmForCustomColor.setVisibility(GONE);
             timeZoneForCustomColor.setVisibility(GONE);
             nextAlarmIconForCustomColor.setVisibility(GONE);
-            nextAlarmIcon.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+            nextAlarmIcon.setTypeface(ClockUtils.getAlarmIconTypeface());
 
             if (TextUtils.isEmpty(timeZoneSuffix)) {
                 timeZone.setVisibility(GONE);
@@ -609,7 +606,7 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             nextAlarmIcon.setVisibility(GONE);
             nextAlarmForCustomColor.setVisibility(VISIBLE);
             nextAlarmIconForCustomColor.setVisibility(VISIBLE);
-            nextAlarmIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+            nextAlarmIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface());
             nextAlarmIconForCustomColor.setTextColor(customColor);
             nextAlarmForCustomColor.setText(nextAlarmText);
 
@@ -624,10 +621,10 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected void configureSizerNextAlarmTitle(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                                @NonNull String nextAlarmTime, @NonNull Locale locale) {
+    protected void configureSizerNextAlarmTitle(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                                @NonNull Locale locale) {
 
-        final String nextAlarmTitle = AlarmUtils.getNextAlarmTitle(context);
+        final String nextAlarmTitle = AlarmUtils.getNextAlarmTitle();
         final TextView labelIcon = sizer.findViewById(getLabelIconViewId());
         final TextView nextAlarmTitleView = sizer.findViewById(getNextAlarmTitleViewId());
         final TextView labelIconForCustomColor = sizer.findViewById(getLabelIconCustomViewId());
@@ -656,7 +653,7 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             nextAlarmTitleView.setVisibility(VISIBLE);
             labelIconForCustomColor.setVisibility(GONE);
             nextAlarmTitleViewForCustomColor.setVisibility(GONE);
-            labelIcon.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+            labelIcon.setTypeface(ClockUtils.getAlarmIconTypeface());
             nextAlarmTitleView.setText(nextAlarmTitleText);
         } else {
             int nextAlarmTitleColor = WidgetDAO.getDigitalWidgetCustomNextAlarmTitleColor(prefs);
@@ -665,7 +662,7 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
             nextAlarmTitleView.setVisibility(GONE);
             labelIconForCustomColor.setVisibility(VISIBLE);
             nextAlarmTitleViewForCustomColor.setVisibility(VISIBLE);
-            labelIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface(context));
+            labelIconForCustomColor.setTypeface(ClockUtils.getAlarmIconTypeface());
             labelIconForCustomColor.setTextColor(nextAlarmTitleColor);
             nextAlarmTitleViewForCustomColor.setText(nextAlarmTitleText);
             nextAlarmTitleViewForCustomColor.setTextColor(nextAlarmTitleColor);
@@ -784,8 +781,8 @@ public class DigitalAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Keep
-    public static void updateAppWidget(@NonNull Context context, @NonNull AppWidgetManager wm, int widgetId) {
-        new DigitalAppWidgetProvider().relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId));
+    public static void updateAppWidget(@NonNull AppWidgetManager wm, int widgetId) {
+        new DigitalAppWidgetProvider().relayoutWidget(wm, widgetId, wm.getAppWidgetOptions(widgetId));
     }
 
 }

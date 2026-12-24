@@ -190,7 +190,7 @@ public final class ClockFragment extends DeskClockFragment {
                     }
                     editor.apply();
 
-                    WidgetUtils.updateWidget(requireContext(), DigitalAppWidgetProvider.class);
+                    WidgetUtils.updateWidget(DigitalAppWidgetProvider.class);
                     mCityAdapter.notifyCityNoteChanged(cityId);
                 }
             });
@@ -345,7 +345,7 @@ public final class ClockFragment extends DeskClockFragment {
         updateMainClock();
 
         if (mCityAdapter != null) {
-            mCityAdapter.updateConfiguration(requireContext(), mSettings, getFontsConfig(), getCardStyleConfig());
+            mCityAdapter.updateConfiguration(mSettings, getFontsConfig(), getCardStyleConfig());
         }
 
         if (mTouchHelperCallback != null) {
@@ -392,7 +392,7 @@ public final class ClockFragment extends DeskClockFragment {
         mSettings.cityNoteSize = SettingsDAO.getCityNoteSize(getPrefs());
         mSettings.cityDigitalClockSize = SettingsDAO.getCityDigitalClockSize(getPrefs());
         mSettings.cityAnalogClockSize = SettingsDAO.getCityAnalogClockSize(getPrefs());
-        mSettings.showHomeClock = SettingsDAO.getShowHomeClock(requireContext(), getPrefs());
+        mSettings.showHomeClock = SettingsDAO.getShowHomeClock(getPrefs());
         mSettings.isCityFlagEnabled = SettingsDAO.isCityFlagEnabled(getPrefs());
         mSettings.isCityNoteEnabled = SettingsDAO.isCityNoteEnabled(getPrefs());
         mSettings.citySorting = SettingsDAO.getCitySorting(getPrefs());

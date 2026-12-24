@@ -118,7 +118,7 @@ public class AppWidgetAnalogSettingsFragment extends BaseSettingsScreenFragment 
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
         }
 
-        WidgetUtils.scheduleWidgetUpdate(requireContext(), AnalogAppWidgetProvider.class);
+        WidgetUtils.scheduleWidgetUpdate(AnalogAppWidgetProvider.class);
 
         blockSearchResetForAWhile();
 
@@ -199,7 +199,7 @@ public class AppWidgetAnalogSettingsFragment extends BaseSettingsScreenFragment 
 
     private void updateAnalogWidget() {
         AppWidgetManager wm = AppWidgetManager.getInstance(requireContext());
-        AnalogAppWidgetProvider.updateAppWidget(requireContext(), wm, mAppWidgetId);
+        AnalogAppWidgetProvider.updateAppWidget(wm, mAppWidgetId);
 
         Intent result = new Intent();
         result.putExtra(EXTRA_APPWIDGET_ID, mAppWidgetId);
