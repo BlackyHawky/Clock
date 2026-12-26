@@ -59,6 +59,7 @@ import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.CategoryUtils;
+import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
@@ -509,7 +510,8 @@ public class HandleApiCalls extends Activity {
             return;
         }
 
-        final String label = getLabelFromIntent(intent, "");
+        String defaultLabel = FormattedTextUtils.buildDefaultTimerLabel(lengthMillis);
+        final String label = getLabelFromIntent(intent, defaultLabel);
         final boolean skipUi = intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false);
 
         // Attempt to reuse an existing timer that is Reset with the same length and label.
