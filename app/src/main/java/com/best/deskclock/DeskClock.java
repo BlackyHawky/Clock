@@ -1036,6 +1036,10 @@ public class DeskClock extends BaseActivity implements FabContainer {
     private void showTabFromIntent() {
         final Intent intent = getIntent();
         if (intent != null) {
+            if (intent.hasExtra(AlarmFragment.SCROLL_TO_ALARM_INTENT_EXTRA)) {
+                getUiDataModel().setSelectedTab(UiDataModel.Tab.ALARMS);
+            }
+
             final String action = intent.getAction();
             if (action != null) {
                 int label = intent.getIntExtra(Events.EXTRA_EVENT_LABEL, R.string.label_intent);

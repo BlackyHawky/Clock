@@ -43,6 +43,7 @@ import com.best.deskclock.DeskClock;
 import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmFragment;
+import com.best.deskclock.alarms.AlarmNotifications;
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.alarms.AlarmVisualCache;
 import com.best.deskclock.alarms.alarmselection.AlarmSelectionActivity;
@@ -594,10 +595,7 @@ public class HandleApiCalls extends Activity {
             mUiDataModel.setSelectedTab(ALARMS);
 
             // Open DeskClock which is now positioned on the alarms tab.
-            final Intent showAlarm = Alarm.createIntent(DeskClock.class, instance.mAlarmId)
-                .putExtra(AlarmFragment.SCROLL_TO_ALARM_INTENT_EXTRA, instance.mAlarmId)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(showAlarm);
+            startActivity(AlarmNotifications.createViewAlarmIntent(instance));
         }
     }
 
