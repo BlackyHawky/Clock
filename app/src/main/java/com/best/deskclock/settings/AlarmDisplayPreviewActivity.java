@@ -708,6 +708,11 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     private void initSlideAnimations() {
         mBinding.alarmButton.setOnTouchListener(this);
 
+        if (ThemeUtils.areSystemAnimationsDisabled()) {
+            // There's no need to configure the pill and its animation if system animations are disabled.
+            return;
+        }
+
         mBinding.pill.setFillColor(ColorUtils.setAlphaComponent(mAlarmButtonColor, 128));
 
         mBinding.pill.post(() -> {
