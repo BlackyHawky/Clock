@@ -153,11 +153,10 @@ final class CityModel {
     /**
      * @return a city representing the user's home timezone
      */
-    City getHomeCity() {
-        if (mHomeCity == null) {
+    City getHomeCity(@NonNull TimeZone homeTimeZone) {
+        if (mHomeCity == null || !mHomeCity.getTimeZone().getID().equals(homeTimeZone.getID())) {
             final String name = DeskClockApplication.getLocalizedContext().getString(R.string.home_label);
-            final TimeZone timeZone = SettingsDAO.getHomeTimeZone(mPrefs, TimeZone.getDefault());
-            mHomeCity = new City(City.HOME_CITY_ID, -1, null, name, name, name, timeZone);
+            mHomeCity = new City(City.HOME_CITY_ID, -1, null, name, name, name, homeTimeZone);
         }
 
         return mHomeCity;
@@ -360,8 +359,7 @@ final class CityModel {
     }
 
     /**
-     * This receiver is notified when shared preferences change. Cached information built on
-     * preferences must be cleared.
+     * This receiver is notified when shared preferences change. Cached information built on preferences must be cleared.
      */
     private final class PreferenceListener implements OnSharedPreferenceChangeListener {
         @Override

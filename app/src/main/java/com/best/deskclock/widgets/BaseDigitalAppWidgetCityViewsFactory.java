@@ -275,7 +275,7 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
     @Override
     public synchronized void onDataSetChanged() {
         // Fetch the data on the main Looper.
-        final RefreshRunnable refreshRunnable = new RefreshRunnable(mPrefs);
+        final RefreshRunnable refreshRunnable = new RefreshRunnable();
         mDataModel.run(refreshRunnable);
 
         // Store the data in local variables.
@@ -422,13 +422,11 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
      */
     private static final class RefreshRunnable implements Runnable {
 
-        private final SharedPreferences mPrefs;
         private City mHomeCity;
         private List<City> mCities;
         private boolean mShowHomeClock;
 
-        public RefreshRunnable(@NonNull SharedPreferences prefs) {
-            this.mPrefs = prefs;
+        public RefreshRunnable() {
         }
 
         @Override
@@ -436,7 +434,7 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
             DataModel dataModel = DataModel.getDataModel();
             mHomeCity = dataModel.getHomeCity();
             mCities = new ArrayList<>(dataModel.getSelectedCities());
-            mShowHomeClock = SettingsDAO.getShowHomeClock(mPrefs);
+            mShowHomeClock = dataModel.getShowHomeClock();
         }
     }
 

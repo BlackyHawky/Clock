@@ -47,15 +47,18 @@ final class PeriodicCallbackModel {
     private static Handler sHandler;
     private final List<PeriodicRunnable> mPeriodicRunnable = new CopyOnWriteArrayList<>();
 
+    /**
+     * Reschedules callbacks when the device time changes.
+     */
+    @SuppressWarnings("FieldCanBeLocal")
+    private final BroadcastReceiver mTimeChangedReceiver = new TimeChangedReceiver();
+
     PeriodicCallbackModel(@NonNull Context context) {
-        // Reschedules callbacks when the device time changes.
         final IntentFilter timeChangedBroadcastFilter = new IntentFilter();
         timeChangedBroadcastFilter.addAction(ACTION_TIME_CHANGED);
         timeChangedBroadcastFilter.addAction(ACTION_DATE_CHANGED);
         timeChangedBroadcastFilter.addAction(ACTION_TIMEZONE_CHANGED);
 
-        // Reschedules callbacks when the device time changes.
-        BroadcastReceiver mTimeChangedReceiver = new TimeChangedReceiver();
         if (SdkUtils.isAtLeastAndroid13()) {
             context.registerReceiver(mTimeChangedReceiver, timeChangedBroadcastFilter, Context.RECEIVER_NOT_EXPORTED);
         } else {

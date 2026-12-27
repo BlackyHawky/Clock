@@ -258,7 +258,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         DataModel dataModel = DataModel.getDataModel();
         final List<City> cities = new ArrayList<>(dataModel.getSelectedCities());
         final City home = dataModel.getHomeCity();
-        final boolean showHomeClock = SettingsDAO.getShowHomeClock(prefs);
+        final boolean showHomeClock = dataModel.getShowHomeClock();
 
         if (showHomeClock) {
             cities.add(0, home);
@@ -966,7 +966,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
 
         final DataModel dataModel = DataModel.getDataModel();
         final List<City> selectedCities = dataModel.getSelectedCities();
-        final boolean showHomeClock = SettingsDAO.getShowHomeClock(getDefaultSharedPreferences());
+        final boolean showHomeClock = dataModel.getShowHomeClock();
         if (selectedCities.isEmpty() && !showHomeClock) {
             // Remove the existing day-change callback.
             removeDayChangeCallback();
@@ -977,7 +977,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         final Set<TimeZone> zones = new ArraySet<>(selectedCities.size() + 2);
         zones.add(TimeZone.getDefault());
         if (showHomeClock) {
-            zones.add(dataModel.getHomeCity().getTimeZone());
+            zones.add(dataModel.getHomeTimeZone(TimeZone.getDefault()));
         }
         for (City city : selectedCities) {
             zones.add(city.getTimeZone());

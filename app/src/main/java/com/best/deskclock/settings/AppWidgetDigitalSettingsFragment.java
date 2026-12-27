@@ -303,7 +303,7 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
     @Override
     protected void onRefreshPreferencesState() {
         mCanShowCitiesCategory = SettingsDAO.isClockTabVisible(getPrefs())
-            && (!getDataModel().getSelectedCities().isEmpty() || SettingsDAO.getShowHomeClock(getPrefs()));
+            && (!getDataModel().getSelectedCities().isEmpty() || getDataModel().getShowHomeClock());
 
         saveCheckedPreferenceStates();
         updateMaxClockFontSizeState();

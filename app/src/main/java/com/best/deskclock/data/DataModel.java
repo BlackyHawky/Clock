@@ -36,6 +36,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.TimeZone;
 
 /**
  * All application-wide data is accessible through this singleton.
@@ -84,6 +85,8 @@ public final class DataModel {
      */
     private RingtoneModel mRingtoneModel;
 
+    private TimeZoneModel mTimeZoneModel;
+
     private DataModel() {
     }
 
@@ -99,6 +102,7 @@ public final class DataModel {
 
         mNotificationModel = new NotificationModel();
         mRingtoneModel = new RingtoneModel(prefs);
+        mTimeZoneModel = new TimeZoneModel(appContext, prefs);
         mCityModel = new CityModel(appContext, prefs);
         mAlarmModel = new AlarmModel(prefs, mRingtoneModel);
         mSilentSettingsModel = new SilentSettingsModel(appContext, mNotificationModel);
@@ -218,7 +222,7 @@ public final class DataModel {
      */
     public City getHomeCity() {
         enforceMainLooper();
-        return mCityModel.getHomeCity();
+        return mCityModel.getHomeCity(getHomeTimeZone(TimeZone.getDefault()));
     }
 
     /**
@@ -850,6 +854,41 @@ public final class DataModel {
     public void removeSilentSettingsListener(@NonNull OnSilentSettingsListener silentSettingsListener) {
         enforceMainLooper();
         mSilentSettingsModel.removeSilentSettingsListener(silentSettingsListener);
+    }
+
+    /**
+     * @return a description of the time zones available for selection.
+     */
+    public TimeZones getTimeZones() {
+        enforceMainLooper();
+        return mTimeZoneModel.getTimeZones();
+    }
+
+    /**
+     * @param timeZoneId identifies the timezone to locate.
+     * @return the timezone name with the {@code timeZoneId}; {@code null} if it does not exist.
+     */
+    @Nullable
+    public CharSequence getTimeZoneDisplayName(@NonNull String timeZoneId) {
+        enforceMainLooper();
+        return mTimeZoneModel.getTimeZoneDisplayName(timeZoneId);
+    }
+
+    /**
+     * @return {@code true} if the users wants to automatically show a clock for their home timezone
+     * when they have traveled outside of that timezone.
+     */
+    public boolean getShowHomeClock() {
+        enforceMainLooper();
+        return mTimeZoneModel.getShowHomeClock();
+    }
+
+    /**
+     * @return the user's home timezone.
+     */
+    public TimeZone getHomeTimeZone(@NonNull TimeZone defaultTZ) {
+        enforceMainLooper();
+        return mTimeZoneModel.getHomeTimeZone(defaultTZ);
     }
 
     /**

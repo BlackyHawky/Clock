@@ -26,11 +26,11 @@
         android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/app_picker_recycler_view"
+            android:id="@+id/dialog_recycler_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingHorizontal="?attr/dialogPreferredPadding"
             android:clipToPadding="false"
+            android:scrollbars="vertical"
             tools:listitem="@layout/alarm_app_list_item" />
 
         <LinearLayout

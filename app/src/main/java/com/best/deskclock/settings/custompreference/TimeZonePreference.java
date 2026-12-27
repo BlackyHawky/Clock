@@ -2,8 +2,6 @@
 
 package com.best.deskclock.settings.custompreference;
 
-import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
-
 import android.content.Context;
 import android.util.AttributeSet;
 
@@ -11,8 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.DialogPreference;
 
-import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.utils.Utils;
+import com.best.deskclock.data.DataModel;
 
 import java.util.TimeZone;
 
@@ -29,14 +26,11 @@ public class TimeZonePreference extends DialogPreference {
 
     @Override
     public CharSequence getSummary() {
-        String tzId = getTimeZone();
+        final String timeZoneId = getTimeZone();
 
-        boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(getDefaultSharedPreferences());
-        long currentTime = Utils.currentTimeMillis();
+        final CharSequence displayName = DataModel.getDataModel().getTimeZoneDisplayName(getTimeZone());
 
-        SettingsDAO.TimeZoneDescriptor descriptor = SettingsDAO.TimeZoneDescriptor.create(tzId, currentTime, isFlagEnabled);
-
-        return descriptor.timeZoneName();
+        return displayName != null ? displayName : timeZoneId;
     }
 
     /**

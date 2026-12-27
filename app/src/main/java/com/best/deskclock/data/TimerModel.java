@@ -65,7 +65,7 @@ import java.util.Set;
 /**
  * All {@link Timer} data is accessed via this model.
  */
-public final class TimerModel {
+final class TimerModel {
 
     /**
      * AlarmManager enforces a 5-second minimum futurity (MIN_FUTURITY) on scheduled alarms.

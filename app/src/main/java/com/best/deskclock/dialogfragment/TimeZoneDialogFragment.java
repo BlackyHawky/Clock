@@ -2,31 +2,32 @@
 
 package com.best.deskclock.dialogfragment;
 
-import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.DialogInterface;
-import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
-import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.LinearLayout;
-import android.widget.RadioButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.widget.NestedScrollView;
+import androidx.appcompat.widget.SearchView;
+import androidx.core.util.Consumer;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.best.deskclock.R;
+import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.TimeZones;
 import com.best.deskclock.databinding.TimeZoneDialogBinding;
@@ -36,6 +37,8 @@ import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -59,9 +62,12 @@ public class TimeZoneDialogFragment extends DialogFragment  {
 
     private TimeZoneDialogBinding mBinding;
 
-    private DisplayMetrics mDisplayMetrics;
     private String mPrefKey;
     private boolean mIsSearchFocused = false;
+
+    private TimeZoneAdapter mTimeZoneAdapter;
+
+    private String mSelectedTimeZone = "";
 
     /**
      * Creates a new instance of {@link TimeZoneDialogFragment} for use in the settings screen,
@@ -108,7 +114,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
-        outState.putString(ARG_SELECTED_TIMEZONE, getSelectedTimeZone());
+        outState.putString(ARG_SELECTED_TIMEZONE, mSelectedTimeZone);
 
         if (mBinding != null) {
             outState.putString(KEY_SEARCH_QUERY, mBinding.searchView.getQuery().toString());
@@ -120,11 +126,8 @@ public class TimeZoneDialogFragment extends DialogFragment  {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences();
-        Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
-        mDisplayMetrics = getResources().getDisplayMetrics();
-
-        boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(prefs);
+        TimeZones timeZones = DataModel.getDataModel().getTimeZones();
+        Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
 
         mPrefKey = requireArguments().getString(ARG_PREF_KEY, null);
 
@@ -133,18 +136,32 @@ public class TimeZoneDialogFragment extends DialogFragment  {
             selectedTimeZone = savedInstanceState.getString(ARG_SELECTED_TIMEZONE, selectedTimeZone);
         }
 
+        mSelectedTimeZone = selectedTimeZone;
+
         mBinding = TimeZoneDialogBinding.inflate(getLayoutInflater());
 
-        long currentTime = Utils.currentTimeMillis();
-        TimeZones timeZones = SettingsDAO.getTimeZones(currentTime, isFlagEnabled);
-        int paddingStart = (int) dpToPx(20, getResources().getDisplayMetrics());
-        int minHeight = (int) dpToPx(48, getResources().getDisplayMetrics());
+        final LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
 
-        populateRadioGroup(timeZones, selectedTimeZone, typeface, paddingStart, minHeight);
+        mBinding.dialogRecyclerView.setLayoutManager(layoutManager);
+
+        mTimeZoneAdapter = new TimeZoneAdapter(timeZones, mSelectedTimeZone, typeface, Utils.getLocaleFromContext(requireContext()),
+            timeZoneId -> {
+            mSelectedTimeZone = timeZoneId;
+            saveAndDismiss(timeZoneId);
+        });
+
+        mBinding.dialogRecyclerView.setAdapter(mTimeZoneAdapter);
+
+        // Disable the glow effect when scrolling through the time zone lists
+        mBinding.dialogRecyclerView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         bindSearchBar(typeface, savedInstanceState);
 
-        mBinding.listOptions.setOnCheckedChangeListener((group, checkedId) -> saveAndDismiss(getSelectedTimeZone()));
+        final int selectedPosition = mTimeZoneAdapter.getSelectedPosition();
+
+        if (selectedPosition != RecyclerView.NO_POSITION) {
+            layoutManager.scrollToPosition(Math.max(0, selectedPosition - 5));
+        }
 
         boolean isPreference = (mPrefKey != null);
 
@@ -178,73 +195,21 @@ public class TimeZoneDialogFragment extends DialogFragment  {
     @Override
     public void onDestroyView() {
         mIsSearchFocused = false;
+
+        if (mBinding != null) {
+            mBinding.dialogRecyclerView.setAdapter(null);
+        }
+
+        mTimeZoneAdapter = null;
         mBinding = null;
 
         super.onDestroyView();
     }
 
-    private void populateRadioGroup(@NonNull TimeZones timeZones, @NonNull String selectedTimeZone, @NonNull Typeface typeface,
-                                    int paddingStart, int minHeight) {
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-
-        MaterialRadioButton checkedButton = null;
-
-        for (int i = 0; i < timeZones.timeZoneIds().length; i++) {
-            String tag = timeZones.timeZoneIds()[i].toString();
-            String name = timeZones.timeZoneNames()[i].toString();
-
-            MaterialRadioButton radioButton = new MaterialRadioButton(requireContext());
-            radioButton.setId(View.generateViewId());
-            radioButton.setLayoutParams(params);
-            radioButton.setText(name);
-            radioButton.setTag(tag);
-            radioButton.setTypeface(typeface);
-            radioButton.setPadding(paddingStart, 0, 0, 0);
-            radioButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            radioButton.setMinHeight(minHeight);
-
-            mBinding.listOptions.addView(radioButton);
-
-            if (TextUtils.equals(selectedTimeZone, tag)) {
-                radioButton.setChecked(true);
-                // Prevent the RadioButton animation on the currently selected item when the Dialog opens.
-                radioButton.jumpDrawablesToCurrentState();
-                checkedButton = radioButton;
-            }
-        }
-
-        if (checkedButton != null && mBinding.listOptions.getParent() instanceof NestedScrollView scrollView) {
-            final View finalCheckedButton = checkedButton;
-            scrollView.post(() -> {
-                int scrollToY = finalCheckedButton.getTop() - (scrollView.getHeight() / 3);
-                scrollView.scrollTo(0, Math.max(0, scrollToY));
-            });
-        }
-    }
-
-    private String getSelectedTimeZone() {
-        if (mBinding == null) {
-            return "";
-        }
-
-        int checkedId = mBinding.listOptions.getCheckedRadioButtonId();
-
-        if (checkedId != -1) {
-            RadioButton radioButton = mBinding.listOptions.findViewById(checkedId);
-            if (radioButton != null && radioButton.getTag() != null) {
-                return radioButton.getTag().toString();
-            }
-        }
-
-        return "";
-    }
-
     private void bindSearchBar(@NonNull Typeface generalTypeface, @Nullable Bundle savedInstanceState) {
-        SearchUtils.styleSearchView(mBinding.searchView, generalTypeface, mDisplayMetrics);
+        SearchUtils.styleSearchView(mBinding.searchView, generalTypeface, getResources().getDisplayMetrics());
 
-        mBinding.searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+        mBinding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 mBinding.searchView.clearFocus();
@@ -253,7 +218,9 @@ public class TimeZoneDialogFragment extends DialogFragment  {
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                filterTimeZones(newText);
+                if (mTimeZoneAdapter != null) {
+                    mTimeZoneAdapter.filter(newText);
+                }
                 return true;
             }
         });
@@ -284,7 +251,9 @@ public class TimeZoneDialogFragment extends DialogFragment  {
 
             mBinding.searchView.setQuery(query, false);
 
-            filterTimeZones(query);
+            if (mTimeZoneAdapter != null) {
+                mTimeZoneAdapter.filter(query);
+            }
 
             if (mIsSearchFocused) {
                 mBinding.searchView.requestFocus();
@@ -302,34 +271,6 @@ public class TimeZoneDialogFragment extends DialogFragment  {
         }
     }
 
-    /**
-     * Filters {@link MaterialRadioButton} by changing their visibility.
-     */
-    private void filterTimeZones(@NonNull String query) {
-        if (mBinding == null) {
-            return;
-        }
-
-        Locale locale = Utils.getLocaleFromContext(requireContext());
-        String lowerCaseQuery = Utils.removeSpecialCharacters(query).toLowerCase(locale);
-        int count = mBinding.listOptions.getChildCount();
-
-        for (int i = 0; i < count; i++) {
-            View child = mBinding.listOptions.getChildAt(i);
-
-            if (child instanceof MaterialRadioButton radioButton) {
-                String rawName = radioButton.getText().toString();
-                String name = Utils.removeSpecialCharacters(rawName).toLowerCase(locale);
-
-                if (name.contains(lowerCaseQuery)) {
-                    radioButton.setVisibility(View.VISIBLE);
-                } else {
-                    radioButton.setVisibility(View.GONE);
-                }
-            }
-        }
-    }
-
     private void saveAndDismiss(@NonNull String timeZone) {
         Bundle result = new Bundle();
         result.putString(RESULT_TIMEZONE, timeZone);
@@ -340,6 +281,110 @@ public class TimeZoneDialogFragment extends DialogFragment  {
 
         getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
         dismiss();
+    }
+
+    // *********************************************
+    // ** INTERNAL CLASSES FOR THE TIME ZONE LIST **
+    // *********************************************
+
+    private record TimeZoneItem(String id, String name) {
+    }
+
+    private static final class TimeZoneAdapter extends RecyclerView.Adapter<TimeZoneAdapter.TimeZoneViewHolder> {
+
+        private final List<TimeZoneItem> mAllItems = new ArrayList<>();
+        private final List<TimeZoneItem> mFilteredItems = new ArrayList<>();
+
+        private final String mSelectedTimeZone;
+        private final Consumer<String> mOnTimeZoneSelected;
+
+        private final Typeface mGeneralTypeface;
+        private final Locale mLocale;
+
+        TimeZoneAdapter(@NonNull TimeZones timeZones, @NonNull String selectedTimeZone, @NonNull Typeface generalTypeface,
+                        @NonNull Locale locale, @NonNull Consumer<String> onTimeZoneSelected) {
+
+            mSelectedTimeZone = selectedTimeZone;
+            mGeneralTypeface = generalTypeface;
+            mLocale = locale;
+            mOnTimeZoneSelected = onTimeZoneSelected;
+
+            for (int i = 0; i < timeZones.timeZoneIds().length; i++) {
+                mAllItems.add(new TimeZoneItem(
+                    timeZones.timeZoneIds()[i].toString(),
+                    timeZones.timeZoneNames()[i].toString()));
+            }
+
+            mFilteredItems.addAll(mAllItems);
+        }
+
+        @NonNull
+        @Override
+        public TimeZoneViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.time_zone_item, parent, false);
+
+            return new TimeZoneViewHolder(view, mGeneralTypeface);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull TimeZoneViewHolder holder, int position) {
+            TimeZoneItem item = mFilteredItems.get(position);
+
+            holder.radioButton.setText(item.name);
+            holder.radioButton.setTag(item.id);
+            holder.radioButton.setChecked(TextUtils.equals(mSelectedTimeZone, item.id));
+
+            holder.itemView.setOnClickListener(v -> mOnTimeZoneSelected.accept(item.id));
+        }
+
+        @Override
+        public int getItemCount() {
+            return mFilteredItems.size();
+        }
+
+        @SuppressLint("NotifyDataSetChanged")
+        void filter(@NonNull String query) {
+            mFilteredItems.clear();
+
+            final String normalizedQuery = Utils.removeSpecialCharacters(query).toLowerCase(mLocale);
+
+            if (normalizedQuery.isEmpty()) {
+                mFilteredItems.addAll(mAllItems);
+            } else {
+                for (TimeZoneItem item : mAllItems) {
+                    final String normalizedName = Utils.removeSpecialCharacters(item.name).toLowerCase(mLocale);
+
+                    if (normalizedName.contains(normalizedQuery)) {
+                        mFilteredItems.add(item);
+                    }
+                }
+            }
+
+            notifyDataSetChanged();
+        }
+
+        int getSelectedPosition() {
+            for (int i = 0; i < mFilteredItems.size(); i++) {
+                if (TextUtils.equals(mSelectedTimeZone, mFilteredItems.get(i).id)) {
+                    return i;
+                }
+            }
+
+            return RecyclerView.NO_POSITION;
+        }
+
+        private static final class TimeZoneViewHolder extends RecyclerView.ViewHolder {
+
+            final MaterialRadioButton radioButton;
+
+            TimeZoneViewHolder(@NonNull View itemView, @NonNull Typeface typeface) {
+                super(itemView);
+
+                radioButton = itemView.findViewById(R.id.radio_button);
+
+                radioButton.setTypeface(typeface);
+            }
+        }
     }
 
 }

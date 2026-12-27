@@ -436,11 +436,19 @@ public class Utils {
         // Baker and Howland Islands.
         final String region = "Etc/GMT+12".equals(timeZoneId) ? "UM" : android.icu.util.TimeZone.getRegion(timeZoneId);
 
-        if (region != null && region.matches("[A-Z]{2}") && !region.equals("ZZ")) {
-            final int firstLetter = Character.codePointAt(region, 0) - 'A' + 0x1F1E6;
-            final int secondLetter = Character.codePointAt(region, 1) - 'A' + 0x1F1E6;
+        if (region != null && region.length() == 2) {
+            final char first = region.charAt(0);
+            final char second = region.charAt(1);
 
-            return new String(Character.toChars(firstLetter)) + new String(Character.toChars(secondLetter));
+            if (first >= 'A' && first <= 'Z'
+                && second >= 'A' && second <= 'Z'
+                && !region.equals("ZZ")) {
+
+                final int firstLetter = first - 'A' + 0x1F1E6;
+                final int secondLetter = second - 'A' + 0x1F1E6;
+
+                return new String(new int[] { firstLetter, secondLetter }, 0, 2);
+            }
         }
 
         // Generic time zones (UTC, GMT, etc.).

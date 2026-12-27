@@ -392,7 +392,7 @@ public final class ClockFragment extends DeskClockFragment {
         mSettings.cityNoteSize = SettingsDAO.getCityNoteSize(getPrefs());
         mSettings.cityDigitalClockSize = SettingsDAO.getCityDigitalClockSize(getPrefs());
         mSettings.cityAnalogClockSize = SettingsDAO.getCityAnalogClockSize(getPrefs());
-        mSettings.showHomeClock = SettingsDAO.getShowHomeClock(getPrefs());
+        mSettings.showHomeClock = getDataModel().getShowHomeClock();
         mSettings.isCityFlagEnabled = SettingsDAO.isCityFlagEnabled(getPrefs());
         mSettings.isCityNoteEnabled = SettingsDAO.isCityNoteEnabled(getPrefs());
         mSettings.citySorting = SettingsDAO.getCitySorting(getPrefs());

@@ -12,17 +12,14 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.EdgeEffect;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -30,6 +27,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.SearchView;
+import androidx.core.util.Consumer;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModel;
@@ -70,8 +68,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
 
     private AlarmAppPickerDialogBinding mBinding;
 
-    private DisplayMetrics mDisplayMetrics;
-    private AppListAdapter mAdapter;
+    private AppListAdapter mAppListAdapter;
     private boolean mIsSearchFocused = false;
 
     /**
@@ -104,13 +101,12 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
         final Locale locale = Utils.getLocaleFromContext(requireContext());
-        mDisplayMetrics = getResources().getDisplayMetrics();
 
         mBinding = AlarmAppPickerDialogBinding.inflate(getLayoutInflater());
 
-        mBinding.appPickerRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mBinding.dialogRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        mAdapter = new AppListAdapter(generalTypeface, locale, appItem -> {
+        mAppListAdapter = new AppListAdapter(generalTypeface, locale, appItem -> {
             Bundle result = new Bundle();
             result.putString(RESULT_APP_NAME, appItem.appName);
             result.putString(RESULT_PACKAGE_NAME, appItem.packageName);
@@ -118,21 +114,10 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
             dismiss();
         });
 
-        mBinding.appPickerRecyclerView.setAdapter(mAdapter);
+        mBinding.dialogRecyclerView.setAdapter(mAppListAdapter);
 
         // Disable the glow effect when scrolling through the app's lists
-        mBinding.appPickerRecyclerView.setEdgeEffectFactory(new RecyclerView.EdgeEffectFactory() {
-            @NonNull
-            @Override
-            protected EdgeEffect createEdgeEffect(@NonNull RecyclerView view, int direction) {
-                return new EdgeEffect(view.getContext()) {
-                    @Override
-                    public boolean draw(Canvas canvas) {
-                        return false;
-                    }
-                };
-            }
-        });
+        mBinding.dialogRecyclerView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         loadInstalledApps(generalTypeface, savedInstanceState, locale);
 
@@ -177,9 +162,9 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
                 if (mBinding != null) {
                     mBinding.loadingContainer.setVisibility(GONE);
                     mBinding.searchView.setVisibility(VISIBLE);
-                    mBinding.appPickerRecyclerView.setVisibility(VISIBLE);
+                    mBinding.dialogRecyclerView.setVisibility(VISIBLE);
 
-                    mAdapter.setApps(viewModel.getCachedAppList());
+                    mAppListAdapter.setApps(viewModel.getCachedAppList());
                     bindSearchBar(typeface, savedInstanceState);
                 }
             });
@@ -188,7 +173,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
         }
 
         mBinding.searchView.setVisibility(GONE);
-        mBinding.appPickerRecyclerView.setVisibility(GONE);
+        mBinding.dialogRecyclerView.setVisibility(GONE);
 
         mBinding.loadingAppsText.setTypeface(typeface);
 
@@ -228,9 +213,9 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
 
                     mBinding.loadingContainer.setVisibility(GONE);
                     mBinding.searchView.setVisibility(VISIBLE);
-                    mBinding.appPickerRecyclerView.setVisibility(VISIBLE);
+                    mBinding.dialogRecyclerView.setVisibility(VISIBLE);
 
-                    mAdapter.setApps(appList);
+                    mAppListAdapter.setApps(appList);
 
                     bindSearchBar(typeface, savedInstanceState);
                 }
@@ -239,7 +224,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
     }
 
     private void bindSearchBar(@NonNull Typeface generalTypeface, @Nullable Bundle savedInstanceState) {
-        SearchUtils.styleSearchView(mBinding.searchView, generalTypeface, mDisplayMetrics);
+        SearchUtils.styleSearchView(mBinding.searchView, generalTypeface, getResources().getDisplayMetrics());
 
         mBinding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -250,8 +235,8 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
 
             @Override
             public boolean onQueryTextChange(@NonNull String query) {
-                if (mAdapter != null) {
-                    mAdapter.filter(query);
+                if (mAppListAdapter != null) {
+                    mAppListAdapter.filter(query);
                 }
 
                 return true;
@@ -284,8 +269,8 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
 
             mBinding.searchView.setQuery(query, false);
 
-            if (mAdapter != null) {
-                mAdapter.filter(query);
+            if (mAppListAdapter != null) {
+                mAppListAdapter.filter(query);
             }
 
             if (mIsSearchFocused) {
@@ -309,6 +294,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
     // ***************************************
 
     public static class AppPickerViewModel extends ViewModel {
+
         private List<AppItem> mCachedAppList = null;
 
         public List<AppItem> getCachedAppList() {
@@ -318,22 +304,24 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
         public void setCachedAppList(@NonNull List<AppItem> cachedAppList) {
             mCachedAppList = cachedAppList;
         }
+
     }
 
     public record AppItem(@NonNull String appName, @NonNull String packageName, @NonNull Drawable icon, @NonNull String searchName) {
     }
 
     private static class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.AppViewHolder> {
+
         private List<AppItem> mAllApps = new ArrayList<>();
         private List<AppItem> mFilteredApps = new ArrayList<>();
         private final Typeface mGeneralTypeface;
         private final Locale mLocale;
-        private final OnAppClickListener mListener;
+        private final Consumer<AppItem> mOnAppSelected;
 
-        private AppListAdapter(@NonNull Typeface generalTypeFace, @NonNull Locale locale, @NonNull OnAppClickListener listener) {
+        private AppListAdapter(@NonNull Typeface generalTypeFace, @NonNull Locale locale, @NonNull Consumer<AppItem> onAppSelected) {
             mGeneralTypeface = generalTypeFace;
             mLocale = locale;
-            mListener = listener;
+            mOnAppSelected = onAppSelected;
         }
 
         @NonNull
@@ -349,7 +337,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
 
             holder.appNameView.setText(app.appName);
             holder.appIconView.setImageDrawable(app.icon);
-            holder.itemView.setOnClickListener(v -> mListener.onAppClick(app));
+            holder.itemView.setOnClickListener(v -> mOnAppSelected.accept(app));
         }
 
         @Override
@@ -385,6 +373,7 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
         }
 
         private static class AppViewHolder extends RecyclerView.ViewHolder {
+
             final ImageView appIconView;
             final TextView appNameView;
 
@@ -398,8 +387,6 @@ public class AlarmAppPickerDialogFragment extends DialogFragment {
             }
         }
 
-        interface OnAppClickListener {
-            void onAppClick(@NonNull AppItem app);
-        }
     }
+
 }

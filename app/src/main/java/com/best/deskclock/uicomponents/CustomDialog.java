@@ -124,7 +124,7 @@ public class CustomDialog {
                 View scrollableView = finalDialogContent.findViewById(R.id.scroll_view);
 
                 if (scrollableView == null) {
-                    scrollableView = finalDialogContent.findViewById(R.id.app_picker_recycler_view);
+                    scrollableView = finalDialogContent.findViewById(R.id.dialog_recycler_view);
                 }
 
                 if (scrollableView != null) {

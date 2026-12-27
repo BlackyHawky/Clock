@@ -56,7 +56,6 @@ import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.TimeZones;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.databinding.AlarmEditBottomSheetBinding;
@@ -860,13 +859,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         if (TextUtils.isEmpty(mAlarm.timeZone)) {
-            mBinding.timezoneValue.setText(getString(R.string.label_default));
+            mBinding.timezoneValue.setText(R.string.label_default);
         } else {
-            long currentTime = Utils.currentTimeMillis();
-            boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(mPrefs);
-
-            TimeZones timeZones = SettingsDAO.getTimeZones(currentTime, isFlagEnabled);
-            CharSequence displayName = timeZones.getTimeZoneName(mAlarm.timeZone);
+            CharSequence displayName = mDataModel.getTimeZoneDisplayName(mAlarm.timeZone);
 
             mBinding.timezoneValue.setText(displayName != null ? displayName : mAlarm.timeZone);
         }
