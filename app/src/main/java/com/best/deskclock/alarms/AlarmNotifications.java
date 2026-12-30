@@ -39,6 +39,7 @@ import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
+import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 
 import java.text.DateFormat;
@@ -354,6 +355,11 @@ public final class AlarmNotifications {
 
     @SuppressLint("LaunchActivityFromNotification")
     static synchronized void showMissedNotification(@NonNull AlarmInstance instance) {
+        if (RingtoneUtils.RINGTONE_SILENT.equals(instance.mRingtone) && !instance.mVibrate && !instance.mFlash) {
+            LogUtils.v("Dummy alarm: skip missed notification for instance " + instance.mId);
+            return;
+        }
+
         final Context appContext = DeskClockApplication.getAppContext();
 
         if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
