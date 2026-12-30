@@ -311,7 +311,7 @@ public class Utils {
         String normalized = Normalizer.normalize(token, Normalizer.Form.NFD);
         String withoutAccents = normalized.replaceAll("\\p{M}+", "");
 
-        return withoutAccents.replaceAll("[ -.']", "");
+        return withoutAccents.replaceAll("[ .'-]", "");
     }
 
     /**
