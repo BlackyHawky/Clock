@@ -289,7 +289,7 @@
     <string name="sort_timer_descending_duration">길이 (내림차순)</string>
     <string name="clock_style_analog_material">아날로그 (Material)</string>
     <string name="clock_style_spinner">스피너</string>
-    <string name="app_slogan">AOSP 기반 100% 오픈 소스 시계 앱</string>
+    <string name="app_slogan">AOSP DeskClock 기반 100% 오픈 소스 시계 앱</string>
     <string name="features_title">주요 기능</string>
     <string name="timer_volume_buttons_action_title">볼륨 버튼으로 만료된 타이머 초기화</string>
     <string name="preview_title">미리보기</string>
@@ -362,7 +362,7 @@
     <string name="github_dialog_message">프로젝트의 GitHub 페이지를 엽니다.\n\n%s</string>
     <string name="whats_new_dialog_message">변경 사항 페이지를 엽니다.\n\n%s</string>
     <string name="license_dialog_message">라이선스 페이지를 엽니다.\n\n%s</string>
-    <string name="ignore_battery_optimizations_title">배터리 사용량 최적화 끄기</string>
+    <string name="ignore_battery_optimizations_title">배터리 사용량 최적화 무시</string>
     <string name="revoke_permission_dialog_message">정말 이 권한을 삭제할까요?</string>
     <string name="ignore_battery_optimizations_dialog_title">배터리 사용량 최적화</string>
     <string name="permission_denied">거부됨</string>
@@ -383,7 +383,7 @@
     <string name="version_text">버전 <xliff:g id="VERSION_NUMBER" example="1.0">%1$s</xliff:g></string>
     <string name="about_github_link">GitHub에서 보기</string>
     <string name="sort_name">이름</string>
-    <string name="first_launch_important_info_message">앱이 정상적으로 작동하려면 &lt;b&gt;기기의 일부 설정을 변경해야 합니다.&lt;/b&gt;&lt;br&gt;&lt;br&gt; • &lt;b&gt;배터리 사용량 최적화&lt;/b&gt;&lt;br&gt; &lt;br&gt; • &lt;b&gt;알림&lt;/b&gt; &lt;br&gt; &lt;br&gt;%s&lt;i&gt;사용 중인 Android 버전에 따라 알림 등 일부 설정은 이미 최적화되어 있을 수 있습니다.&lt;/i&gt;&lt;br&gt;&lt;br&gt;이 설정은 나중에 권한 관리 설정에서도 변경할 수 있습니다.</string>
+    <string name="first_launch_important_info_message">앱이 정상적으로 작동하려면 &lt;b&gt;기기의 일부 설정을 변경해야 합니다.&lt;/b&gt;&lt;br&gt;&lt;br&gt; • &lt;b&gt;배터리 사용량 최적화&lt;/b&gt;&lt;br&gt; &lt;br&gt; • &lt;b&gt;알림&lt;/b&gt; &lt;br&gt; &lt;br&gt;%s&lt;i&gt;사용 중인 Android 버전에 따라 알림 등 일부 설정은 이미 최적화되어 있을 수 있습니다.&lt;/i&gt;&lt;br&gt;&lt;br&gt;이 설정은 나중에 \"권한 관리\" 설정에서도 변경할 수 있습니다.</string>
     <string name="about_translate_link">Codeberg에서 앱 번역</string>
     <string name="translate_dialog_message">Codeberg 페이지를 엽니다.\n\n%s</string>
     <string name="alarm_settings_summary">스타일, 글꼴, 기본 벨소리, 음량, 알람 해제나 미루기 동작, 한 주의 시작 요일, 미리 알림 시간 사용자 지정</string>
@@ -699,7 +699,7 @@
     <string name="timer_button_time_note">참고: 0으로 설정하면 이 버튼을 숨깁니다.</string>
     <string name="display_enabled_alarm_badge_title">알람이 켜졌을 때 배지 표시</string>
     <string name="delete_alarms_with_category_title">분류를 삭제할 때 알람도 삭제</string>
-    <string name="delete_alarms_with_category_summary">끄면, 알람을 기본 카테고리로 이동</string>
+    <string name="delete_alarms_with_category_summary">끄면, 알람을 기본 분류로 이동</string>
     <string name="display_locked_alarms_first_title">잠긴 알람을 먼저 표시</string>
     <string name="display_low_alarm_volume_warning_title">알람 음량이 최소로 설정되었을 때 경고 표시</string>
     <string name="enable_delete_occasional_alarm_by_default_dialog_message">모든 알람의 \"알람을 해제하면 알람 삭제\" 기능이 비활성화됩니다.%s</string>
@@ -722,7 +722,7 @@
     <string name="general_category_title">일반</string>
     <string name="advanced_category_title">고급</string>
     <string name="confirm_remove_all_custom_ringtones">정말로 사용자 지정 벨소리를 모두 삭제하시겠습니까?\n\n현재 벨소리를 쓰는 알람 및 타이머가 기본 소리로 초기화됩니다.</string>
-    <string name="dnd_permission_title">방해 금지</string>
+    <string name="dnd_permission_title">방해 금지 비활성화</string>
     <string name="dnd_dialog_title">방해 금지</string>
     <string name="dnd_dialog_text">이 권한은 알람을 끌 때 앱이 \"방해 금지\" 모드를 자동으로 끌 수 있도록 허용합니다.\n\n일어난 뒤 중요한 전화나 메시지를 놓치지 않도록 켜는 것을 권장합니다.</string>
     <string name="permission_optional">선택</string>
@@ -762,4 +762,17 @@
     <string name="cover_screen_dialog_text">일부 폴더블 폰의 경우, 닫아두면 알람 화면이 커버 화면에 나타나지 않습니다. 알림만 받게 됩니다.\n\n\"다른 앱 위에 표시\" 권한을 통해 폰이 닫혔을 때 앱이 커버 화면에 알람 화면을 띄울 수 있게 하면, 폰을 열지 않고도 알람을 미루거나 해제할 수 있습니다.\n\n이 카드를 눌러 시스템 설정을 열고, 목록에서 이 앱을 찾은 뒤 권한을 허용하거나 거부하세요.</string>
     <string name="city_difference_time_size_title">도시 시간차 크기</string>
     <string name="slide_zone_height_title">닦는 영역 높이</string>
+    <string name="description_lock_icon">잠김</string>
+    <string name="description_sync_alarm_icon">동기화됨</string>
+    <string name="description_time_zone_icon">시간대</string>
+    <string name="search_timer_title">타이머 검색</string>
+    <string name="metric_notifications_title">측정항목 스타일 알림 활성화</string>
+    <string name="status_icons_to_display_title">알람 카드에 표시할 상태 아이콘</string>
+    <string name="motorola_cover_screen_access_title">커버 화면에서 앱 열기</string>
+    <string name="motorola_cover_screen_access_dialog_title">커버 화면 접근 (Motorola)</string>
+    <string name="motorola_cover_screen_access_dialog_text">Motorola 플립 폰에서는, Motorola 설정에서 허용한 앱만 커버 화면에서 열 수 있습니다. 허용하지 않으면 앱이 커버 화면을 확인할 수 없으므로, \"다른 앱 위에 표시\" 권한이 있어도 커버 화면에서 알람 화면이 열리지 않게 되며, 전원 및 음량 버튼으로 알람을 미루거나 해제할 수 없습니다.\n\n이 카드를 눌러 Motorola 설정을 열고, 목록에서 이 앱의 설정을 켜세요.</string>
+    <string name="enable_timer_sorting_by_category_title">분류별로 타이머 정렬</string>
+    <string name="display_active_timer_badge_title">타이머가 켜졌을 때 배지 표시</string>
+    <string name="delete_timers_with_category_title">분류를 삭제할 때 타이머도 삭제</string>
+    <string name="delete_timers_with_category_summary">끄면, 타이머를 기본 분류로 이동</string>
 </resources>

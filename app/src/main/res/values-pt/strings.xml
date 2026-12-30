@@ -24,11 +24,11 @@
     <string name="alarm_today" msgid="7873594221106531654">"Hoje"</string>
     <string name="alarm_alert_dismiss_text" msgid="4942914605480888820">Dispensar</string>
     <string name="alarm_missed_title" msgid="3828345099754063392">"Alarme perdido"</string>
-    <string name="alarm_missed_text" msgid="6585658367289194023">"<xliff:g id="ALARM_TIME">%1$s</xliff:g> - <xliff:g id="ALARM_LABEL">%2$s</xliff:g>"</string>
+    <string name="alarm_missed_text" msgid="6585658367289194023"><xliff:g id="alarm_time">%1$s</xliff:g> - <xliff:g id="alarm_label">%2$s</xliff:g></string>
     <string name="alarm_alert_snoozed_text" msgid="7064642998528766113">"Adiado"</string>
     <string name="alarm_alert_off_text" msgid="4472073417593915002">"Alarme desativado"</string>
     <string name="alarm_alert_snooze_text" msgid="1774416052207651584">"Soneca"</string>
-    <string name="alarm_alert_snooze_until" msgid="6958013659168344550">"Em soneca até <xliff:g id="TIME">%s</xliff:g>"</string>
+    <string name="alarm_alert_snooze_until" msgid="6958013659168344550">Adiado até <xliff:g id="time">%s</xliff:g></string>
     <string name="alarm_alert_predismiss_title" msgid="5723945586913705445">"Alarme próximo"</string>
     <string name="missed_alarm_has_been_deleted" msgid="5295473204045979335">"Seu alarme perdido foi excluído"</string>
     <string name="timer_notifications_less_min" msgid="5481375048976427255">"Resta menos de um minuto"</string>
@@ -51,34 +51,34 @@
     <string name="alarm_confirmation_toast_7" tools:ignore="StringFormatCount">"Alarme definido para <xliff:g id="HOURS">%2$s</xliff:g> e <xliff:g id="MINUTES">%3$s</xliff:g> a partir de agora."</string>
     <string name="alarm_confirmation_toast_8">"Alarme definido para <xliff:g id="DAYS">%1$s</xliff:g>, <xliff:g id="HOURS">%2$s</xliff:g> e <xliff:g id="MINUTES">%3$s</xliff:g> a partir de agora."</string>
     <plurals name="days" formatted="false" msgid="3706846447285206235">
-        <item quantity="one"><xliff:g id="NUMBER">%s</xliff:g> dia</item>
-        <item quantity="many"><xliff:g id="NUMBER">%s</xliff:g> dias</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> dias</item>
+        <item quantity="one"><xliff:g id="number">%s</xliff:g> dia</item>
+        <item quantity="many"><xliff:g id="number">%s</xliff:g> dias</item>
+        <item quantity="other"><xliff:g id="number">%s</xliff:g> dias</item>
     </plurals>
     <plurals name="hours" formatted="false" msgid="3871283109767171655">
-        <item quantity="one"><xliff:g id="NUMBER">%s</xliff:g> hora</item>
-        <item quantity="many"><xliff:g id="NUMBER">%s</xliff:g> horas</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> horas</item>
+        <item quantity="one"><xliff:g id="number">%s</xliff:g> hora</item>
+        <item quantity="many"><xliff:g id="number">%s</xliff:g> horas</item>
+        <item quantity="other"><xliff:g id="number">%s</xliff:g> horas</item>
     </plurals>
     <plurals name="hours_short" formatted="false" msgid="3709250715691092925">
-        <item quantity="one"><xliff:g id="NUMBER">%s</xliff:g> h</item>
-        <item quantity="many"><xliff:g id="NUMBER">%s</xliff:g> h</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> h</item>
+        <item quantity="one"><xliff:g id="number">%s</xliff:g> h</item>
+        <item quantity="many"><xliff:g id="number">%s</xliff:g> h</item>
+        <item quantity="other"><xliff:g id="number">%s</xliff:g> h</item>
     </plurals>
     <plurals name="minutes" formatted="false" msgid="5484431721696058697">
-        <item quantity="one"><xliff:g id="NUMBER">%s</xliff:g> minuto</item>
-        <item quantity="many"><xliff:g id="NUMBER">%s</xliff:g> minutos</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> minutos</item>
+        <item quantity="one"><xliff:g id="number">%s</xliff:g> minuto</item>
+        <item quantity="many"><xliff:g id="number">%s</xliff:g> minutos</item>
+        <item quantity="other"><xliff:g id="number">%s</xliff:g> minutos</item>
     </plurals>
     <plurals name="minutes_short" formatted="false" msgid="6397328304369080233">
-        <item quantity="one"><xliff:g id="NUMBER">%s</xliff:g> min</item>
-        <item quantity="many"><xliff:g id="NUMBER">%s</xliff:g> min</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> min</item>
+        <item quantity="one"><xliff:g example="1" id="number">%s</xliff:g> min</item>
+        <item quantity="many"><xliff:g example="7" id="number">%s</xliff:g> min</item>
+        <item quantity="other"><xliff:g example="7" id="number">%s</xliff:g> min</item>
     </plurals>
     <plurals name="seconds" formatted="false" msgid="670343577734266047">
-        <item quantity="one"><xliff:g id="NUMBER">%s</xliff:g> segundo</item>
-        <item quantity="many"><xliff:g id="NUMBER">%s</xliff:g> segundos</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> segundos</item>
+        <item quantity="one"><xliff:g id="number">%s</xliff:g> segundo</item>
+        <item quantity="many"><xliff:g id="number">%s</xliff:g> segundos</item>
+        <item quantity="other"><xliff:g id="number">%s</xliff:g> segundos</item>
     </plurals>
     <string name="every_day" msgid="4100909974923444602">"Todos os dias"</string>
     <string name="day_concat" msgid="971998564991636532">", "</string>
@@ -114,10 +114,10 @@
     <string name="button_alarms" msgid="3907838219512538763">"Adicionar alarme"</string>
     <string name="screensaver_settings_title" msgid="2930695838866189483">"Protetor de tela"</string>
     <string name="menu_item_sort_by_gmt_offset" msgid="3120860422682721706">"Classificar por horário"</string>
-    <string name="menu_item_sort_by_name" msgid="1762931290495104106">"Classificar por nome"</string>
+    <string name="menu_item_sort_by_name" msgid="1762931290495104106">Alfabeticamente</string>
     <string name="selected_cities_label" msgid="3607479399424246605">"Cidades selecionadas"</string>
     <string name="sw_resume_button" msgid="2569360966002022248">"Retomar"</string>
-    <string name="reset" msgid="6616804728322906117">"Zerar"</string>
+    <string name="reset" msgid="6616804728322906117">Redefinir</string>
     <string name="sw_start_button" msgid="8373422516681242270">"Iniciar"</string>
     <string name="sw_pause_button" msgid="2422084453454138042">"Pausar"</string>
     <string name="sw_lap_button" msgid="6992264696039004233">"Volta"</string>
@@ -125,15 +125,15 @@
     <string name="hours_label" msgid="3393478155635368097">"h"</string>
     <string name="minutes_label" msgid="3568098128251438588">"m"</string>
     <string name="seconds_label" msgid="124655952824003246">"s"</string>
-    <string name="timer_setup_description" msgid="2488277921227564704">"<xliff:g id="HOURS">%1$s</xliff:g>, <xliff:g id="MINUTES">%2$s</xliff:g>, <xliff:g id="SECONDS">%3$s</xliff:g>"</string>
-    <string name="lap_number_single_digit" msgid="1051159504304610877">"Nº <xliff:g id="LAPNUMBER">%d</xliff:g>"</string>
-    <string name="lap_number_double_digit" msgid="2138536756534362037">"Nº <xliff:g id="LAPNUMBER">%02d</xliff:g>"</string>
-    <string name="sw_share_main" msgid="7703563468204234405">"Meu tempo é <xliff:g id="TIME">%s</xliff:g>"</string>
+    <string name="timer_setup_description" msgid="2488277921227564704"><xliff:g id="hours">%1$s</xliff:g>, <xliff:g id="minutes">%2$s</xliff:g>, <xliff:g id="seconds">%3$s</xliff:g></string>
+    <string name="lap_number_single_digit" msgid="1051159504304610877">Nº <xliff:g id="lapNumber">%d</xliff:g></string>
+    <string name="lap_number_double_digit" msgid="2138536756534362037">Nº <xliff:g id="lapNumber">%02d</xliff:g></string>
+    <string name="sw_share_main" msgid="7703563468204234405">Meu tempo é <xliff:g id="time">%s</xliff:g></string>
     <string name="sw_share_laps" msgid="614390674795945007">"Tempos de volta:"</string>
-    <string name="sw_notification_lap_number" msgid="3535420316052647126">"Volta <xliff:g id="NUMBER">%d</xliff:g>"</string>
+    <string name="sw_notification_lap_number" msgid="3535420316052647126">Volta <xliff:g id="number">%d</xliff:g></string>
     <string name="timer_add_timer" msgid="862733633862574752">"Adicionar timer"</string>
     <string name="timer_start" msgid="6158486445614356442">"Iniciar"</string>
-    <string name="timer_descriptive_delete" msgid="8794915342760383536">"Excluir <xliff:g id="NUMBER_STRING">%s</xliff:g>"</string>
+    <string name="timer_descriptive_delete" msgid="8794915342760383536">Excluir <xliff:g id="number_string">%s</xliff:g></string>
     <string name="timer_add_custom_time_description" msgid="6631211310420106116">"Adicionar %s minuto"</string>
     <string name="timer_stop" msgid="3361154678667736722">"Parar"</string>
     <string name="timer_stop_all" msgid="9080780442843034376">"Parar todos os timers"</string>
@@ -141,10 +141,10 @@
     <string name="timer_times_up" msgid="9190440395938519009">"Tempo esgotado"</string>
     <string name="timer_multi_times_up" msgid="1239104626836080409">"<xliff:g id="NUM_TIMERS">%d</xliff:g> timers expirados"</string>
     <string name="timer_notification_label" msgid="4933184831583137249">"Timer"</string>
-    <string name="missed_named_timer_notification_label" msgid="665604640028289175">"Timer perdido: <xliff:g id="NAME">%s</xliff:g>"</string>
+    <string name="missed_named_timer_notification_label" msgid="665604640028289175">Timer perdido: <xliff:g id="name">%s</xliff:g></string>
     <string name="timer_pause" msgid="3748323712728398743">"Pausar"</string>
-    <string name="hours_minutes_seconds" msgid="5680088738059791288">"<xliff:g id="HOURS">%1$d</xliff:g>:<xliff:g id="MINUTES">%2$02d</xliff:g>:<xliff:g id="SECONDS">%3$02d</xliff:g>"</string>
-    <string name="minutes_seconds" msgid="6189446107009577914">"<xliff:g id="MINUTES">%1$d</xliff:g>:<xliff:g id="SECONDS">%2$02d</xliff:g>"</string>
+    <string name="hours_minutes_seconds" msgid="5680088738059791288"><xliff:g id="hours">%1$d</xliff:g>:<xliff:g id="minutes">%2$02d</xliff:g>:<xliff:g id="seconds">%3$02d</xliff:g></string>
+    <string name="minutes_seconds" msgid="6189446107009577914"><xliff:g id="minutes">%1$d</xliff:g>:<xliff:g id="seconds">%2$02d</xliff:g></string>
     <string name="jocular_content_message_1">"Você é o rei da velocidade."</string>
     <string name="jocular_content_message_2">"Colha os frutos de seu trabalho."</string>
     <string name="jocular_content_message_3">"Os androides são rápidos, mas não tão rápidos quanto você!"</string>
@@ -159,15 +159,15 @@
     <string name="label_cities" msgid="8552462751129256730">"Cidades"</string>
     <string name="clock_settings" msgid="8317286807280600391">"Relógio"</string>
     <string name="clock_style" msgid="2265011060429742344">"Estilo"</string>
-    <string name="display_clock_seconds_pref" msgid="691506643469501643">Exibir horário com segundos</string>
+    <string name="display_clock_seconds_pref" msgid="691506643469501643">Exibir o horário com segundos</string>
     <string name="open_date_settings" msgid="7712226973337806152">"Alterar data e hora"</string>
     <string name="clock_style_analog">Analógico</string>
     <string name="clock_style_digital">Digital</string>
     <string name="automatic_home_clock" msgid="6274174710735449252">"Relógio de casa automático"</string>
-    <string name="automatic_home_clock_summary" msgid="6020476321040807273">"Ao viajar para outro fuso horário, adicionar um relógio para casa."</string>
+    <string name="automatic_home_clock_summary" msgid="6020476321040807273">Ao viajar para outro fuso horário, adicione um relógio com o horário de casa</string>
     <string name="home_time_zone" msgid="9199730676287974501">"Fuso horário de casa"</string>
-    <string name="city_checked" msgid="616847871968019">"Cidade marcada: <xliff:g id="CITY_NAME">%s</xliff:g>"</string>
-    <string name="city_unchecked" msgid="710212932781145918">"Cidade desmarcada: <xliff:g id="CITY_NAME">%s</xliff:g>"</string>
+    <string name="city_checked" msgid="616847871968019">Cidade marcada: <xliff:g id="city_name">%s</xliff:g></string>
+    <string name="city_unchecked" msgid="710212932781145918">Cidade desmarcada: <xliff:g id="city_name">%s</xliff:g></string>
     <string name="shortcut_new_alarm_short" msgid="3490418929139725538">"Novo alarme"</string>
     <string name="shortcut_new_alarm_long" msgid="4778064830147981089">"Criar novo alarme"</string>
     <string name="shortcut_new_timer_short" msgid="3793414543219297884">"Novo timer"</string>
@@ -185,40 +185,40 @@
     <string name="timer_settings" msgid="7955522143086154795">"Timers"</string>
     <string name="timer_vibrate_title" msgid="7788920024785587518">Timer com vibração</string>
     <string name="timer_paused" msgid="5941160896040771462">"Timer pausado"</string>
-    <string name="timers_in_use" msgid="5570729467344408506">"<xliff:g id="NUMBER">%d</xliff:g> timers"</string>
+    <string name="timers_in_use" msgid="5570729467344408506"><xliff:g id="number">%d</xliff:g> timers</string>
     <string name="alarm_undo" msgid="5710042601177655254">"desfazer"</string>
     <string name="alarm_deleted" msgid="6131529309389084785">"Alarme excluído"</string>
     <string name="world_day_of_week_label" msgid="5911196322328341288">/ <xliff:g id="label">%s</xliff:g></string>
-    <string name="world_time_ahead" msgid="625559988238637652">"<xliff:g id="TIME">%1$s</xliff:g> à frente"</string>
-    <string name="world_time_behind" msgid="5395771290726167865">"<xliff:g id="TIME">%1$s</xliff:g> atrás"</string>
-    <string name="world_hours_minutes_ahead" msgid="5132012793021696377">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g> à frente"</string>
-    <string name="world_hours_minutes_behind" msgid="8978567362140923698">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g> atrás"</string>
-    <string name="world_hours_tomorrow" msgid="2504465609269004794">"Amanhã, <xliff:g id="TIME">%1$s</xliff:g>"</string>
-    <string name="world_hours_yesterday" msgid="4425086322610882745">"Ontem, <xliff:g id="TIME">%1$s</xliff:g>"</string>
-    <string name="next_alarm_description" msgid="2650244835760747046">"Próximo alarme: <xliff:g id="ALARM_TIME">%s</xliff:g>"</string>
+    <string name="world_time_ahead" msgid="625559988238637652"><xliff:g id="time">%1$s</xliff:g> à frente</string>
+    <string name="world_time_behind" msgid="5395771290726167865"><xliff:g id="time">%1$s</xliff:g> atrás</string>
+    <string name="world_hours_minutes_ahead" msgid="5132012793021696377"><xliff:g id="hours">%1$s</xliff:g> <xliff:g id="minutes">%2$s</xliff:g> à frente</string>
+    <string name="world_hours_minutes_behind" msgid="8978567362140923698"><xliff:g id="hours">%1$s</xliff:g> <xliff:g id="minutes">%2$s</xliff:g> atrás</string>
+    <string name="world_hours_tomorrow" msgid="2504465609269004794">Amanhã, <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="world_hours_yesterday" msgid="4425086322610882745">Ontem, <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="next_alarm_description" msgid="2650244835760747046">Próximo alarme: <xliff:g id="alarm_time">%s</xliff:g></string>
     <string name="no_alarms" msgid="6429431324842022917">"Nenhum alarme"</string>
     <string name="invalid_time" msgid="2782334750243998633">"Hora inválida: <xliff:g id="INVALID_HOUR">%1$d</xliff:g>:<xliff:g id="INVALID_MINUTES">%2$d</xliff:g> <xliff:g id="INVALID_AMPM">%3$s</xliff:g>"</string>
-    <string name="no_alarm_at" msgid="8140632482969193119">"Nenhum alarme às <xliff:g id="ALARM_TIME_HOUR">%1$d</xliff:g>:<xliff:g id="ALARM_TIME_MINUTES">%2$d</xliff:g>"</string>
+    <string name="no_alarm_at" msgid="8140632482969193119">Nenhum alarme às <xliff:g id="alarm_time_hour">%1$d</xliff:g>:<xliff:g id="alarm_time_minutes">%2$d</xliff:g></string>
     <string name="no_scheduled_alarms" msgid="2115420148192753534">"Nenhum alarme programado"</string>
     <string name="no_label_specified" msgid="2008482054428460626">"Nenhum marcador especificado"</string>
     <string name="no_alarms_with_label" msgid="6250998794542941665">"Nenhum alarme contém o marcador"</string>
     <string name="no_alarm_scheduled_for_this_time" msgid="4463069177414482818">"Nenhum alarme programado para este horário"</string>
-    <string name="alarm_is_dismissed" msgid="5509897230565826642">"Alarme <xliff:g id="ALARM_TIME">%s</xliff:g> dispensado"</string>
-    <string name="alarm_is_set" msgid="5503226382620011088">"O alarme está definido para <xliff:g id="ALARM_TIME">%s</xliff:g>"</string>
+    <string name="alarm_is_dismissed" msgid="5509897230565826642">Alarme das <xliff:g id="alarm_time">%s</xliff:g> dispensado</string>
+    <string name="alarm_is_set" msgid="5503226382620011088">O alarme está definido para <xliff:g id="alarm_time">%s</xliff:g></string>
     <string name="timer_created" msgid="4381027137335885547">"Timer criado"</string>
     <plurals name="expired_timers_dismissed" formatted="false" msgid="1294953410988488149">
-        <item quantity="one"><xliff:g id="NUMBER">%d</xliff:g> timer dispensado</item>
-        <item quantity="many"><xliff:g id="NUMBER">%d</xliff:g> timers dispensados</item>
-        <item quantity="other"><xliff:g id="NUMBER">%d</xliff:g> timers dispensados</item>
+        <item quantity="one"><xliff:g id="number">%d</xliff:g> timer dispensado</item>
+        <item quantity="many"><xliff:g id="number">%d</xliff:g> timers dispensados</item>
+        <item quantity="other"><xliff:g id="number">%d</xliff:g> timers dispensados</item>
     </plurals>
     <string name="invalid_timer_length" msgid="3104567893212932487">"Duração do timer inválida"</string>
     <string name="invalid_timer" msgid="900957020728335675">"Timer inválido selecionado"</string>
     <string name="no_expired_timers" msgid="4624192298397846876">"Nenhum timer expirado"</string>
-    <string name="alarm_cant_be_dismissed_still_more_than_24_hours_away" msgid="8810520940995307437">Não é possível dispensar o alarme <xliff:g id="ALARM_TIME">%s</xliff:g> ainda, pois faltam mais de 24 horas para ele</string>
+    <string name="alarm_cant_be_dismissed_still_more_than_24_hours_away" msgid="8810520940995307437">Não é possível dispensar o alarme <xliff:g id="alarm_time">%s</xliff:g> ainda, pois faltam mais de 24 horas para ele</string>
     <string name="dismiss_alarm" msgid="7204593078688533541">"Dispensar alarme"</string>
     <string name="pick_alarm_to_dismiss" msgid="5408769235866082896">"Escolher qual alarme dispensar"</string>
     <string name="no_firing_alarms" msgid="4986161963178722289">"Nenhum alarme disparando"</string>
-    <string name="alarm_is_snoozed" msgid="7044644119744928846">"Alarme <xliff:g id="ALARM_TIME">%s</xliff:g> adiado por 10 minutos"</string>
+    <string name="alarm_is_snoozed" msgid="7044644119744928846">Alarme <xliff:g id="alarm_time">%s</xliff:g> adiado por 10 minutos</string>
     <string name="title_dark_theme_mode">Tema AMOLED</string>
     <string name="power_button_title">Botão de ligar</string>
     <string name="selected">Selecionado</string>
@@ -226,10 +226,10 @@
     <string name="display_background_border_summary">Mostra a borda do plano de fundo para elementos do app (alarmes, cidades, botão do timer, etc.)</string>
     <string name="settings_vibration_summary">Apenas alguns botões da interface são afetados (ex: o botão play/pause ou os interruptores do timer)</string>
     <string name="settings_vibration_title">Habilitar vibrações</string>
-    <string name="title_accent_color">Cor do acento</string>
+    <string name="title_accent_color">Cor de destaque</string>
     <string name="alarm_label_box_title">Nome do Alarme</string>
     <string name="interface_customization_settings">Interface</string>
-    <string name="interface_customization_summary">Ajustar estilo e cor aplicados para o app</string>
+    <string name="interface_customization_summary">Personalizar o estilo, fonte, idioma e cores do aplicativo</string>
     <string name="title_theme">Tema</string>
     <string name="display_card_background_title">Mostrar plano de fundo do card</string>
     <string name="display_card_background_summary">Mostra um plano de fundo para alguns elementos do app (alarmes, cidades, botão do timer, etc.)</string>
@@ -237,13 +237,13 @@
     <string name="alarm_notification_reminder_title">Lembrete de notificação</string>
     <string name="enable_alarm_vibrations_by_default_setting_title">Habilitar vibrações quando criar alarmes</string>
     <string name="auto_silence_end_of_ringtone">O fim do toque</string>
-    <string name="add_label">Adicionar nome</string>
+    <string name="add_label">Adicionar marcador</string>
     <string name="style_category_title">Estilo</string>
     <string name="font_category_title">Fonte</string>
-    <string name="miscellaneous_category_title">Variadas</string>
+    <string name="miscellaneous_category_title">Diversos</string>
     <string name="ringtone_category_title">Toque</string>
     <string name="actions_category_title">Ações</string>
-    <string name="settings_permission_message">Uma ou mais permissões essenciais foram recusadas. Não as permitindo pode levar à mal funcionamento.</string>
+    <string name="settings_permission_message">Uma ou mais permissões essenciais foram negadas. Não concedê-las pode causar falhas no funcionamento.</string>
     <string name="settings_permission_summary">Toque aqui para mostrar a Página de gerenciamento de permissões.</string>
     <string name="material_time_picker_style_title">Estilo do seletor de horário</string>
     <string name="swipe_action_title">Deslizar para dispensar ou para soneca</string>
@@ -254,7 +254,7 @@
     <string name="preview_title">Prévia</string>
     <string name="screensaver_preview_summary">Inicia o protetor de tela imediatamente</string>
     <string name="gnu_gpl">GNU General Public License v3.0</string>
-    <string name="timer_label_box_title">Etiqueta de Timer</string>
+    <string name="timer_label_box_title">Nome do timer</string>
     <string name="timer_button_time_box_title">Minutos para adicionar ao timer</string>
     <string name="alarm_settings_summary">Definir toque padrão, volume, ações para ignorar ou adiar alarmes, o primeiro dia da semana e a hora da notificação do lembrete</string>
     <string name="app_slogan">Relógio 100% FOSS, baseado em AOSP</string>
@@ -282,7 +282,7 @@
     <string name="sort_timer_ascending_duration">Por duração (ordem ascendente)</string>
     <string name="screensaver_clock_dynamic_colors_title">Cores dinâmicas do relógio</string>
     <string name="second_hand_color_title">Cor do ponteiro de segundos</string>
-    <string name="clock_settings_summary">Definir estilo, fuso horário e alterar a data e a hora do dispositivo</string>
+    <string name="clock_settings_summary">Personalizar o estilo, fonte, fuso horário, e a data e hora do dispositivo</string>
     <string name="dialog_close">Fechar</string>
     <string name="screensaver_bold_digital_clock_title">Relógio digital em negrito</string>
     <string name="screensaver_italic_digital_clock_title">Relógio digital em itálico</string>
@@ -306,7 +306,7 @@
     <string name="light_theme">Claro</string>
     <string name="dark_theme">Escuro</string>
     <string name="enable_delete_occasional_alarm_by_default_setting_title">Habilitar exclusão automática de alarmes ocasionais por padrão</string>
-    <string name="alarm_settings_general_summary">Essa configuração pode ser alterada para cada alarme na exibição de alarme expandida</string>
+    <string name="alarm_settings_general_summary">Essa configuração pode ser alterada para cada alarme em seu painel de edição</string>
     <string name="snooze_duration_none">Nenhum</string>
     <string name="about_github_link">Veja no GitHub</string>
     <string name="vertical_widget">Relógio digital vertical</string>
@@ -323,7 +323,7 @@
     <string name="night_accent_color_title">Cor de destaque para o modo noturno</string>
     <string name="pink_accent_color">Rosa</string>
     <string name="description_direction_both_for_occasional_non_repeatable_alarm">Deslize para esquerda ou direita para dispensar e excluir o alarme</string>
-    <string name="auto_night_accent_color_title">Aplicar cor de destaque para o modo noturno</string>
+    <string name="auto_night_accent_color_title">Usar cor de destaque no tema escuro</string>
     <string name="first_launch_button_now">Agora</string>
     <string name="city_name_color_title">Cor personalizada para o nome da cidade</string>
     <string name="max_clock_font_size_title">Tamanho máximo da fonte do relógio principal</string>
@@ -335,8 +335,8 @@
     <string name="shake_action_title">Ação de chacoalhar o dispositivo</string>
     <string name="alarm_snooze_channel">Alarmes com soneca</string>
     <string name="stopwatch_channel">Cronômetro</string>
-    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;NOTIFICAÇÕES DE TELA CHEIA;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
-    <string name="first_launch_important_info_message">Para garantir que o aplicativo funcione corretamente, &lt;b&gt;algumas das configurações do seu dispositivo devem ser alteradas:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;OTIMIZAÇÃO DE BATERIA;&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;NOTIFICAÇÕES;&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;Dependendo da versão do Android de seu dispositivo, algumas dessas configurações já estão otimizadas (ex.: notificações).&lt;/i&gt; &lt;br&gt; &lt;br&gt; Você pode alterá-las agora ou posteriormente nas configurações de gerenciamento de permissões:</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;Notificações em Tela Cheia;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
+    <string name="first_launch_important_info_message">Para garantir que o aplicativo funcione corretamente, &lt;b&gt;algumas das configurações do seu dispositivo devem ser alteradas:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;Otimização da Bateria;&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;Notificações;&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;Dependendo da versão do Android de seu dispositivo, algumas dessas configurações já estão otimizadas (ex.: notificações).&lt;/i&gt; &lt;br&gt; &lt;br&gt; Você pode alterá-las agora ou posteriormente nas seção de \"Gerenciamento de permissões\".</string>
     <string name="widget_background_title">Mostrar plano de fundo</string>
     <string name="hour_default_color_title">Use a cor padrão para as horas</string>
     <string name="hour_color_title">Cor das horas personalizada</string>
@@ -356,26 +356,26 @@
     <string name="next_alarm_no_upcoming_alarm_titles_default_color">Usar a cor padrão para os títulos “Próximo alarme” e “Sem próximo alarme”</string>
     <string name="timer_channel">Timer</string>
     <string name="first_launch_version">Versão %s</string>
-    <string name="first_launch_main_feature_title">PRINCIPAIS RECURSOS</string>
+    <string name="first_launch_main_feature_title">Recursos Principais</string>
     <string name="first_launch_button_later">Depois</string>
     <string name="first_launch_dialog_title">Sair</string>
     <string name="widgets_settings_summary">Definir o estilo, as cores e o tamanho da fonte dos widgets</string>
-    <string name="first_launch_important_info_title">INFORMAÇÕES IMPORTANTES</string>
+    <string name="first_launch_important_info_title">Informações Importantes</string>
     <string name="first_launch_dialog_message">Tem certeza de que deseja sair do aplicativo?</string>
     <string name="widgets_settings">Widgets</string>
     <string name="widget_max_font_size_title">Tamanho máximo da fonte do widget</string>
     <string name="ignore_battery_optimizations_dialog_title">Otimizações de bateria</string>
-    <string name="ignore_battery_optimizations_title">IGNORAR OTIMIZAÇÕES DE BATERIA</string>
+    <string name="ignore_battery_optimizations_title">Ignorar Otimizações de Bateria</string>
     <string name="notifications_dialog_text">Além de definir alarmes, esse aplicativo também tem um timer, cronômetro e modo hora de dormir. \n\nPara que as notificações sejam exibidas corretamente para todos os módulos e, principalmente, para que o alarme seja acionado, recomendamos ativar as notificações para esse aplicativo.</string>
     <string name="permission_management_summary">Mostrar as permissões necessárias para que o aplicativo funcione corretamente</string>
     <string name="alarm_title_default_color">Usar a cor padrão para o título do alarme</string>
     <string name="next_alarm_no_upcoming_alarm_titles_color">Cor personalizada para os títulos “Próximo alarme” e “Sem próximo alarme”</string>
-    <string name="notifications_permission_title">PERMITIR NOTIFICAÇÕES</string>
-    <string name="FSN_permission_title">ATIVAR NOTIFICAÇÕES EM TELA CHEIA</string>
-    <string name="FSN_dialog_title">Notificações em tela cheia</string>
+    <string name="notifications_permission_title">Permitir Notificações</string>
+    <string name="FSN_permission_title">Ativar Notificações em Tela Cheia</string>
+    <string name="FSN_dialog_title">Notificações em Tela Cheia</string>
     <string name="permission_requirement_title">Requisito:</string>
-    <string name="FSN_dialog_text">Desde o Android 14, para que o alarme seja acionado quando a tela estiver desligada, é imperativo que a permissão Notificações em tela cheia esteja ativada</string>
-    <string name="ignore_battery_optimizations_dialog_text">Por padrão, o sistema Android configura todos os aplicativos instalados pelo usuário para serem otimizados para economizar a bateria. \n\nEmbora isso seja aceitável para muitos aplicativos, esse aplicativo é um aplicativo de alarme e geralmente causa problemas se for configurado para otimizar a bateria. Uma vez ativado, o sistema Android pode encerrar o aplicativo a qualquer momento e/ou cancelar os alarmes programados, o que afetaria negativamente a operação do aplicativo. \n\nRecomendamos colocar esse aplicativo na lista de permissões de otimizações de bateria.</string>
+    <string name="FSN_dialog_text">Desde o Android 14, para que o alarme seja acionado quando a tela estiver desligada, é imperativo que a permissão \"Notificações em Tela Cheia\" esteja ativada.</string>
+    <string name="ignore_battery_optimizations_dialog_text">Por padrão, o sistema Android configura todos os aplicativos instalados pelo usuário para serem otimizados para economizar a bateria. \n\nEmbora isso seja aceitável para muitos aplicativos, esse aplicativo é um aplicativo de alarme e geralmente apresenta problemas se for configurado para otimizar a bateria. Uma vez ativado, o sistema Android pode encerrar o aplicativo a qualquer momento e/ou cancelar os alarmes programados, o que afetaria negativamente a operação do aplicativo. \n\nRecomendamos colocar esse aplicativo na lista de permissões de otimizações de bateria.</string>
     <string name="notifications_dialog_title">Notificações</string>
     <string name="permission_granted">Concedido</string>
     <string name="permission_denied">Negado</string>
@@ -445,14 +445,14 @@
     <string name="alarm_scheduled_for">Definido para %s</string>
     <string name="blue_accent_color">Azul</string>
     <string name="settings_language_dutch">Holandês</string>
-    <string name="settings_tab_to_display">Aba exibida ao abir o app</string>
+    <string name="settings_tab_to_display">Aba exibida ao abrir o aplicativo</string>
     <string name="settings_tab_title_visibility_title">Exibir título das abas</string>
     <string name="schedule_alarm_title">Agendar alarme</string>
     <string name="repetitive_alarm_is_dismissed">Alarme dispensado. <xliff:g id="alarm_day">Remarcado para %s.</xliff:g></string>
     <string name="alarm_is_dismissed_and_deleted"><xliff:g example="14:20" id="alarm_time">%s</xliff:g> alarme dispensado e excluído</string>
-    <string name="custom_font_title_variant">Selecionar ou excluir fonte personalizada</string>
+    <string name="custom_font_title_variant">Mudar ou excluir a fonte personalizada</string>
     <string name="custom_font_toast_message_deleted">Fonte excluída com sucesso</string>
-    <string name="background_image_title_variant">Selecionar ou excluir a imagem de fundo</string>
+    <string name="background_image_title_variant">Mudar ou excluir a imagem de fundo</string>
     <string name="background_image_toast_message_deleted">Imagem excluída com sucesso</string>
     <string name="description_dismiss_button_for_occasional_alarm">Clique para dispensar e excluir o alarme</string>
     <string name="display_dismiss_button_title">Mostrar botão de Dispensar assim que o alarme for ativado</string>
@@ -487,8 +487,237 @@
     <string name="vibration_pattern_strong">Forte</string>
     <string name="vibration_pattern_heartbeat">Batimento</string>
     <string name="vibration_pattern_escalating">Aumentando</string>
-    <string name="vibration_pattern_tick_tock">Tick-Tock</string>
+    <string name="vibration_pattern_tick_tock">Tic-Tac</string>
     <string name="vibration_start_delay_title">Atraso antes do início da vibração</string>
     <string name="label_none">Nenhum</string>
     <string name="vibration_start_delay_warning_box_text">Digite um valor de 0 a 10 minutos</string>
+    <string name="central_fab_size_title">Tamanho do botão de ação flutuante central</string>
+    <string name="side_fab_size_title">Tamanho dos botões de ação flutuantes laterais</string>
+    <string name="tabs_category_title">Abas</string>
+    <string name="visible_tabs_title">Abas visíveis</string>
+    <string name="settings_tab_animation_title">Animação ao trocar de abas</string>
+    <string name="settings_language_persian">Persa</string>
+    <string name="settings_language_hungarian">Húngaro</string>
+    <string name="settings_language_hebrew">Hebraico</string>
+    <string name="label_back">Voltar</string>
+    <string name="label_category">Categoria</string>
+    <string name="save">Salvar</string>
+    <string name="label_days">Dias</string>
+    <string name="pause_alarm_title">Pausar alarme</string>
+    <string name="pause_alarm_info_message">Selecione os dias da semana para acessar essa função.</string>
+    <string name="timezone_title">Fuso horário</string>
+    <string name="pause_alarm_range">Pausado: %1$s</string>
+    <string name="label_indefinitely">Indefinidamente</string>
+    <string name="snooze_title_color">Cor do título “Soneca”</string>
+    <string name="display_alarm_action_message_title">Exibir uma mensagem após adiar ou dispensar o alarme</string>
+    <string name="info">Informação</string>
+    <string name="do_not_show_again">Não exibir novamente</string>
+    <string name="timer_button_time_minutes_warning_box_text">Insira um valor entre 0 e 60 minutos</string>
+    <string name="timer_button_time_seconds_warning_box_text">Insira um valor entre 0 e 59 segundos</string>
+    <string name="timer_time_warning_box_title">Valor inválido inserido</string>
+    <string name="time_zone_search_hint">Pesquisar por um fuso horário</string>
+    <string name="description_time_zone_icon">Fuso horário</string>
+    <string name="disable_dnd">Desativar \"Não Perturbe\"</string>
+    <string name="alarm_alert_snooze_duration_message">Adiado por <xliff:g example="1 h 30 m" id="duration">%s</xliff:g></string>
+    <string name="uncheck_all">Desmarcar tudo</string>
+    <string name="check_all">Marcar tudo</string>
+    <string name="create_category">Nova categoria</string>
+    <string name="rename_category">Renomear categoria</string>
+    <string name="add_time_button_title">Botão \"Aumentar duração\"</string>
+    <string name="add_category_description">Adicionar categoria</string>
+    <string name="previous_category_description">Categoria anterior</string>
+    <string name="next_category_description">Próxima categoria</string>
+    <string name="alarm_alert_dismiss_and_delete_text_button">Dispensar &amp;\nExcluir</string>
+    <string name="label_unlock">Desbloquear</string>
+    <string name="label_lock">Bloquear</string>
+    <string name="description_lock_icon">Bloqueado</string>
+    <string name="next_alarm_time_7" tools:ignore="StringFormatCount"><xliff:g id="HOURS">%2$s</xliff:g> e <xliff:g id="MINUTES">%3$s</xliff:g></string>
+    <string name="task_title">Tarefa</string>
+    <string name="task_name">Nome</string>
+    <string name="task_url">URL</string>
+    <string name="task_url_helper_text">Precisa começar com \"http://\" ou \"https:://\" ou \"app://\"</string>
+    <string name="select_app_title">Selecionar aplicativo</string>
+    <string name="search_alarm_title">Pesquisar alarme</string>
+    <string name="search_app_title">Pesquisar aplicativo</string>
+    <string name="loading_apps_title">Carregando aplicativos</string>
+    <string name="button_alarms_with_delay">Adicionar alarme com atraso</string>
+    <string name="delete_occasional_alarm_after_use_info_message">Desmarque os dias da semana para acessar essa função.</string>
+    <string name="next_alarm_time_1">Menos de 1 minuto</string>
+    <string name="next_alarm_time_4"><xliff:g example="2 dias" id="DAYS">%1$s</xliff:g> e <xliff:g example="2 horas" id="HOURS">%2$s</xliff:g></string>
+    <plurals name="days_short">
+        <!-- Duration for one day -->
+        <item quantity="one"><xliff:g example="1" id="number">%s</xliff:g> d</item>
+        <!-- Duration for more than one day -->
+        <item quantity="many"><xliff:g example="1" id="number">%s</xliff:g> d</item>
+        <item quantity="other"><xliff:g example="1" id="number">%s</xliff:g> d</item>
+    </plurals>
+    <string name="snooze_warning_message">Quando você adia um alarme por vários dias, todas as ocorrências programadas nesse período serão ignoradas.\n\nPor exemplo: se você adiar um alarme por 3 dias, ele não vai tocar nem amanhã nem depois de amanhã. Ele tocará apenas ao final desses 3 dias.</string>
+    <string name="sync_alarm_by_label_title">Sincronizar alarmes com o mesmo marcador</string>
+    <string name="description_sync_alarm_icon">Sincronizado</string>
+    <string name="next_alarm_time_6" tools:ignore="StringFormatCount"><xliff:g example="2 dias" id="DAYS">%1$s</xliff:g> e <xliff:g example="2 minutos" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_8"><xliff:g example="2 dias" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 horas" id="HOURS">%2$s</xliff:g>, e <xliff:g example="2 minutos" id="MINUTES">%3$s</xliff:g></string>
+    <string name="alarm_volume_low">O volume do alarme está baixo</string>
+    <string name="fix_alarm_volume">Corrigir</string>
+    <string name="alarm_days_warning_box_text">Insira um valor entre 0 e 31 dias</string>
+    <string name="alarm_hours_warning_box_text">Insira um valor entre 0 e 24 horas</string>
+    <string name="alarm_hours_snooze_warning_box_text">Insira um valor entre 0 e 23 horas</string>
+    <string name="alarm_minutes_warning_box_text">Insira um valor entre 0 e 59 minutos</string>
+    <string name="description_snooze_button">Clique para adiar alarme</string>
+    <string name="math_challenge_title_snooze">Resolva para adiar</string>
+    <string name="math_challenge_title_dismiss">Resolva para dispensar</string>
+    <string name="math_challenge_new_problem">Novo problema</string>
+    <string name="math_challenge_answer_hint">Sua resposta</string>
+    <string name="math_challenge_prompt">Quanto é %1$d +%2$d?</string>
+    <string name="math_challenge_wrong_answer">Resposta incorreta</string>
+    <string name="city_search_hint">Pesquisar cidade</string>
+    <string name="timer_label_default">Timer <xliff:g example="30s" id="TIMER_LABEL_DEFAULT">%s</xliff:g></string>
+    <string name="remove_time_button_title">Botão \"Remover duração\"</string>
+    <string name="timer_add_custom_time_with_seconds_description">Adicionar %1$s minuto(s) e %2$s segundos</string>
+    <string name="timer_accessibility_custom_time_removed">%1$s minuto(s) removidos do timer, <xliff:g example="5 horas restantes" id="TIME">%2$s</xliff:g></string>
+    <string name="timer_button_remove_time_box_title">Minutos para subtrair do timer</string>
+    <string name="timer_remove_custom_time_description">Remover %s minuto(s)</string>
+    <string name="timer_remove_custom_time_with_seconds_description">Remover %1$s minuto(s) e %2$s segundos</string>
+    <string name="confirm_remove_all_custom_ringtones">Tem certeza que quer remover todos os toques personalizados?\n\nAlarmes e timers que estiverem usando-os serão redefinidos para o toque padrão.</string>
+    <string name="single_timer_mode_warning_message">Os timers serão removidos.%s</string>
+    <string name="default_time_to_remove_to_timer_title">Duração padrão para subtrair dos timers</string>
+    <string name="timer_time_box_title">Nova duração do timer</string>
+    <string name="delete_timer_after_use_title">Excluir timer quando terminar</string>
+    <string name="turn_off_media_title">Parar mídias ao terminar</string>
+    <string name="timer_button_time_note">Obs.: Defina o valor como 0 para ocultar esse botão.</string>
+    <plurals name="expired_timers_deleted">
+        <item quantity="one"><xliff:g example="1" id="number">%d</xliff:g> timer excluído</item>
+        <item quantity="many"><xliff:g example="5" id="number">%d</xliff:g> timers excluídos</item>
+        <item quantity="other"><xliff:g example="5" id="number">%d</xliff:g> timers excluídos</item>
+    </plurals>
+    <string name="search_timer_title">Pesquisar timer</string>
+    <string name="sw_laps_title">Voltas</string>
+    <string name="sw_split_title">Volta</string>
+    <string name="sw_total_title">Total</string>
+    <string name="button_tip_title">Pressione e segure o botão \"+\" para adicionar uma pasta</string>
+    <string name="random_ringtone_title">Toque aleatório</string>
+    <string name="general_category_title">Geral</string>
+    <string name="advanced_category_title">Avançado</string>
+    <string name="background_image_category_title">Imagem de fundo</string>
+    <string name="custom_font_dialog_message">Mudar ou excluir a fonte personalizada.</string>
+    <string name="sorting_title">Ordenar</string>
+    <string name="display_text_shadow_title">Mostrar sombra do texto</string>
+    <string name="shadow_color_title">Cor da sombra</string>
+    <string name="shadow_offset_title">Deslocamento da sombra</string>
+    <string name="ringtone_title_color">Cor do título do toque</string>
+    <string name="blur_intensity_title">Intensidade do desfoque</string>
+    <string name="background_image_title">Selecione uma imagem de fundo</string>
+    <string name="background_image_dialog_title">Imagem de fundo</string>
+    <string name="background_image_dialog_message">Mudar ou excluir a imagem de fundo.</string>
+    <string name="background_image_toast_message_selected">Imagem escolhida com sucesso</string>
+    <string name="clock_second_hand_title">Ponteiro dos segundos</string>
+    <string name="clock_dial_with_numbers">Com números</string>
+    <string name="clock_dial_without_numbers">Sem números</string>
+    <string name="clock_dial_with_roman_numbers">Com números romanos</string>
+    <string name="display_text_uppercase_title">Exibir o texto em maiúsculas</string>
+    <string name="proximity_sensor_summary">Evita desativar o alarme sem querer com o sensor de proximidade</string>
+    <string name="features_to_display_title">Recursos exibidos no menu de edição</string>
+    <string name="settings_language_arabic">Árabe</string>
+    <string name="settings_language_swedish">Sueco</string>
+    <string name="settings_language_laotian">Laosiano</string>
+    <string name="display_time_remaining_until_next_alarm_title">Exibir tempo restante até o próximo alarme</string>
+    <string name="disable_DND_for_triggered_alarm_title">Desativar o modo \"Não perturbe\" quando o alarme tocar</string>
+    <string name="disable_dnd_for_triggered_alarm_dialog_message">O recurso \"Não Perturbe\" será desativado para todos os alarmes.%s</string>
+    <string name="enable_delete_occasional_alarm_by_default_dialog_message">A função \"Excluir alarme ao dispensar\" será desativada para todos os alarmes.%s</string>
+    <string name="display_low_alarm_volume_warning_title">Exibir um aviso quando o volume do alarme estiver no mínimo</string>
+    <string name="date_picker_style_title">Estilo do seletor de data</string>
+    <string name="sort_alarm_title">Ordenar alarmes</string>
+    <string name="sort_alarm_time">Hora do alarme</string>
+    <string name="sort_next_alarm_time">Hora do próximo alarme</string>
+    <string name="sort_descending_creation_order">Ordem de criação (mais antigo por último)</string>
+    <string name="sort_ascending_creation_order">Ordem de criação (mais antigo primeiro)</string>
+    <string name="enable_alarm_sorting_by_category_title">Ordenar alarmes por categoria</string>
+    <string name="delete_alarms_with_category_title">Excluir alarmes junto com a categoria</string>
+    <string name="label_all_categories">Todas</string>
+    <string name="category_error">Categoria já existente</string>
+    <string name="advanced_audio_playback_category_title">Reprodução de áudio avançada</string>
+    <string name="default_alarm_category_title">Categoria selecionada ao abrir o aplicativo</string>
+    <string name="switch_to_new_category_title">Mudar para a nova categoria ao criar</string>
+    <string name="display_category_navigation_buttons_title">Exibir botões de ação flutuantes para navegar entre categorias</string>
+    <string name="delete_alarms_with_category_summary">Se desativada, alarmes serão movidos para a categoria padrão</string>
+    <string name="math_challenge_category_title">Desafio de matemática</string>
+    <string name="enable_timer_sorting_by_category_title">Ordenar timers por categoria</string>
+    <string name="delete_timers_with_category_title">Excluir timers junto com a categoria</string>
+    <string name="delete_timers_with_category_summary">Se desativada, timers serão movidos para a categoria padrão</string>
+    <string name="permissions_category_title">Permissões</string>
+    <string name="autoplay_ringtone_title">Reproduzir automaticamente ao selecionar</string>
+    <string name="enable_alarm_fab_long_press_title">Pressionar e segurar o botão de ação cria alarmes com atraso</string>
+    <string name="enable_alarm_fab_long_press_summary">Se desativada, dois botões serão exibidos para criar alarmes</string>
+    <string name="date_picker_style_calendar">Calendário</string>
+    <string name="date_picker_style_text">Texto</string>
+    <string name="math_hardness_level_easy">Fácil</string>
+    <string name="math_hardness_level_normal">Normal</string>
+    <string name="math_hardness_level_hard">Difícil</string>
+    <string name="math_hardness_level_title">Nível de dificuldade matemática</string>
+    <string name="auto_silence_info_message">\"Silenciar depois de\" definido como \"%s\".\n\nDesative o nível de dificuldade matemática para usar essa função.</string>
+    <string name="city_note_dialog_title">Nota para %s</string>
+    <string name="city_note_hint">Nota</string>
+    <string name="timer_end_time_label">Hora de término: <xliff:g example="23:30" id="END_TIME">^1</xliff:g></string>
+    <string name="clock_second_hand_vintage">Clássico</string>
+    <string name="clock_second_hand_lollipop">Lollipop</string>
+    <string name="clock_style_analog_material">Analógico (Material Design)</string>
+    <string name="clock_dial_title">Mostrador</string>
+    <string name="clock_dial_sun">Sol</string>
+    <string name="clock_dial_flower">Flor</string>
+    <string name="clock_style_spinner">Spinner</string>
+    <string name="analog_clock_size_title">Tamanho do relógio analógico</string>
+    <string name="settings_vibration_disabled_summary">A vibração está desativada nas configurações do dispositivo</string>
+    <string name="tab_animation_cube">Cubo</string>
+    <string name="tab_animation_depth">Intensidade</string>
+    <string name="tab_animation_flip">Girar</string>
+    <string name="tab_animation_zoom_out">Afastar</string>
+    <string name="auto_routing_to_external_audio_device_title">Ativar envio automático dos toques para dispositivos de áudio externos</string>
+    <string name="external_audio_device_volume_title">Volume do alarme para dispositivos de áudio externos</string>
+    <string name="connect_external_audio_device_title">Conecte um dispositivo de áudio externo para acessar essa função</string>
+    <string name="disconnect_external_audio_device_title">Desconecte o dispositivo de áudio externo para acessar essa função</string>
+    <string name="enable_alarm_vibrations_by_default_dialog_message">As vibrações serão desativadas para todos os alarmes.%s</string>
+    <string name="turn_on_back_flash_for_triggered_alarm_dialog_message">O flash será desativado para todos os alarmes.%s</string>
+    <string name="display_enabled_alarm_badge_title">Exibir um indicador quando houverem alarmes ativos</string>
+    <string name="display_enabled_alarms_first_title">Exibir alarmes ativos primeiro</string>
+    <string name="display_locked_alarms_first_title">Exibir alarmes bloqueados primeiro</string>
+    <string name="button_action_mute">Silenciar</string>
+    <string name="headphones_button_title">Botão play/pause de fones de ouvido</string>
+    <string name="snooze_zone_color_title">Cor da região \"Soneca\"</string>
+    <string name="slide_zone_color_title">Cor da região deslizante</string>
+    <string name="snooze_minus_button_color_title">Cor do botão \"-\"</string>
+    <string name="snooze_plus_button_color_title">Cor do botão \"+\"</string>
+    <string name="snooze_selector_text_color_title">Cor do texto do seletor \"Soneca\"</string>
+    <string name="snooze_minus_symbol_color_title">Cor do símbolo \"-\"</string>
+    <string name="snooze_plus_symbol_color_title">Cor do símbolo \"+\"</string>
+    <string name="display_alarm_title_on_single_line_title">Exibir o título do alarme em uma única linha</string>
+    <string name="slide_zone_height_title">Altura da região deslizante</string>
+    <string name="display_snooze_selector_title">Exibir o seletor \"Soneca\"</string>
+    <string name="display_date_and_next_alarm_uppercase_title">Exibir a data e próximo alarme em maiúsculas</string>
+    <string name="display_date_uppercase_title">Exibir a data em maiúsculas</string>
+    <string name="date_size_title">Tamanho da data</string>
+    <string name="date_and_next_alarm_size_title">Tamanho da data e próximo alarme</string>
+    <string name="city_name_size_title">Tamanho do nome da cidade</string>
+    <string name="city_difference_time_size_title">Tamanho da diferença de fuso horário</string>
+    <string name="city_note_size_title">Tamanho da nota da cidade</string>
+    <string name="city_digital_clock_size_title">Tamanho do relógio digital</string>
+    <string name="city_analog_clock_size_title">Tamanho do relógio analógico</string>
+    <string name="sort_cities_title">Ordenar as cidades</string>
+    <string name="sort_cities_ascending_time_zone">Fuso horário (ordem crescente)</string>
+    <string name="sort_cities_descending_time_zone">Fuso horário (ordem decrescente)</string>
+    <string name="timezone_baker_howland">Ilhas Baker e Howland</string>
+    <string name="timezone_marquesas">Ilhas Marquesas</string>
+    <string name="timezone_chatham">Ilhas Chatham</string>
+    <string name="timezone_gambier">Arquipélago de Gambier</string>
+    <string name="timezone_pitcairn">Ilhas Pitcairn</string>
+    <string name="timezone_easter_island">Ilha de Páscoa</string>
+    <string name="timezone_miquelon">São Pedro e Miquelão</string>
+    <string name="timezone_noronha">Fernando de Noronha</string>
+    <string name="timezone_lord_howe">Ilha de Lord Howe</string>
+    <string name="timezone_norfolk">Ilha Norfolk</string>
+    <string name="timezone_macquarie">Ilha Macquarie</string>
+    <string name="enable_city_flag_title">Exibir bandeiras dos países</string>
+    <string name="enable_city_note_title">Adicionar uma nota individual às cidades</string>
+    <string name="enable_city_note_summary">Toque em uma cidade para adicionar ou editar sua nota individual</string>
+    <string name="timer_settings_general_summary">Essa configuração pode ser alterada para cada timer em seu painel de edição</string>
+    <string name="timer_creation_view_style_title">Estilo de criação de timer</string>
+    <string name="timer_creation_view_style_keypad">Teclado</string>
 </resources>

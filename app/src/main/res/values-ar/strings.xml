@@ -45,10 +45,10 @@
     <string name="alarm_confirmation_toast_1">"ضبط المنبّه :أقل من دقيقة واحدة من الآن."</string>
     <string name="alarm_confirmation_toast_2">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> من الآن.</string>
     <string name="alarm_confirmation_toast_3" tools:ignore="StringFormatCount">ضبط المنبّه: <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_4">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_4">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> و<xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> من الآن.</string>
     <string name="alarm_confirmation_toast_5" tools:ignore="StringFormatCount">ضبط المنبّه: <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_6" tools:ignore="StringFormatCount">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_7" tools:ignore="StringFormatCount">ضبط المنبّه: <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_6" tools:ignore="StringFormatCount">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> و<xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_7" tools:ignore="StringFormatCount">ضبط المنبّه: <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> و<xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
     <string name="alarm_confirmation_toast_8">"ضبط المنبّه: <xliff:g id="DAYS">%1$s</xliff:g> و<xliff:g id="HOURS">%2$s</xliff:g> و<xliff:g id="MINUTES">%3$s</xliff:g> من الآن."</string>
     <plurals name="days" formatted="false" msgid="3706846447285206235">
         <item quantity="zero"><xliff:g id="number">%s</xliff:g> من الأيام</item>

@@ -411,7 +411,7 @@
     <string name="clock_dial_without_numbers">בלי מספרים</string>
     <string name="clock_second_hand_title">מחוג לשניות</string>
     <string name="analog_clock_size_title">גודל שעון אנלוגי</string>
-    <string name="app_slogan">יישום שעון שהוא 100% תוכנה חופשית וקוד פתוח, מבוסס על AOSP (מיזם הקוד הפתוח של אנדרואיד)</string>
+    <string name="app_slogan">יישום שעון שהוא 100% תוכנה חופשית וקוד פתוח, מבוסס על DeskClock של AOSP (יישום השעון הלקוח ממיזם הקוד הפתוח של אנדרואיד)</string>
     <string name="version_text">גרסה <xliff:g id="VERSION_NUMBER" example="1.0">%1$s</xliff:g></string>
     <string name="whats_new_dialog_message">מגלים מה חדש:\n\n%s</string>
     <string name="gnu_gpl">הרישיון הציבורי הכללי של GNU, גרסה 3.0</string>
@@ -700,4 +700,39 @@
     <string name="invert_timer_button_positions_title">החלפה בין מיקומי הכפתורים של הטיימר</string>
     <string name="timer_headphones_button_action_title">איפוס הטיימרים שהסתיימו בעזרת הכפתור ניגון/השהיה שבאוזניות</string>
     <string name="timer_power_button_action_title">איפוס הטיימרים שהסתיימו בעזרת כפתור ההפעלה</string>
+    <string name="save">שמירה</string>
+    <string name="uncheck_all">ביטול הסימון של הכול</string>
+    <string name="check_all">לסמן הכול</string>
+    <string name="previous_category_description">לקטגוריה הקודמת</string>
+    <string name="next_category_description">לקטגוריה הבאה</string>
+    <string name="time_zone_search_hint">חיפוש אזור זמן</string>
+    <string name="disable_dnd">השבתת מצב „נא לא להפריע”</string>
+    <string name="description_lock_icon">נעולה</string>
+    <string name="task_title">משימה</string>
+    <string name="task_name">שם</string>
+    <string name="task_url">כתובת</string>
+    <string name="task_url_helper_text">חייבת להתחיל ב־„‎http://‏”, „‎https://‏”, או „‎app://‏”</string>
+    <string name="select_app_title">בחירת יישום</string>
+    <string name="loading_apps_title">היישומים נטענים</string>
+    <string name="search_app_title">חיפוש יישום</string>
+    <string name="search_alarm_title">חיפוש התראה</string>
+    <string name="description_sync_alarm_icon">מסונכרן</string>
+    <string name="description_time_zone_icon">אזור זמן</string>
+    <string name="next_alarm_time_1">פחות מדקה</string>
+    <string name="next_alarm_time_4"><xliff:g example="2 days" id="DAYS">%1$s</xliff:g> ועוד <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g></string>
+    <string name="next_alarm_time_6" tools:ignore="StringFormatCount"><xliff:g example="2 days" id="DAYS">%1$s</xliff:g> ועוד <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_7" tools:ignore="StringFormatCount"><xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> ועוד <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g></string>
+    <string name="next_alarm_time_8"><xliff:g example="2 days" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g>, ועוד <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g></string>
+    <string name="city_note_hint">הערה</string>
+    <string name="search_timer_title">חיפוש טיימר</string>
+    <string name="confirm_remove_all_custom_ringtones">להסיר את כל הצלצולים המותאמים אישית?\n\nהתראות וטיימרים שמשתמשים בהם כעת יחזרו להשתמש בצליל ברירת המחדל.</string>
+    <string name="general_category_title">אפשרויות כלליות</string>
+    <string name="advanced_category_title">אפשרויות מתקדמות</string>
+    <string name="display_category_navigation_buttons_title">הצגת כפתורי פעולה מרחפים לניווט בין קטגוריות</string>
+    <string name="city_name_size_title">גודל שם העיר</string>
+    <string name="enable_timer_sorting_by_category_title">מיון טיימרים לפי קטגוריה</string>
+    <string name="city_name_color_title">צבע שם העיר</string>
+    <string name="permission_optional">רשות</string>
+    <string name="dnd_permission_title">השבתת מצב „נא לא להפריע”</string>
+    <string name="dnd_dialog_title">נא לא להפריע</string>
 </resources>

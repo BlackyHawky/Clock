@@ -1,0 +1,9 @@
+- Correção do erro na ativação do alarme na versão 2.40 (nem todos os dispositivos foram afetados).
+
+- Lembrete das maiores mudanças na versão 2.40:
+- Alarmes são mais confiáveis em dispositivos modernos, HyperOS, etc.
+- A configuração "Exibir notificação em primeiro plano" deve deixar de ser necessária na maioria dos dispositivos.
+- A tela do alarme pode ser exibida na tela de capa de celulares dobráveis.
+
+Registro de alterações:
+https://github.com/BlackyHawky/Clock/releases/tag/2.41

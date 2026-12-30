@@ -306,7 +306,7 @@
     <string name="tab_title_visibility_when_selected">Когато са избрани</string>
     <string name="settings_tab_indicator_title">Показване на индикатор за разделите в долното меню за придвижване</string>
     <string name="settings_fade_transitions_title">Полупрозрачни преходи при смяна на екран</string>
-    <string name="settings_keep_screen_on_title">Поддържане на екрана включен</string>
+    <string name="settings_keep_screen_on_title">Без изключване на екрана</string>
     <string name="settings_keep_screen_on_summary">Забележка: Екранът ще бъде включен, независимо от тази настройка, ако има работещо отброяване или секундомер и съответният раздел е отворен</string>
     <string name="display_dismiss_button_title">Показване на бутон за изключване на будилник с включването му</string>
     <string name="display_dismiss_button_summary">Когато е отметнато бутонът ще се появи заедно с известието</string>

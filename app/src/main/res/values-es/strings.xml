@@ -261,7 +261,7 @@
     <string name="FSN_dialog_title">Notificaciones de Pantalla Completa</string>
     <string name="city_name_color_title">Color personalizado de nombre de ciudad</string>
     <string name="version">Versión</string>
-    <string name="app_slogan">Reloj 100% FOSS, basado en AOSP</string>
+    <string name="app_slogan">Reloj 100 % libre y de código abierto, basado en AOSP DeskClock</string>
     <string name="gnu_gpl">Licencia Pública General de GNU v.3.0</string>
     <string name="whats_new_title">Qué hay de nuevo</string>
     <string name="about_github_link">Ver en GitHub</string>
@@ -276,12 +276,12 @@
     <string name="version_text">Versión <xliff:g id="VERSION_NUMBER" example="1.0">%1$s</xliff:g></string>
     <string name="clock_font_size">Tamaño de fuente del reloj</string>
     <string name="alarm_title_font_size">Tamaño de fuente del título de la alarma</string>
-    <string name="notifications_permission_title">ACTIVAR NOTIFICACIONES</string>
+    <string name="notifications_permission_title">Activar notificaciones</string>
     <string name="city_clock_default_color_title">Utiliza el color predeterminado para el reloj de la ciudad</string>
     <string name="alarm_notification_reminder_title">Notificación de recordatorio</string>
     <string name="alarm_title_color">Color del título de la alarma</string>
     <string name="display_ringtone_title">Mostrar el título del tono de llamada</string>
-    <string name="first_launch_important_info_message">Para garantizar que la aplicación funcione correctamente, &lt;b&gt;es necesario cambiar algunos ajustes del dispositivo:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;BATTERY OPTIMIZATION;&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;NOTIFICATIONS;&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;Dependiendo de la versión de Android del dispositivo, algunos de estos ajustes ya están optmizados (e.g. notificaciones).&lt;/i&gt; &lt;br&gt; &lt;br&gt; Puedes cambiarlas ahora o después en configuración de gestión de permisos:</string>
+    <string name="first_launch_important_info_message">Para garantizar que la aplicación funcione correctamente, &lt;b&gt;es necesario cambiar algunos ajustes de tu dispositivo:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;Optimización de batería;&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;Notificaciones;&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;Según la versión de Android de tu dispositivo, algunos de estos ajustes ya vienen configurados (por ejemplo, las notificaciones).&lt;/i&gt; &lt;br&gt; &lt;br&gt; Puedes cambiarlos ahora o más adelante en los ajustes de «Gestión de permisos».</string>
     <string name="display_city_title">Mostrar las ciudades</string>
     <string name="add_label">Agregar una etiqueta</string>
     <string name="material_time_picker_style_title">Estilo del selector de hora</string>
@@ -292,7 +292,7 @@
     <string name="license_dialog_message">Leer la licencia:\n\n%s</string>
     <string name="first_launch_dialog_title">Salir</string>
     <string name="notifications_dialog_title">Notificaciones</string>
-    <string name="FSN_permission_title">PERMITIR NOTIFICACIONES DE PANTALLA COMPLETA</string>
+    <string name="FSN_permission_title">Activar notificaciones a pantalla completa</string>
     <string name="FSN_dialog_text">Desde Android 14, para que la alarma se active cuando la pantalla está apagada, es imprescindible que el permiso de \"Notificaciones de Pantalla Completa\" esté activado.</string>
     <string name="dialog_close">Cerrar</string>
     <string name="enable_delete_occasional_alarm_by_default_setting_title">Activar borrado automático de alarmas ocasionales por defecto</string>
@@ -326,7 +326,7 @@
     <string name="next_alarm_no_upcoming_alarm_titles_default_color">Utiliza el color predeterminado para el título «No hay alarmas programadas»</string>
     <string name="widget_max_font_size_title">Tamaño máximo de la fuente del widget</string>
     <string name="alarm_title_default_color">Utiliza el color predeterminado para el título de la alarma</string>
-    <string name="first_launch_important_info_title">INFORMACIÓN IMPORTANTE</string>
+    <string name="first_launch_important_info_title">Aviso importante</string>
     <string name="timer_volume_buttons_action_title">Restablece los temporizadores que han caducado con los botones de volumen</string>
     <string name="timer_power_button_action_title">Restablece los temporizadores que han caducado con el botón de encendido</string>
     <string name="date_color_title">Color de la fecha</string>
@@ -341,7 +341,7 @@
     <string name="next_alarm_no_upcoming_alarm_titles_color">Color del título «No hay alarmas próximas»</string>
     <string name="about_title">Acerca de</string>
     <string name="timer_settings_summary">Personaliza el estilo, la fuente, el tono de llamada predeterminado, la acción para detener los temporizadores y el orden de los temporizadores</string>
-    <string name="first_launch_main_feature_title">FUNCIONES PRINCIPALES</string>
+    <string name="first_launch_main_feature_title">Características principales</string>
     <string name="screensaver_italic_date_title">Fecha en cursiva</string>
     <string name="purple_accent_color">Púrpura</string>
     <string name="sw_start_pause_action">Iniciar / Pausar</string>
@@ -365,7 +365,7 @@
     <string name="sort_timer_title">Ordena los temporizadores</string>
     <string name="default_time_to_add_to_timer_title">Tiempo predeterminado para añadir a los temporizadores</string>
     <string name="first_launch_main_feature_link">… ¡y mucho más!</string>
-    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;NOTIFICACIONES A PANTALLA COMPLETA;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;Notificaciones en pantalla completa;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
     <string name="first_launch_version">Versión %s</string>
     <string name="first_launch_main_feature_message">► Tema claro, oscuro o del sistema; &lt;br&gt; &lt;br&gt; ► Salvapantallas personalizable; &lt;br&gt; &lt;br&gt; ► Widgets personalizables; &lt;br&gt; &lt;br&gt; ► Compatibilidad con mosaicos en los ajustes rápidos (para Android 7 y superior); &lt;br&gt; &lt;br&gt; ► Copia de seguridad y restauración de datos de aplicaciones (excepto tonos de llamada personalizados); &lt;br&gt; &lt;br&gt; ► Diseño Material y colores dinámicos; &lt;br&gt; &lt;br&gt; ► Configurar las alarmas para una fecha específica; &lt;br&gt; &lt;br&gt; ► Deslizar para eliminar una alarma; &lt;br&gt; &lt;br&gt; ► Duplicar una alarma; &lt;br&gt; &lt;br&gt; ► Acción de dar la vuelta y agitar para desactivar/posponer la alarma; &lt;br&gt; &lt;br&gt; ► Desactivar/posponer la alarma con el botón de encendido o los botones de volumen; &lt;br&gt; &lt;br&gt; ► %s</string>
     <string name="ignore_battery_optimizations_dialog_text">Por defecto, el sistema Android configura todas las aplicaciones instaladas por el usuario para que estén optimizadas para ahorrar batería. \n\nSi bien esto es aceptable para muchas aplicaciones, esta aplicación es una aplicación de alarma y a menudo causa problemas si se configura para optimizar la batería. Una vez activada, el sistema Android puede desactivar la aplicación en cualquier momento y/o cancelar las alarmas programadas, lo que afectaría negativamente al funcionamiento de la aplicación.. \n\nRecomendamos excluir esta aplicación de las optimizaciones de batería.</string>
@@ -386,7 +386,7 @@
     <string name="turn_on_back_flash_for_triggered_alarm_title">Enciende el flash trasero cuando se activa la alarma</string>
     <string name="swipe_action_title">Desliza el dedo para apagar o posponer las alarmas</string>
     <string name="revoke_permission_dialog_message">¿Confirma que quiere revocar este permiso?</string>
-    <string name="ignore_battery_optimizations_title">IGNORAR LAS OPTIMIZACIONES DE LA BATERÍA</string>
+    <string name="ignore_battery_optimizations_title">Ignorar la optimización de batería</string>
     <string name="sort_timer_descending_duration">Por duración (orden descendente)</string>
     <string name="sort_name">Por nombre</string>
     <string name="timer_flip_action_title">Gira el dispositivo para detener la alarma</string>
@@ -763,11 +763,11 @@
     <string name="disable_dnd_for_triggered_alarm_dialog_message">La función «No molestar» se desactivará en todas las alarmas.%s</string>
     <string name="turn_on_back_flash_for_expired_timer_dialog_message">El flash se desactivará en todos los temporizadores.%s</string>
     <string name="permission_optional">Opcional</string>
-    <string name="dnd_permission_title">NO MOLESTAR</string>
+    <string name="dnd_permission_title">Desactivar No molestar</string>
     <string name="dnd_dialog_title">No molestar</string>
     <string name="dnd_dialog_text">Con este permiso, la app quitará automáticamente el modo «No molestar» cuando suene tu alarma.\n\nTe recomendamos activarlo para no perderte llamadas ni mensajes importantes cuando te despiertes.</string>
     <string name="autoplay_ringtone_title">Reproducción automática al seleccionarlo</string>
-    <string name="cover_screen_permission_title">MOSTRAR ALARMAS EN LA PANTALLA DE INICIO</string>
+    <string name="cover_screen_permission_title">Mostrar alarmas en la pantalla externa</string>
     <string name="cover_screen_dialog_title">Mostrar alarmas en la pantalla de inicio</string>
     <string name="cover_screen_dialog_text">En algunos teléfonos plegables, la pantalla de la alarma no aparece en la pantalla de la tapa cuando el teléfono está cerrado. Solo se muestra una notificación.\n\nEl permiso «Mostrar sobre otras aplicaciones» permite que la aplicación abra la pantalla de la alarma en la pantalla de la tapa cuando el teléfono está cerrado, para que puedas posponer o desactivar la alarma sin tener que abrir el teléfono.\n\nToca esta tarjeta para abrir los ajustes del sistema y, a continuación, busca esta aplicación en la lista para conceder o revocar el permiso.</string>
     <string name="display_date_and_next_alarm_uppercase_title">Mostrar la fecha y la próxima alarma en mayúsculas</string>
@@ -780,4 +780,17 @@
     <string name="city_digital_clock_size_title">Tamaño del reloj digital</string>
     <string name="city_analog_clock_size_title">Tamaño del reloj analógico</string>
     <string name="slide_zone_height_title">Altura de la zona de deslizamiento</string>
+    <string name="description_lock_icon">Bloqueado</string>
+    <string name="description_sync_alarm_icon">Sincronizado</string>
+    <string name="description_time_zone_icon">Huso horario</string>
+    <string name="search_timer_title">Buscar un temporizador</string>
+    <string name="metric_notifications_title">Usar sistema métrico en notificaciones</string>
+    <string name="status_icons_to_display_title">Iconos de estado en las tarjetas de alarma</string>
+    <string name="enable_timer_sorting_by_category_title">Ordenar temporizadores por categoría</string>
+    <string name="display_active_timer_badge_title">Mostrar indicador cuando haya temporizadores activos</string>
+    <string name="delete_timers_with_category_title">Eliminar los temporizadores al borrar una categoría</string>
+    <string name="delete_timers_with_category_summary">Si está desactivado, los temporizadores se moverán a la categoría predeterminada</string>
+    <string name="motorola_cover_screen_access_title">Permitir la aplicación en la pantalla exterior</string>
+    <string name="motorola_cover_screen_access_dialog_title">Acceso a la pantalla exterior (Motorola)</string>
+    <string name="motorola_cover_screen_access_dialog_text">En los teléfonos plegables Motorola, una aplicación solo puede abrirse en la pantalla externa si tiene permiso en los ajustes de Motorola. Si no está permitida, la aplicación no puede detectar la pantalla externa, por lo que la pantalla de la alarma no se abrirá ahí (incluso si tiene el permiso «Mostrar sobre otras aplicaciones») y los botones de encendido y volumen no podrán posponer ni detener la alarma.\n\nToca esta tarjeta para abrir los ajustes de Motorola y activa esta aplicación en la lista.</string>
 </resources>

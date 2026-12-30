@@ -338,9 +338,7 @@
     <string name="whats_new_dialog_message">Vaata uuendusi:
 \n
 \n%s</string>
-    <string name="license_dialog_message">Loe litsentsi tingimusi:
-\n
-\n%s</string>
+    <string name="license_dialog_message">Loe litsentsi tingimusi: \n \n%s</string>
     <string name="github_dialog_message">Külasta projekti lehte GitHubis:
 \n
 \n%s</string>

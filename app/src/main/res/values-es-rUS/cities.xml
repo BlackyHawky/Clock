@@ -49,7 +49,7 @@
     <string name="C45" msgid="8943178793317201894"><xliff:g id="SEPARATOR">=</xliff:g>Detroit<xliff:g id="TIMEZONE">|America/Detroit</xliff:g></string>
     <string name="C46" msgid="5190250990574320177"><xliff:g id="SEPARATOR">=</xliff:g>Dominica<xliff:g id="TIMEZONE">|America/Dominica</xliff:g></string>
     <string name="C47" msgid="369754396219379227"><xliff:g id="SEPARATOR">=</xliff:g>Edmonton<xliff:g id="TIMEZONE">|America/Edmonton</xliff:g></string>
-    <string name="C48" msgid="7918902616648922410"><xliff:g id="SEPARATOR">=</xliff:g>El Salvador<xliff:g id="TIMEZONE">|America/El_Salvador</xliff:g></string>
+    <string name="C48" msgid="7918902616648922410"><xliff:g id="SEPARATOR">=</xliff:g>San Salvador<xliff:g id="TIMEZONE">|America/El_Salvador</xliff:g></string>
     <string name="C49" msgid="6326857727742458931"><xliff:g id="SEPARATOR">=</xliff:g>Fortaleza<xliff:g id="TIMEZONE">|America/Fortaleza</xliff:g></string>
     <string name="C50" msgid="3131498820508584398"><xliff:g id="SEPARATOR">=</xliff:g>Gran Turca<xliff:g id="TIMEZONE">|America/Grand_Turk</xliff:g></string>
     <string name="C51" msgid="3122278921760822414"><xliff:g id="SEPARATOR">=</xliff:g>Granada<xliff:g id="TIMEZONE">|America/Grenada</xliff:g></string>
@@ -66,7 +66,7 @@
     <string name="C62" msgid="2667958702401099683"><xliff:g id="SEPARATOR">=</xliff:g>Vincennes<xliff:g id="TIMEZONE">|America/Indiana/Vincennes</xliff:g></string>
     <string name="C63" msgid="2251274863869460838"><xliff:g id="SEPARATOR">=</xliff:g>Winamac<xliff:g id="TIMEZONE">|America/Indiana/Winamac</xliff:g></string>
     <string name="C64" msgid="1051183687128385699"><xliff:g id="SEPARATOR">=</xliff:g>Kingston<xliff:g id="TIMEZONE">|America/Jamaica</xliff:g></string>
-    <string name="C65" msgid="4484953311341882894"><xliff:g id="SEPARATOR">=</xliff:g>Nuestra Señora de La Paz<xliff:g id="TIMEZONE">|America/La_Paz</xliff:g></string>
+    <string name="C65" msgid="4484953311341882894"><xliff:g id="SEPARATOR">=</xliff:g>La Paz<xliff:g id="TIMEZONE">|America/La_Paz</xliff:g></string>
     <string name="C66" msgid="4486852398001333122"><xliff:g id="SEPARATOR">=</xliff:g>Lima<xliff:g id="TIMEZONE">|America/Lima</xliff:g></string>
     <string name="C67" msgid="4874799181719358019"><xliff:g id="SEPARATOR">=</xliff:g>Los Ángeles<xliff:g id="TIMEZONE">|America/Los_Angeles</xliff:g></string>
     <string name="C68" msgid="5526012011469271690"><xliff:g id="SEPARATOR">=</xliff:g>Louisville<xliff:g id="TIMEZONE">|America/Louisville</xliff:g></string>
