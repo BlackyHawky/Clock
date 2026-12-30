@@ -78,7 +78,7 @@ public class BlurIntensityDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();

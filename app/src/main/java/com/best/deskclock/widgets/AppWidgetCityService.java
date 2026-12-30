@@ -13,7 +13,7 @@ public class AppWidgetCityService {
 
         @Override
         public RemoteViewsFactory onGetViewFactory(@NonNull Intent i) {
-            return new DigitalAppWidgetCityViewsFactory(getApplicationContext(), i);
+            return new DigitalAppWidgetCityViewsFactory(i);
         }
     }
 }

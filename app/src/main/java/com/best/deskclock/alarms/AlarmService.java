@@ -37,6 +37,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ServiceCompat;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AlarmAlertWakeLock;
 import com.best.deskclock.data.SettingsDAO;
@@ -223,7 +224,7 @@ public class AlarmService extends Service {
             }
 
             if ((ALARM_SNOOZE_ACTION.equals(action) || ALARM_DISMISS_ACTION.equals(action))
-                && AlarmUtils.hasMathMission(context, mCurrentAlarm, mMathHardnessLevel, mIsPerAlarmMathHardnessLevelDisabled)) {
+                && AlarmUtils.hasMathMission(mCurrentAlarm, mMathHardnessLevel, mIsPerAlarmMathHardnessLevelDisabled)) {
                 LogUtils.i("Math challenge required; ignoring %s", action);
                 return;
             }
@@ -245,18 +246,18 @@ public class AlarmService extends Service {
                         // Set the alarm state to snooze.
                         // If this broadcast receiver is handling the snooze intent then AlarmActivity
                         // must not be showing, so always show snooze toast.
-                        AlarmStateManager.setSnoozeState(context, mPrefs, mCurrentAlarm, true);
+                        AlarmStateManager.setSnoozeState(mPrefs, mCurrentAlarm, true);
                         Events.sendAlarmEvent(R.string.action_snooze, R.string.label_intent);
                     }
 
                     case ALARM_DISMISS_ACTION -> {
                         // Set the alarm state to dismissed.
-                        AlarmStateManager.deleteInstanceAndUpdateParent(context, mPrefs, mCurrentAlarm, true);
+                        AlarmStateManager.deleteInstanceAndUpdateParent(mPrefs, mCurrentAlarm, true);
                         Events.sendAlarmEvent(R.string.action_dismiss, R.string.label_intent);
 
-                        Alarm alarm = Alarm.getAlarm(context.getContentResolver(), mCurrentAlarm.mAlarmId);
+                        Alarm alarm = Alarm.getAlarm(mCurrentAlarm.mAlarmId);
                         if (alarm != null) {
-                            AlarmUtils.launchTask(context, alarm);
+                            AlarmUtils.launchTask(alarm);
                         }
                     }
 
@@ -420,7 +421,7 @@ public class AlarmService extends Service {
 
         sIsRunning = true;
 
-        mPrefs = getDefaultSharedPreferences(this);
+        mPrefs = getDefaultSharedPreferences();
 
         mPrefs.registerOnSharedPreferenceChangeListener(mPrefListener);
 
@@ -476,7 +477,7 @@ public class AlarmService extends Service {
 
         switch (action) {
             case START_ALARM_ACTION -> {
-                final AlarmInstance instance = AlarmInstance.getInstance(getContentResolver(), instanceId);
+                final AlarmInstance instance = AlarmInstance.getInstance(instanceId);
 
                 if (instance == null) {
                     LogUtils.e("No instance found to start alarm: %d", instanceId);
@@ -617,16 +618,15 @@ public class AlarmService extends Service {
             return;
         }
 
-        AlarmAlertWakeLock.acquireCpuWakeLock(this);
+        AlarmAlertWakeLock.acquireCpuWakeLock();
 
         mCurrentAlarm = instance;
         // A snoozed alarm rings again with the same id, so let its alarm screens handle it again.
         AlarmActivity.onInstanceFired(instance.mId);
 
-        disableDNDIfNeeded(this, instance);
+        disableDNDIfNeeded(instance);
 
-        AlarmNotifications.showAlarmNotification(
-            this, mCurrentAlarm, SettingsDAO.getLanguageCode(mPrefs), SettingsDAO.getGlobalIntentId(mPrefs));
+        AlarmNotifications.showAlarmNotification(this, mCurrentAlarm, SettingsDAO.getGlobalIntentId(mPrefs));
 
         // Experimental: open AlarmActivity on the cover screen of a folded flip phone.
         mCoverScreenLaunch = CoverScreenAlarmLauncher.launchIfFolded(this, mCurrentAlarm);
@@ -673,7 +673,7 @@ public class AlarmService extends Service {
     }
 
     private void setupFlashIfNeeded() {
-        if (!DeviceUtils.hasBackFlash(this)) {
+        if (!DeviceUtils.hasBackFlash()) {
             return;
         }
 
@@ -734,8 +734,8 @@ public class AlarmService extends Service {
         mCameraManager.registerTorchCallback(mTorchCallback, mHandler);
     }
 
-    private void disableDNDIfNeeded(@NonNull Context context, @NonNull AlarmInstance instance) {
-        NotificationManager notificationManager = context.getApplicationContext().getSystemService(NotificationManager.class);
+    private void disableDNDIfNeeded(@NonNull AlarmInstance instance) {
+        NotificationManager notificationManager = DeskClockApplication.getAppContext().getSystemService(NotificationManager.class);
 
         if (notificationManager == null) {
             return;
@@ -746,10 +746,10 @@ public class AlarmService extends Service {
             return;
         }
 
-        Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
 
         if (alarm != null && alarm.disableDND) {
-            if (PermissionUtils.isDNDPermissionEnabled(this)) {
+            if (PermissionUtils.isDNDPermissionEnabled()) {
                 try {
                     notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL);
                     LogUtils.i("DND disabled by the alarm");
@@ -763,7 +763,7 @@ public class AlarmService extends Service {
     }
 
     private void startFlash() {
-        if (mIsUserFlashlightOn || mIsFlashActive || mCameraId == null || !DeviceUtils.hasBackFlash(this)) {
+        if (mIsUserFlashlightOn || mIsFlashActive || mCameraId == null || !DeviceUtils.hasBackFlash()) {
             return;
         }
 
@@ -790,7 +790,7 @@ public class AlarmService extends Service {
                 continue;
             }
 
-            AlarmInstance next = AlarmInstance.getInstance(getContentResolver(), nextId);
+            AlarmInstance next = AlarmInstance.getInstance(nextId);
 
             if (next != null && next.mAlarmState == AlarmInstance.FIRED_STATE) {
                 LogUtils.i("Launching the pending alarm: " + nextId);
@@ -844,7 +844,7 @@ public class AlarmService extends Service {
             mHandler.removeCallbacks(mFlashRunnable);
         }
 
-        if (mIsFlashActive && DeviceUtils.hasBackFlash(this)) {
+        if (mIsFlashActive && DeviceUtils.hasBackFlash()) {
             DeviceUtils.toggleFlash(mCameraManager, mCameraId, false);
         }
 
@@ -861,56 +861,53 @@ public class AlarmService extends Service {
      * Utility method to help stop an alarm properly. Nothing will happen, if alarm is not firing
      * or using a different instance.
      *
-     * @param context  application context
      * @param instance you are trying to stop
      */
-    public static void stopAlarm(@NonNull Context context, @NonNull AlarmInstance instance) {
+    public static void stopAlarm(@NonNull AlarmInstance instance) {
         if (!sIsRunning) {
             return;
         }
 
-        final Intent intent = AlarmInstance.createIntent(context, AlarmService.class, instance.mId).setAction(STOP_ALARM_ACTION);
+        final Intent intent = AlarmInstance.createIntent(AlarmService.class, instance.mId).setAction(STOP_ALARM_ACTION);
 
         // We don't need a wake lock here, since we are trying to kill an alarm
-        context.startService(intent);
+        DeskClockApplication.getAppContext().startService(intent);
     }
 
     /**
      * Utility method to help stop an alarm properly and perform a double vibration when the alarm is snoozed.
      * Nothing will happen, if alarm is not firing or using a different instance.
      *
-     * @param context  application context
      * @param instance you are trying to stop
      */
-    public static void stopAlarmWithDoubleVibration(@NonNull Context context, @NonNull AlarmInstance instance) {
+    public static void stopAlarmWithDoubleVibration(@NonNull AlarmInstance instance) {
         if (!sIsRunning) {
             return;
         }
 
-        final Intent intent = AlarmInstance.createIntent(context, AlarmService.class, instance.mId);
+        final Intent intent = AlarmInstance.createIntent(AlarmService.class, instance.mId);
         intent.setAction(STOP_ALARM_WITH_DOUBLE_VIBRATION_ACTION);
 
         // We don't need a wake lock here, since we are trying to kill an alarm
-        context.startService(intent);
+        DeskClockApplication.getAppContext().startService(intent);
     }
 
     /**
      * Utility method to help stop an alarm properly and perform a single vibration when the alarm is dismissed.
      * Nothing will happen, if alarm is not firing or using a different instance.
      *
-     * @param context  application context
      * @param instance you are trying to stop
      */
-    public static void stopAlarmWithSingleVibration(@NonNull Context context, @NonNull AlarmInstance instance) {
+    public static void stopAlarmWithSingleVibration(@NonNull AlarmInstance instance) {
         if (!sIsRunning) {
             return;
         }
 
-        final Intent intent = AlarmInstance.createIntent(context, AlarmService.class, instance.mId);
+        final Intent intent = AlarmInstance.createIntent(AlarmService.class, instance.mId);
         intent.setAction(STOP_ALARM_WITH_SINGLE_VIBRATION_ACTION);
 
         // We don't need a wake lock here, since we are trying to kill an alarm
-        context.startService(intent);
+        DeskClockApplication.getAppContext().startService(intent);
     }
 
     private void attachListeners() {
@@ -948,7 +945,7 @@ public class AlarmService extends Service {
 
     private void handleAction(int action) {
         if ((action == ALARM_SNOOZE || action == ALARM_DISMISS)
-            && AlarmUtils.hasMathMission(this, mCurrentAlarm, mMathHardnessLevel, mIsPerAlarmMathHardnessLevelDisabled)) {
+            && AlarmUtils.hasMathMission(mCurrentAlarm, mMathHardnessLevel, mIsPerAlarmMathHardnessLevelDisabled)) {
 
             // If a math challenge is required, flipping or shaking the device should open the Dialog of that challenge
             // before dismissing/snoozing the alarm.
@@ -969,7 +966,6 @@ public class AlarmService extends Service {
         switch (action) {
             case ALARM_SNOOZE -> {
                 Intent snoozeIntent = AlarmStateManager.createStateChangeIntent(
-                    this,
                     mCurrentAlarm,
                     AlarmStateManager.ALARM_SNOOZE_TAG,
                     AlarmInstance.SNOOZE_STATE,
@@ -983,7 +979,6 @@ public class AlarmService extends Service {
 
             case ALARM_DISMISS -> {
                 Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
-                    this,
                     mCurrentAlarm,
                     AlarmStateManager.ALARM_DISMISS_TAG,
                     AlarmInstance.DISMISSED_STATE,
@@ -994,9 +989,9 @@ public class AlarmService extends Service {
 
                 sendBroadcast(dismissIntent);
 
-                Alarm alarm = Alarm.getAlarm(getContentResolver(), mCurrentAlarm.mAlarmId);
+                Alarm alarm = Alarm.getAlarm(mCurrentAlarm.mAlarmId);
                 if (alarm != null) {
-                    AlarmUtils.launchTask(this, alarm);
+                    AlarmUtils.launchTask(alarm);
                 }
             }
 

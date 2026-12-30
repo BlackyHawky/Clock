@@ -44,7 +44,7 @@ import com.google.android.material.shape.ShapeAppearanceModel;
 import java.util.Random;
 
 public class AlarmMathMissionController {
-    private final Context mContext;
+
     private final Callback mCallback;
     private final Typeface mGeneralBoldTypeface;
     private final DisplayMetrics mDisplayMetrics;
@@ -57,9 +57,9 @@ public class AlarmMathMissionController {
     private static final ShapeAppearanceModel ROUND_KEY_SHAPE =
         ShapeAppearanceModel.builder().setAllCornerSizes(ShapeAppearanceModel.PILL).build();
 
-    public AlarmMathMissionController(@NonNull Context context, @NonNull Typeface generalBoldTypeface,
-                                      @NonNull DisplayMetrics displayMetrics, boolean isVibrationEnabled, @NonNull Callback callback) {
-        mContext = context;
+    public AlarmMathMissionController(@NonNull Typeface generalBoldTypeface, @NonNull DisplayMetrics displayMetrics,
+                                      boolean isVibrationEnabled, @NonNull Callback callback) {
+
         mGeneralBoldTypeface = generalBoldTypeface;
         mDisplayMetrics = displayMetrics;
         mIsVibrationEnabled = isVibrationEnabled;
@@ -67,23 +67,23 @@ public class AlarmMathMissionController {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    public void requestMissionAction(int action, @NonNull String mathHardnessLevel, @NonNull Random random) {
+    public void requestMissionAction(@NonNull Context context, int action, @NonNull String mathHardnessLevel, @NonNull Random random) {
         if (mCurrentDialog != null && mCurrentDialog.isShowing()) {
             return;
         }
 
         final AlarmMathChallenge[] activeChallenge = { AlarmMathChallenge.create(mathHardnessLevel, random) };
 
-        final AlarmMathChallengeDialogBinding binding = AlarmMathChallengeDialogBinding.inflate(LayoutInflater.from(mContext));
+        final AlarmMathChallengeDialogBinding binding = AlarmMathChallengeDialogBinding.inflate(LayoutInflater.from(context));
 
         binding.mathChallengeTitle.setTypeface(mGeneralBoldTypeface);
-        binding.mathChallengeTitle.setText(mContext.getString(action == AlarmActivity.MISSION_ACTION_SNOOZE
+        binding.mathChallengeTitle.setText(context.getString(action == AlarmActivity.MISSION_ACTION_SNOOZE
             ? R.string.math_challenge_title_snooze
             : R.string.math_challenge_title_dismiss));
 
         binding.mathChallengeText.setTypeface(mGeneralBoldTypeface);
         binding.mathChallengeText.setText(
-            mContext.getString(R.string.math_challenge_prompt, activeChallenge[0].left(), activeChallenge[0].right())
+            context.getString(R.string.math_challenge_prompt, activeChallenge[0].left(), activeChallenge[0].right())
         );
 
         binding.answerInputLayout.setTypeface(mGeneralBoldTypeface);
@@ -93,7 +93,7 @@ public class AlarmMathMissionController {
         binding.answerInput.requestFocus();
 
         // Select all text when double-tapping
-        GestureDetector gestureDetector = new GestureDetector(mContext, new GestureDetector.SimpleOnGestureListener() {
+        GestureDetector gestureDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDoubleTapEvent(@NonNull MotionEvent e) {
                 if (e.getAction() == MotionEvent.ACTION_UP) {
@@ -142,20 +142,20 @@ public class AlarmMathMissionController {
         buildKeypad(binding);
 
         mCurrentDialog = CustomDialog.create(
-            mContext,
+            context,
             null,
             null,
             null,
             null,
             binding.getRoot(),
-            mContext.getString(android.R.string.ok),
+            context.getString(android.R.string.ok),
             null,
-            mContext.getString(android.R.string.cancel),
+            context.getString(android.R.string.cancel),
             (d, w) -> {
                 mCurrentDialog = null;
                 mCallback.onMissionCancelled();
             },
-            mContext.getString(R.string.math_challenge_new_problem),
+            context.getString(R.string.math_challenge_new_problem),
             null,
             alertDialog -> {
                 alertDialog.setCancelable(false);
@@ -170,7 +170,7 @@ public class AlarmMathMissionController {
                 alertDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
                     activeChallenge[0] = AlarmMathChallenge.create(mathHardnessLevel, random);
 
-                    binding.mathChallengeText.setText(mContext.getString(R.string.math_challenge_prompt,
+                    binding.mathChallengeText.setText(v.getContext().getString(R.string.math_challenge_prompt,
                         activeChallenge[0].left(), activeChallenge[0].right()));
 
                     binding.answerInput.setText("");
@@ -186,6 +186,7 @@ public class AlarmMathMissionController {
     }
 
     private void buildKeypad(@NonNull AlarmMathChallengeDialogBinding binding) {
+        final Context context = binding.getRoot().getContext();
         final GridLayout keypad = binding.mathChallengeKeypad;
         keypad.removeAllViews();
 
@@ -200,11 +201,11 @@ public class AlarmMathMissionController {
 
         for (String key : keys) {
             final MaterialButton button =
-                new MaterialButton(mContext, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                new MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
 
             button.setStrokeColorResource(R.color.icon_tint);
             button.setIconTintResource(R.color.icon_tint);
-            button.setTextColor(ContextCompat.getColorStateList(mContext, R.color.icon_tint));
+            button.setTextColor(ContextCompat.getColorStateList(context, R.color.icon_tint));
             button.setTypeface(mGeneralBoldTypeface);
             button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
             button.setInsetTop(0);
@@ -215,11 +216,11 @@ public class AlarmMathMissionController {
                 case "CLEAR" -> {
                     clearButton = button;
 
-                    button.setIcon(ContextCompat.getDrawable(mContext, R.drawable.ic_clear));
+                    button.setIcon(ContextCompat.getDrawable(context, R.drawable.ic_clear));
                     button.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
                     button.setIconPadding(0);
                     button.setIconSize((int) dpToPx(32, mDisplayMetrics));
-                    button.setContentDescription(mContext.getString(R.string.delete));
+                    button.setContentDescription(context.getString(R.string.delete));
                     button.setEnabled(false);
                     button.setOnClickListener(v -> {
                         Utils.performHapticFeedback(v, mIsVibrationEnabled, HapticFeedbackConstants.CLOCK_TICK);
@@ -230,11 +231,11 @@ public class AlarmMathMissionController {
                 case "DELETE" -> {
                     deleteButton = button;
 
-                    button.setIcon(ContextCompat.getDrawable(mContext, R.drawable.ic_backspace));
+                    button.setIcon(ContextCompat.getDrawable(context, R.drawable.ic_backspace));
                     button.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
                     button.setIconPadding(0);
                     button.setIconSize((int) dpToPx(32, mDisplayMetrics));
-                    button.setContentDescription(mContext.getString(R.string.delete));
+                    button.setContentDescription(context.getString(R.string.delete));
                     button.setEnabled(false);
                     button.setOnClickListener(v -> {
                         Utils.performHapticFeedback(v, mIsVibrationEnabled, HapticFeedbackConstants.CLOCK_TICK);
@@ -322,12 +323,12 @@ public class AlarmMathMissionController {
                     if (hasText) {
                         char lastDigit = s.charAt(s.length() - 1);
                         finalDeleteBtn.setContentDescription(
-                            mContext.getString(R.string.timer_descriptive_delete, String.valueOf(lastDigit)));
+                            context.getString(R.string.timer_descriptive_delete, String.valueOf(lastDigit)));
 
-                        finalClearBtn.setContentDescription(mContext.getString(R.string.delete));
+                        finalClearBtn.setContentDescription(context.getString(R.string.delete));
                     } else {
-                        finalDeleteBtn.setContentDescription(mContext.getString(R.string.delete));
-                        finalClearBtn.setContentDescription(mContext.getString(R.string.delete));
+                        finalDeleteBtn.setContentDescription(context.getString(R.string.delete));
+                        finalClearBtn.setContentDescription(context.getString(R.string.delete));
                     }
                 }
             });

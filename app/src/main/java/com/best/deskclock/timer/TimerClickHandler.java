@@ -6,7 +6,6 @@
 
 package com.best.deskclock.timer;
 
-import android.content.Context;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -70,14 +69,12 @@ public record TimerClickHandler(@NonNull TimerFragment mTimerFragment, @NonNull 
         Events.sendTimerEvent(R.string.action_add_custom_time_to_timer, R.string.label_deskclock);
         mDataModel.addCustomTimeToTimer(timer);
 
-        Context context = mTimerFragment.requireContext();
-
         final long currentTime = timer.getRemainingTime();
         final String buttonTime = timer.getButtonAddTime();
 
         if (currentTime > 0) {
             ViewCompat.setStateDescription(v, TimerStringFormatter.formatString(
-                context, R.string.timer_accessibility_custom_time_added, buttonTime, currentTime, true)
+                R.string.timer_accessibility_custom_time_added, buttonTime, currentTime, true)
             );
         }
     }
@@ -90,13 +87,12 @@ public record TimerClickHandler(@NonNull TimerFragment mTimerFragment, @NonNull 
         Events.sendTimerEvent(R.string.action_remove_custom_time_to_timer, R.string.label_deskclock);
         mDataModel.removeCustomTimeFromTimer(timer);
 
-        Context context = mTimerFragment.requireContext();
         final long currentTime = timer.getRemainingTime();
         final String buttonTime = timer.getButtonRemoveTime();
 
         if (currentTime > 0) {
             ViewCompat.setStateDescription(v, TimerStringFormatter.formatString(
-                context, R.string.timer_accessibility_custom_time_removed, buttonTime, currentTime, true)
+                R.string.timer_accessibility_custom_time_removed, buttonTime, currentTime, true)
             );
         }
     }

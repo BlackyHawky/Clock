@@ -22,6 +22,7 @@ import android.graphics.drawable.Icon;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.utils.SdkUtils;
@@ -53,48 +54,56 @@ public class AnalogAppWidgetProvider extends BaseAnalogAppWidgetProvider {
     }
 
     @Override
-    protected Icon getDialIcon(@NonNull Context context, @NonNull SharedPreferences prefs) {
+    protected Icon getDialIcon(@NonNull SharedPreferences prefs) {
+        final Context appContext = DeskClockApplication.getAppContext();
+
         return switch (WidgetDAO.getAnalogWidgetClockDial(prefs)) {
-            case ANALOG_WIDGET_CLOCK_DIAL_WITH_NUMBERS -> Icon.createWithResource(context, R.drawable.analog_clock_dial_with_numbers);
-            case ANALOG_WIDGET_CLOCK_DIAL_WITHOUT_NUMBERS -> Icon.createWithResource(context, R.drawable.analog_clock_dial_without_numbers);
-            case ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS -> Icon.createWithResource(context, R.drawable.analog_clock_dial_with_roman_numbers);
-            case ANALOG_WIDGET_CLOCK_DIAL_SUN -> Icon.createWithResource(context, R.drawable.analog_clock_dial_sun);
-            case ANALOG_WIDGET_CLOCK_DIAL_FLOWER -> Icon.createWithResource(context, R.drawable.analog_clock_dial_flower);
-            default -> Icon.createWithResource(context, R.drawable.analog_clock_dial);
+            case ANALOG_WIDGET_CLOCK_DIAL_WITH_NUMBERS -> Icon.createWithResource(appContext, R.drawable.analog_clock_dial_with_numbers);
+            case ANALOG_WIDGET_CLOCK_DIAL_WITHOUT_NUMBERS -> Icon.createWithResource(appContext, R.drawable.analog_clock_dial_without_numbers);
+            case ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS -> Icon.createWithResource(appContext, R.drawable.analog_clock_dial_with_roman_numbers);
+            case ANALOG_WIDGET_CLOCK_DIAL_SUN -> Icon.createWithResource(appContext, R.drawable.analog_clock_dial_sun);
+            case ANALOG_WIDGET_CLOCK_DIAL_FLOWER -> Icon.createWithResource(appContext, R.drawable.analog_clock_dial_flower);
+            default -> Icon.createWithResource(appContext, R.drawable.analog_clock_dial);
         };
     }
 
     @Override
-    protected Icon getHourHandIcon(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        return switch (WidgetDAO.getAnalogWidgetClockDial(prefs)) {
-            case ANALOG_WIDGET_CLOCK_DIAL_SUN, ANALOG_WIDGET_CLOCK_DIAL_FLOWER ->
-                Icon.createWithResource(context, R.drawable.analog_clock_hour_rounded);
-            case ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS -> Icon.createWithResource(context, R.drawable.analog_clock_roman_hour);
-            default -> Icon.createWithResource(context, R.drawable.analog_clock_hour);
-        };
-    }
+    protected Icon getHourHandIcon(@NonNull SharedPreferences prefs) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
-    @Override
-    protected Icon getMinuteHandIcon(@NonNull Context context, @NonNull SharedPreferences prefs) {
         return switch (WidgetDAO.getAnalogWidgetClockDial(prefs)) {
             case ANALOG_WIDGET_CLOCK_DIAL_SUN, ANALOG_WIDGET_CLOCK_DIAL_FLOWER ->
-                Icon.createWithResource(context, R.drawable.analog_clock_minute_rounded);
-            case ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS -> Icon.createWithResource(context, R.drawable.analog_clock_roman_minute);
-            default -> Icon.createWithResource(context, R.drawable.analog_clock_minute);
+                Icon.createWithResource(appContext, R.drawable.analog_clock_hour_rounded);
+            case ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS -> Icon.createWithResource(appContext, R.drawable.analog_clock_roman_hour);
+            default -> Icon.createWithResource(appContext, R.drawable.analog_clock_hour);
         };
     }
 
     @Override
-    protected Icon getSecondHandIcon(@NonNull Context context, @NonNull SharedPreferences prefs) {
+    protected Icon getMinuteHandIcon(@NonNull SharedPreferences prefs) {
+        final Context appContext = DeskClockApplication.getAppContext();
+
+        return switch (WidgetDAO.getAnalogWidgetClockDial(prefs)) {
+            case ANALOG_WIDGET_CLOCK_DIAL_SUN, ANALOG_WIDGET_CLOCK_DIAL_FLOWER ->
+                Icon.createWithResource(appContext, R.drawable.analog_clock_minute_rounded);
+            case ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS -> Icon.createWithResource(appContext, R.drawable.analog_clock_roman_minute);
+            default -> Icon.createWithResource(appContext, R.drawable.analog_clock_minute);
+        };
+    }
+
+    @Override
+    protected Icon getSecondHandIcon(@NonNull SharedPreferences prefs) {
+        final Context appContext = DeskClockApplication.getAppContext();
+
         String clockDial = WidgetDAO.getAnalogWidgetClockDial(prefs);
 
         if (clockDial.equals(ANALOG_WIDGET_CLOCK_DIAL_SUN) || clockDial.equals(ANALOG_WIDGET_CLOCK_DIAL_FLOWER)) {
-            return Icon.createWithResource(context, R.drawable.analog_clock_second_circle);
+            return Icon.createWithResource(appContext, R.drawable.analog_clock_second_circle);
         } else {
             return switch (WidgetDAO.getAnalogWidgetClockSecondHand(prefs)) {
-                case CLOCK_SECOND_HAND_VINTAGE -> Icon.createWithResource(context, R.drawable.analog_clock_second_vintage);
-                case CLOCK_SECOND_HAND_LOLLIPOP -> Icon.createWithResource(context, R.drawable.analog_clock_second_lollipop);
-                default -> Icon.createWithResource(context, R.drawable.analog_clock_second);
+                case CLOCK_SECOND_HAND_VINTAGE -> Icon.createWithResource(appContext, R.drawable.analog_clock_second_vintage);
+                case CLOCK_SECOND_HAND_LOLLIPOP -> Icon.createWithResource(appContext, R.drawable.analog_clock_second_lollipop);
+                default -> Icon.createWithResource(appContext, R.drawable.analog_clock_second);
             };
         }
     }
@@ -133,8 +142,8 @@ public class AnalogAppWidgetProvider extends BaseAnalogAppWidgetProvider {
     }
 
     @Keep
-    public static void updateAppWidget(@NonNull Context context, @NonNull AppWidgetManager wm, int widgetId) {
-        new AnalogAppWidgetProvider().updateAnalogWidget(context, wm, widgetId);
+    public static void updateAppWidget(@NonNull AppWidgetManager wm, int widgetId) {
+        new AnalogAppWidgetProvider().updateAnalogWidget(wm, widgetId);
     }
 
 }

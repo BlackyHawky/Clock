@@ -2,7 +2,6 @@
 
 package com.best.deskclock.base;
 
-import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 import static com.best.deskclock.utils.NotificationUtils.FOREGROUND_SERVICE_CHANNEL_ID;
 
 import android.Manifest;
@@ -11,7 +10,6 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.os.IBinder;
@@ -24,8 +22,8 @@ import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
-import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.SdkUtils;
@@ -48,18 +46,14 @@ public class KeepAliveService extends Service {
 
     private static boolean sIsRunning = false;
 
-    private SharedPreferences mPrefs;
-
     @Override
     public void onCreate() {
         super.onCreate();
 
         sIsRunning = true;
 
-        mPrefs = getDefaultSharedPreferences(this);
-
         if (SdkUtils.isAtLeastAndroid8()) {
-            NotificationUtils.createChannel(this, FOREGROUND_SERVICE_CHANNEL_ID);
+            NotificationUtils.createChannel(FOREGROUND_SERVICE_CHANNEL_ID);
         }
     }
 
@@ -67,7 +61,7 @@ public class KeepAliveService extends Service {
     public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
         LogUtils.v("KeepAliveService.onStartCommand() with %s", intent);
 
-        Notification notification = buildNotification(this, SettingsDAO.getLanguageCode(mPrefs));
+        Notification notification = buildNotification();
 
         int foregroundServiceType = 0;
 
@@ -95,18 +89,19 @@ public class KeepAliveService extends Service {
     }
 
     @NonNull
-    private static Notification buildNotification(@NonNull Context context, @NonNull String languageCode) {
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+    private static Notification buildNotification() {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
-        Intent notificationIntent = new Intent(context, DeskClock.class);
+        Intent notificationIntent = new Intent(appContext, DeskClock.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
-            context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+            appContext, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
-        return new NotificationCompat.Builder(context, FOREGROUND_SERVICE_CHANNEL_ID)
+        return new NotificationCompat.Builder(appContext, FOREGROUND_SERVICE_CHANNEL_ID)
             .setContentTitle(localizedContext.getString(Utils.getStringResByBuildType(
                 R.string.app_label, R.string.app_label_debug, R.string.app_label_nightly)))
             .setContentText(localizedContext.getString(R.string.foreground_service_message))
-            .setColor(ContextCompat.getColor(context, R.color.notificationColor))
+            .setColor(ContextCompat.getColor(appContext, R.color.notificationColor))
             .setSmallIcon(R.drawable.ic_tab_alarm_static)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -117,17 +112,19 @@ public class KeepAliveService extends Service {
             .build();
     }
 
-    public static void updateKeepAliveServiceNotification(@NonNull Context appContext, @NonNull String languageCode) {
+    public static void updateKeepAliveServiceNotification() {
         if (!sIsRunning) {
             return;
         }
+
+        final Context appContext = DeskClockApplication.getAppContext();
 
         if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             // Always false, because notification activation is always checked when the application is started.
             return;
         }
 
-        Notification notification = buildNotification(appContext, languageCode);
+        Notification notification = buildNotification();
 
         NotificationManagerCompat.from(appContext).notify(FOREGROUND_SERVICE_NOTIFICATION_ID, notification);
     }

@@ -36,6 +36,7 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.DialogEditTextBinding;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -154,7 +155,7 @@ public class LabelDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext())));
+        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
         final Bundle args = requireArguments();
         mIsAlarm = args.getBoolean(ARG_IS_ALARM, false);
         String label = args.getString(ARG_LABEL);
@@ -164,7 +165,7 @@ public class LabelDialogFragment extends DialogFragment {
         if (isTimer()) {
             Timer timer = getTimer();
             if (timer != null) {
-                mDefaultTimerLabel = Utils.buildDefaultTimerLabel(requireContext(), timer.getLength());
+                mDefaultTimerLabel = FormattedTextUtils.buildDefaultTimerLabel(timer.getLength());
             }
         }
 

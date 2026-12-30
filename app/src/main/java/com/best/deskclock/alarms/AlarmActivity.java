@@ -25,7 +25,6 @@ import android.animation.PropertyValuesHolder;
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -296,7 +295,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         getWindow().setBackgroundDrawable(new ColorDrawable(alarmBackgroundColor));
 
-        mMathMissionController = new AlarmMathMissionController(this, getGeneralBoldTypeface(), getDisplayMetrics(),
+        mMathMissionController = new AlarmMathMissionController(getGeneralBoldTypeface(), getDisplayMetrics(),
             SettingsDAO.isVibrationsEnabled(getPrefs()), new AlarmMathMissionController.Callback() {
             @Override
             public void onMissionResolved(int action) {
@@ -386,9 +385,8 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         // Re-query for AlarmInstance in case the state has changed externally
         final long instanceId = AlarmInstance.getId(dataUri);
-        ContentResolver cr = getApplicationContext().getContentResolver();
 
-        mAlarmInstance = AlarmInstance.getInstance(cr, instanceId);
+        mAlarmInstance = AlarmInstance.getInstance(instanceId);
 
         if (mAlarmInstance == null) {
             LOGGER.i("No alarm instance for instanceId: %d", instanceId);
@@ -623,8 +621,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
                 updateSnoozeTexts();
                 updateSnoozeButtonsState();
 
-                ContentResolver cr = getApplicationContext().getContentResolver();
-                AppExecutors.getDiskIO().execute(() -> mAlarmInstance.updateInstance(cr));
+                AppExecutors.getDiskIO().execute(() -> mAlarmInstance.updateInstance());
             }
         }
     }
@@ -862,8 +859,8 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         final long instanceId = AlarmInstance.getId(dataUri);
 
-        final AlarmInstance instance = AlarmInstance.getInstance(getContentResolver(), instanceId);
-        final Alarm alarm = instance != null ? Alarm.getAlarm(getContentResolver(), instance.mAlarmId) : null;
+        final AlarmInstance instance = AlarmInstance.getInstance(instanceId);
+        final Alarm alarm = instance != null ? Alarm.getAlarm(instance.mAlarmId) : null;
 
         mAlarmInstance = instance;
         mAlarm = alarm;
@@ -877,12 +874,9 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         if (mAlarm == null) {
             LogUtils.wtf("Failed to retrieve alarm for instance: " + mAlarmInstance.mId);
 
-            final Context appContext = getApplicationContext();
             final AlarmInstance instanceToDelete = mAlarmInstance;
 
-            AppExecutors.getDiskIO().execute(() ->
-                    AlarmStateManager.deleteInstanceAndUpdateParent(appContext, getPrefs(), instanceToDelete, false)
-            );
+            AppExecutors.getDiskIO().execute(() -> AlarmStateManager.deleteInstanceAndUpdateParent(getPrefs(), instanceToDelete, false));
 
             finish();
             return;
@@ -912,8 +906,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             mBinding.snoozeSelectorLayout.setVisibility(GONE);
             mAlarmInstance.mSnoozeDuration = mDefaultSnoozeMinutes;
 
-            ContentResolver cr = getApplicationContext().getContentResolver();
-            AppExecutors.getDiskIO().execute(() -> mAlarmInstance.updateInstance(cr));
+            AppExecutors.getDiskIO().execute(() -> mAlarmInstance.updateInstance());
         }
 
         updateSnoozeTexts();
@@ -928,7 +921,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         boolean isAutoRouting = SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs());
 
         if (isAutoRouting) {
-            mMediaSession = RingtoneUtils.createMediaSession(this, "AlarmMediaSession", () -> {
+            mMediaSession = RingtoneUtils.createMediaSession("AlarmMediaSession", () -> {
                 if (!mAlarmHandled) {
                     switch (mHeadphonesButtonBehavior) {
                         case SNOOZE -> requestAlarmAction(MISSION_ACTION_SNOOZE);
@@ -1162,6 +1155,11 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     private void initSlideAnimations() {
         mBinding.alarmButton.setOnTouchListener(this);
 
+        if (ThemeUtils.areSystemAnimationsDisabled()) {
+            // There's no need to configure the pill and its animation if system animations are disabled.
+            return;
+        }
+
         mBinding.pill.setFillColor(ColorUtils.setAlphaComponent(mAlarmButtonColor, 128));
 
         mBinding.pill.post(() -> {
@@ -1322,12 +1320,12 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
                         String.format("%s (%s)", getString(R.string.label_default), getString(R.string.snooze_duration_none));
                 } else {
                     // "Default (X min)"
-                    String defaultTimeStr = AlarmUtils.getSnoozeText(this, mDefaultSnoozeMinutes, true);
+                    String defaultTimeStr = AlarmUtils.getSnoozeText(mDefaultSnoozeMinutes, true);
                     mSnoozeSelectorEntries[i] = String.format("%s (%s)", getString(R.string.label_default), defaultTimeStr);
                 }
             } else {
                 // "Snooze X min"
-                String timeStr = AlarmUtils.getSnoozeText(this, snoozeValue, true);
+                String timeStr = AlarmUtils.getSnoozeText(snoozeValue, true);
                 mSnoozeSelectorEntries[i] = getString(R.string.alarm_alert_snooze_text) + " " + timeStr;
             }
         }
@@ -1575,7 +1573,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         resetAnimations();
 
-        mMathMissionController.requestMissionAction(action, mathHardnessLevel, mMissionRandom);
+        mMathMissionController.requestMissionAction(this, action, mathHardnessLevel, mMissionRandom);
     }
 
     /**
@@ -1613,7 +1611,6 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         LOGGER.v("Snoozed: %s", mAlarmInstance);
 
-        final Context appContext = getApplicationContext();
         final AlarmInstance currentInstance = mAlarmInstance;
 
         // If snooze duration has been set to "None", simply dismiss the alarm.
@@ -1631,21 +1628,17 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
             finishWithActionMessage(titleResId, null, getString(titleResId), true);
 
-            AppExecutors.getDiskIO().execute(() ->
-                AlarmStateManager.deleteInstanceAndUpdateParent(appContext, getPrefs(), currentInstance, false)
-            );
+            AppExecutors.getDiskIO().execute(() -> AlarmStateManager.deleteInstanceAndUpdateParent(getPrefs(), currentInstance, false));
 
             Events.sendAlarmEvent(action, R.string.label_deskclock);
         } else {
             int snoozeDuration = mAlarmInstance.mSnoozeDuration;
-            final String snoozeText = AlarmUtils.getSnoozeText(this, snoozeDuration, false);
+            final String snoozeText = AlarmUtils.getSnoozeText(snoozeDuration, false);
             final String accessibilityText = getString(R.string.alarm_alert_snooze_duration_message, snoozeText);
 
             finishWithActionMessage(R.string.alarm_alert_snoozed_text, snoozeText, accessibilityText, false);
 
-            AppExecutors.getDiskIO().execute(() ->
-                AlarmStateManager.setSnoozeState(appContext, getPrefs(), currentInstance, false)
-            );
+            AppExecutors.getDiskIO().execute(() -> AlarmStateManager.setSnoozeState(getPrefs(), currentInstance, false));
 
             Events.sendAlarmEvent(R.string.action_snooze, R.string.label_deskclock);
         }
@@ -1671,7 +1664,6 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         LOGGER.v("Dismissed: %s", mAlarmInstance);
 
-        final Context appContext = getApplicationContext();
         final AlarmInstance currentInstance = mAlarmInstance;
 
         int titleResId;
@@ -1687,9 +1679,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         finishWithActionMessage(titleResId, null, getString(titleResId), true);
 
-        AppExecutors.getDiskIO().execute(() ->
-            AlarmStateManager.deleteInstanceAndUpdateParent(appContext, getPrefs(), currentInstance, false)
-        );
+        AppExecutors.getDiskIO().execute(() -> AlarmStateManager.deleteInstanceAndUpdateParent(getPrefs(), currentInstance, false));
 
         Events.sendAlarmEvent(action, R.string.label_deskclock);
 
@@ -1834,7 +1824,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         if (SettingsDAO.isAlarmActionMessageHidden(getPrefs())) {
             if (shouldLaunchTask) {
-                AlarmUtils.launchTask(this, mAlarm);
+                AlarmUtils.launchTask(mAlarm);
             }
 
             finish();
@@ -1866,7 +1856,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
                 ViewCompat.setStateDescription(mBinding.actionMessageView, accessibilityText);
                 mHandler.postDelayed(() -> {
                     if (shouldLaunchTask) {
-                        AlarmUtils.launchTask(this, mAlarm);
+                        AlarmUtils.launchTask(mAlarm);
                     }
 
                     finish();

@@ -23,7 +23,6 @@ import static com.best.deskclock.uidata.UiDataModel.Tab.TIMERS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
@@ -41,8 +40,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmFragment;
+import com.best.deskclock.alarms.AlarmNotifications;
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.alarms.AlarmVisualCache;
 import com.best.deskclock.alarms.alarmselection.AlarmSelectionActivity;
@@ -59,6 +60,7 @@ import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.CategoryUtils;
+import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
@@ -91,7 +93,7 @@ public class HandleApiCalls extends Activity {
         super.onCreate(savedInstanceState);
 
         mAppContext = getApplicationContext();
-        mPrefs = getDefaultSharedPreferences(mAppContext);
+        mPrefs = getDefaultSharedPreferences();
         mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
 
@@ -165,7 +167,7 @@ public class HandleApiCalls extends Activity {
     }
 
     public static void dismissAlarm(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Alarm alarm) {
-        final AlarmInstance instance = AlarmInstance.getNextUpcomingInstanceByAlarmId(context.getContentResolver(), alarm.id);
+        final AlarmInstance instance = AlarmInstance.getNextUpcomingInstanceByAlarmId(alarm.id);
         if (instance == null) {
             final String reason = context.getString(R.string.no_alarm_scheduled_for_this_time);
             if (context instanceof Activity activity) {
@@ -189,10 +191,10 @@ public class HandleApiCalls extends Activity {
 
         if (instance.mAlarmState == FIRED_STATE || instance.mAlarmState == SNOOZE_STATE) {
             // Always dismiss alarms that are fired or snoozed.
-            AlarmStateManager.deleteInstanceAndUpdateParent(appContext, prefs, instance, true);
+            AlarmStateManager.deleteInstanceAndUpdateParent(prefs, instance, true);
         } else if (isAlarmWithin24Hours(instance)) {
             // Upcoming alarms are always pre-dismissed.
-            AlarmStateManager.setPreDismissState(appContext, prefs, instance, true);
+            AlarmStateManager.setPreDismissState(prefs, instance, true);
         } else {
             // Otherwise the alarm cannot be dismissed at this time.
             final String reason = context.getString(R.string.alarm_cant_be_dismissed_still_more_than_24_hours_away, time);
@@ -223,10 +225,9 @@ public class HandleApiCalls extends Activity {
 
         private void execute() {
             final Context appContext = mContext.getApplicationContext();
-            final ContentResolver cr = appContext.getContentResolver();
 
             AppExecutors.getDiskIO().execute(() -> {
-                final List<Alarm> alarms = Alarm.getEnabledAlarms(appContext);
+                final List<Alarm> alarms = Alarm.getEnabledAlarms();
                 if (alarms.isEmpty()) {
                     final String reason = appContext.getString(R.string.no_scheduled_alarms);
                     safeNotifyVoiceFailure(mActivity, reason);
@@ -236,7 +237,7 @@ public class HandleApiCalls extends Activity {
 
                 // Remove Alarms in MISSED, DISMISSED, and PRE-DISMISSED states
                 for (Iterator<Alarm> i = alarms.iterator(); i.hasNext(); ) {
-                    final AlarmInstance instance = AlarmInstance.getNextUpcomingInstanceByAlarmId(cr, i.next().id);
+                    final AlarmInstance instance = AlarmInstance.getNextUpcomingInstanceByAlarmId(i.next().id);
                     if (instance == null || instance.mAlarmState > FIRED_STATE) {
                         i.remove();
                     }
@@ -286,10 +287,8 @@ public class HandleApiCalls extends Activity {
     }
 
     private void handleSnoozeAlarm() {
-        final ContentResolver cr = mAppContext.getContentResolver();
-
         AppExecutors.getDiskIO().execute(() -> {
-            final List<AlarmInstance> alarmInstances = AlarmInstance.getInstancesByState(cr, FIRED_STATE);
+            final List<AlarmInstance> alarmInstances = AlarmInstance.getInstancesByState(FIRED_STATE);
             if (alarmInstances.isEmpty()) {
                 final String reason = mAppContext.getString(R.string.no_firing_alarms);
                 safeNotifyVoiceFailure(this, reason);
@@ -311,7 +310,7 @@ public class HandleApiCalls extends Activity {
 
         final String time = timeFormat.format(alarmInstance.getAlarmTime().getTime());
         final String reason = activity.getString(R.string.alarm_is_snoozed, time);
-        AlarmStateManager.setSnoozeState(activity, prefs, alarmInstance, true);
+        AlarmStateManager.setSnoozeState(prefs, alarmInstance, true);
 
         Controller.getController().notifyVoiceSuccess(activity, reason);
         LOGGER.i("Alarm snoozed: " + alarmInstance);
@@ -354,7 +353,7 @@ public class HandleApiCalls extends Activity {
             mUiDataModel.setSelectedTab(ALARMS);
 
             // Intent has no time or an invalid time, open the alarm creation UI.
-            final Intent createAlarm = Alarm.createIntent(this, DeskClock.class, Alarm.INVALID_ID)
+            final Intent createAlarm = Alarm.createIntent(DeskClock.class, Alarm.INVALID_ID)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(AlarmFragment.ALARM_CREATE_NEW_INTENT_EXTRA, true);
 
@@ -371,9 +370,8 @@ public class HandleApiCalls extends Activity {
         setSelectionFromIntent(intent, hour, minutes, selection, argsList);
 
         // Try to locate an existing alarm using the intent data.
-        final ContentResolver cr = getContentResolver();
         final String[] args = argsList.toArray(new String[0]);
-        final List<Alarm> alarms = Alarm.getAlarms(cr, selection.toString(), args);
+        final List<Alarm> alarms = Alarm.getAlarms(selection.toString(), args);
 
         final Alarm alarm;
         if (!alarms.isEmpty()) {
@@ -381,10 +379,10 @@ public class HandleApiCalls extends Activity {
             alarm = alarms.get(0);
             alarm.enabled = true;
             AlarmVisualCache.invalidate(alarm.id);
-            alarm.updateAlarm(cr);
+            alarm.updateAlarm();
 
             // Delete all old instances.
-            AlarmStateManager.deleteAllInstances(this, mPrefs, alarm.id);
+            AlarmStateManager.deleteAllInstances(mPrefs, alarm.id);
 
             Events.sendAlarmEvent(R.string.action_update, R.string.label_intent);
             LOGGER.i("Updated alarm: " + alarm);
@@ -392,10 +390,10 @@ public class HandleApiCalls extends Activity {
             // No existing alarm could be located; create one using the intent data.
             alarm = new Alarm();
             updateAlarmFromIntent(alarm, intent);
-            applyAlarmSettings(mAppContext, mPrefs, alarm);
+            applyAlarmSettings(mPrefs, alarm);
 
             // Save the new alarm.
-            alarm.addAlarm(cr);
+            alarm.addAlarm();
 
             Events.sendAlarmEvent(R.string.action_create, R.string.label_intent);
             LOGGER.i("Created new alarm: " + alarm);
@@ -499,7 +497,7 @@ public class HandleApiCalls extends Activity {
             mUiDataModel.setSelectedTab(TIMERS);
 
             // Open DeskClock which is now positioned on the timers tab and show the timer setup.
-            startActivity(TimerFragment.createTimerSetupIntent(this));
+            startActivity(TimerFragment.createTimerSetupIntent());
             LOGGER.i("Showing timer setup");
             return;
         }
@@ -513,7 +511,8 @@ public class HandleApiCalls extends Activity {
             return;
         }
 
-        final String label = getLabelFromIntent(intent, "");
+        String defaultLabel = FormattedTextUtils.buildDefaultTimerLabel(lengthMillis);
+        final String label = getLabelFromIntent(intent, defaultLabel);
         final boolean skipUi = intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false);
 
         // Attempt to reuse an existing timer that is Reset with the same length and label.
@@ -581,8 +580,8 @@ public class HandleApiCalls extends Activity {
     }
 
     private void setupInstance(@NonNull AlarmInstance instance, boolean skipUi) {
-        instance.addInstance(getContentResolver());
-        AlarmStateManager.registerInstance(this, mPrefs, instance, true);
+        instance.addInstance();
+        AlarmStateManager.registerInstance(mPrefs, instance, true);
 
         final int style = ThemeUtils.getAccentStyle(this,
             SettingsDAO.isAutoNightAccentColorEnabled(mPrefs),
@@ -590,16 +589,13 @@ public class HandleApiCalls extends Activity {
             SettingsDAO.getNightAccentColor(mPrefs));
         final Typeface font = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
 
-        AlarmUtils.popAlarmSetToast(this, style, font, instance.getAlarmTime().getTimeInMillis());
+        AlarmUtils.popAlarmSetToast(style, font, instance.getAlarmTime().getTimeInMillis());
         if (!skipUi) {
             // Change to the alarms tab.
             mUiDataModel.setSelectedTab(ALARMS);
 
             // Open DeskClock which is now positioned on the alarms tab.
-            final Intent showAlarm = Alarm.createIntent(this, DeskClock.class, instance.mAlarmId)
-                .putExtra(AlarmFragment.SCROLL_TO_ALARM_INTENT_EXTRA, instance.mAlarmId)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(showAlarm);
+            startActivity(AlarmNotifications.createViewAlarmIntent(instance));
         }
     }
 
@@ -627,8 +623,8 @@ public class HandleApiCalls extends Activity {
      * @param alarm the {@link Alarm} object to which default settings will be applied
      * @param prefs the {@link SharedPreferences} containing the user's default alarm preferences
      */
-    private static void applyAlarmSettings(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Alarm alarm) {
-        AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
+    private static void applyAlarmSettings(@NonNull SharedPreferences prefs, @NonNull Alarm alarm) {
+        AudioManager audioManager = DeskClockApplication.getAppContext().getSystemService(AudioManager.class);
 
         alarm.enabled = true;
         alarm.vibrate = SettingsDAO.areAlarmVibrationsEnabledByDefault(prefs);

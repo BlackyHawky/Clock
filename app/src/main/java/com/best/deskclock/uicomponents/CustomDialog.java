@@ -51,7 +51,7 @@ public class CustomDialog {
         @NonNull SoftInputMode softInputMode
     ) {
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
 
@@ -124,7 +124,7 @@ public class CustomDialog {
                 View scrollableView = finalDialogContent.findViewById(R.id.scroll_view);
 
                 if (scrollableView == null) {
-                    scrollableView = finalDialogContent.findViewById(R.id.app_picker_recycler_view);
+                    scrollableView = finalDialogContent.findViewById(R.id.dialog_recycler_view);
                 }
 
                 if (scrollableView != null) {

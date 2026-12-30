@@ -80,7 +80,6 @@ public class BaseActivity extends AppCompatActivity {
     private String mGeneralFontPath;
     private Typeface mGeneralTypeface;
     private Typeface mGeneralBoldTypeface;
-    private String mLanguageCode;
     private Locale mLocale;
     private boolean mIsTablet;
     private boolean mIsPortrait;
@@ -97,7 +96,7 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        mPrefs = getDefaultSharedPreferences(Utils.getSafeStorageContext(this));
+        mPrefs = getDefaultSharedPreferences();
         mIsFadeTransitionEnabled = SettingsDAO.isFadeTransitionEnabled(mPrefs);
         mIsNight = ThemeUtils.isNight(getResources());
 
@@ -119,7 +118,6 @@ public class BaseActivity extends AppCompatActivity {
         mUiDataModel = UiDataModel.getUiDataModel();
         mDisplayMetrics = getResources().getDisplayMetrics();
         mGeneralFontPath = SettingsDAO.getGeneralFont(mPrefs);
-        mLanguageCode = SettingsDAO.getLanguageCode(mPrefs);
         mLocale = Utils.getLocaleFromContext(this);
         mIsTablet = ThemeUtils.isTablet();
         mIsPortrait = ThemeUtils.isPortrait();
@@ -382,10 +380,6 @@ public class BaseActivity extends AppCompatActivity {
 
     protected final DisplayMetrics getDisplayMetrics() {
         return mDisplayMetrics;
-    }
-
-    protected final String getLanguageCode() {
-        return mLanguageCode;
     }
 
     protected final Locale getLocale() {

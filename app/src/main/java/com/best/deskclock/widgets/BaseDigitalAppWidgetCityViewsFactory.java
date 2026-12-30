@@ -24,6 +24,7 @@ import android.widget.RemoteViewsService.RemoteViewsFactory;
 
 import androidx.annotation.NonNull;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.City;
 import com.best.deskclock.data.DataModel;
@@ -116,7 +117,6 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
 
     private final Intent mFillInIntent = new Intent();
 
-    private final Context mContext;
     private final Context mLocalizedContext;
     private final DataModel mDataModel;
     private final SharedPreferences mPrefs;
@@ -132,13 +132,12 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
     private boolean mShowHomeClock;
     private List<City> mCities = Collections.emptyList();
 
-    protected BaseDigitalAppWidgetCityViewsFactory(@NonNull Context context, @NonNull Intent intent) {
-        mContext = context;
+    protected BaseDigitalAppWidgetCityViewsFactory(@NonNull Intent intent) {
         mDataModel = DataModel.getDataModel();
-        mPrefs = getDefaultSharedPreferences(mContext);
-        mLocalizedContext = Utils.getLocalizedContext(context, SettingsDAO.getLanguageCode(mPrefs));
+        mPrefs = getDefaultSharedPreferences();
+        mLocalizedContext = DeskClockApplication.getLocalizedContext();
         mLocale = Utils.getLocaleFromContext(mLocalizedContext);
-        mDisplayMetrics = context.getResources().getDisplayMetrics();
+        mDisplayMetrics = DeskClockApplication.getAppContext().getResources().getDisplayMetrics();
         mWidgetId = intent.getIntExtra(EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID);
         final boolean isTablet = ThemeUtils.isTablet();
 
@@ -189,7 +188,7 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
             (leftIndex < mCities.size() ? mCities.get(leftIndex) : null);
         final City right = rightIndex < mCities.size() ? mCities.get(rightIndex) : null;
 
-        final RemoteViews rv = new RemoteViews(mContext.getPackageName(), getLayoutId());
+        final RemoteViews rv = new RemoteViews(DeskClockApplication.getAppContext().getPackageName(), getLayoutId());
 
         // Show the left clock if one exists.
         if (left != null) {
@@ -276,14 +275,14 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
     @Override
     public synchronized void onDataSetChanged() {
         // Fetch the data on the main Looper.
-        final RefreshRunnable refreshRunnable = new RefreshRunnable(mContext, mPrefs);
+        final RefreshRunnable refreshRunnable = new RefreshRunnable();
         mDataModel.run(refreshRunnable);
 
         // Store the data in local variables.
         mHomeCity = refreshRunnable.mHomeCity;
         mCities = refreshRunnable.mCities;
         mShowHomeClock = refreshRunnable.mShowHomeClock;
-        mFontScale = WidgetUtils.getScaleRatio(mContext, mDisplayMetrics, null, mWidgetId, mCities.size());
+        mFontScale = WidgetUtils.getScaleRatio(mDisplayMetrics, null, mWidgetId, mCities.size());
     }
 
     private void update(@NonNull RemoteViews rv, @NonNull City city, int clockWithShadowId, int clockNoShadowId,
@@ -423,15 +422,11 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
      */
     private static final class RefreshRunnable implements Runnable {
 
-        private final Context mContext;
-        private final SharedPreferences mPrefs;
         private City mHomeCity;
         private List<City> mCities;
         private boolean mShowHomeClock;
 
-        public RefreshRunnable(@NonNull Context context, @NonNull SharedPreferences prefs) {
-            this.mContext = context;
-            this.mPrefs = prefs;
+        public RefreshRunnable() {
         }
 
         @Override
@@ -439,7 +434,7 @@ public abstract class BaseDigitalAppWidgetCityViewsFactory implements RemoteView
             DataModel dataModel = DataModel.getDataModel();
             mHomeCity = dataModel.getHomeCity();
             mCities = new ArrayList<>(dataModel.getSelectedCities());
-            mShowHomeClock = SettingsDAO.getShowHomeClock(mContext, mPrefs);
+            mShowHomeClock = dataModel.getShowHomeClock();
         }
     }
 

@@ -19,8 +19,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
-import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -129,14 +129,15 @@ final class CityDAO {
      */
     @NonNull
     @SuppressLint("AppBundleLocaleChanges")
-    static Map<String, City> getCities(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        final Resources resources = Utils.getLocalizedContext(context, SettingsDAO.getLanguageCode(prefs)).getResources();
+    static Map<String, City> getCities() {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final Resources resources = DeskClockApplication.getLocalizedContext().getResources();
         final TypedArray cityStrings = resources.obtainTypedArray(R.array.city_ids);
 
         // Create a forced context in English.
-        final Configuration englishConfig = new Configuration(context.getResources().getConfiguration());
+        final Configuration englishConfig = new Configuration(appContext.getResources().getConfiguration());
         englishConfig.setLocale(Locale.ENGLISH);
-        final Context englishContext = context.createConfigurationContext(englishConfig);
+        final Context englishContext = appContext.createConfigurationContext(englishConfig);
         final TypedArray englishCityStrings = englishContext.getResources().obtainTypedArray(R.array.city_ids);
 
         final int citiesCount = cityStrings.length();

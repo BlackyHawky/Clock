@@ -2,7 +2,6 @@
 
 package com.best.deskclock.widgets;
 
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 
@@ -17,8 +16,8 @@ import com.best.deskclock.data.WidgetDAO;
  */
 public class DigitalAppWidgetCityViewsFactory extends BaseDigitalAppWidgetCityViewsFactory {
 
-    public DigitalAppWidgetCityViewsFactory(@NonNull Context context, @NonNull Intent intent) {
-        super(context, intent);
+    public DigitalAppWidgetCityViewsFactory(@NonNull Intent intent) {
+        super(intent);
     }
 
     @Override

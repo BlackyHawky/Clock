@@ -2,7 +2,6 @@
 
 package com.best.deskclock.utils;
 
-import android.content.Context;
 import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
@@ -12,6 +11,8 @@ import android.os.Vibrator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.best.deskclock.DeskClockApplication;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -37,11 +38,10 @@ public class DeviceUtils {
      * security exceptions or return null results, so this check is useful when working with
      * file-based encryption or user-specific resources.</p>
      *
-     * @param context The context used to retrieve the {@link UserManager} system service.
      * @return {@code true} if the user is unlocked; {@code false} otherwise.
      */
-    public static boolean isUserUnlocked(@NonNull Context context) {
-        UserManager userManager = context.getApplicationContext().getSystemService(UserManager.class);
+    public static boolean isUserUnlocked() {
+        UserManager userManager = DeskClockApplication.getAppContext().getSystemService(UserManager.class);
         // Can't determine, assume unlocked
         if (userManager == null) {
             return true;
@@ -114,16 +114,16 @@ public class DeviceUtils {
     /**
      * @return {@code true} if a vibrator is available on the device. {@code false} otherwise.
      */
-    public static boolean hasVibrator(@NonNull Context context) {
-        Vibrator vibrator = context.getApplicationContext().getSystemService(Vibrator.class);
+    public static boolean hasVibrator() {
+        Vibrator vibrator = DeskClockApplication.getAppContext().getSystemService(Vibrator.class);
         return vibrator != null && vibrator.hasVibrator();
     }
 
     /**
      * @return {@code true} if the device has a back flash. {@code false} otherwise.
      */
-    public static boolean hasBackFlash(@NonNull Context context) {
-        CameraManager cameraManager = context.getApplicationContext().getSystemService(CameraManager.class);
+    public static boolean hasBackFlash() {
+        CameraManager cameraManager = DeskClockApplication.getAppContext().getSystemService(CameraManager.class);
         try {
             for (String cameraId : cameraManager.getCameraIdList()) {
                 CameraCharacteristics characteristics = cameraManager.getCameraCharacteristics(cameraId);

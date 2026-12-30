@@ -29,8 +29,8 @@ public class DailyWidgetUpdateReceiver extends BroadcastReceiver {
     public void onReceive(@NonNull Context context, @NonNull Intent intent) {
         LOGGER.i("onReceive:" + intent);
 
-        WidgetUtils.updateWidget(context, DigitalAppWidgetProvider.class);
-        WidgetUtils.updateWidget(context, VerticalAppWidgetProvider.class);
+        WidgetUtils.updateWidget(DigitalAppWidgetProvider.class);
+        WidgetUtils.updateWidget(VerticalAppWidgetProvider.class);
 
         // Reschedule the alarm for the next day at midnight
         Calendar calendar = Calendar.getInstance();

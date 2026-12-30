@@ -20,20 +20,13 @@
         app:iconifiedByDefault="false"
         tools:searchIcon="@drawable/ic_search" />
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_view"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/dialog_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:overScrollMode="never">
-
-        <RadioGroup
-            android:id="@+id/list_options"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="?attr/dialogPreferredPadding"
-            android:paddingEnd="?attr/dialogPreferredPadding" />
-
-    </androidx.core.widget.NestedScrollView>
+        android:clipToPadding="false"
+        android:scrollbars="vertical"
+        tools:listitem="@layout/time_zone_item" />
 
 </LinearLayout>

@@ -111,7 +111,7 @@ public final class AlarmTimeClickHandler {
             // is not currently firing or snoozed.
             if (alarm.syncByLabel && !newState) {
                 AppExecutors.getDiskIO().execute(() -> {
-                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(mContext.getContentResolver(), alarm.id);
+                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(alarm.id);
 
                     // If the alarm is not active (neither firing nor snoozed), propagate the disabled state to the whole group.
                     if (activeInstance == null) {
@@ -139,7 +139,7 @@ public final class AlarmTimeClickHandler {
 
         // Otherwise, standard behavior: disable the alarm.
         final Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
-            mContext, alarmInstance,
+            alarmInstance,
             AlarmStateManager.ALARM_DISMISS_TAG,
             AlarmInstance.PREDISMISSED_STATE,
             mConfig.globalIntentId()
@@ -225,7 +225,6 @@ public final class AlarmTimeClickHandler {
         Events.sendAlarmEvent(R.string.action_set_time, R.string.label_deskclock);
 
         MaterialTimePickerDialogFragment.show(
-            mContext,
             fragmentManager,
             TAG,
             hours,

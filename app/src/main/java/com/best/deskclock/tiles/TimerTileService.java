@@ -71,7 +71,7 @@ public class TimerTileService extends TileService {
             return;
         }
 
-        SharedPreferences prefs = getDefaultSharedPreferences(this);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         if (!SettingsDAO.isTimerTabVisible(prefs)) {
             tile.setState(Tile.STATE_UNAVAILABLE);
             if (SdkUtils.isAtLeastAndroid10()) {

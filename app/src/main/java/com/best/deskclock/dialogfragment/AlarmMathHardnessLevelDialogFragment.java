@@ -6,7 +6,6 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_MATH_HARDNESS_LEVEL;
 
 import android.app.Dialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
@@ -96,8 +95,7 @@ public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Context context = requireContext();
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -115,7 +113,7 @@ public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
             mBinding.mathHardnessLevelOff, mBinding.mathHardnessLevelEasy, mBinding.mathHardnessLevelNormal, mBinding.mathHardnessLevelHard
         };
 
-        String[] values = context.getResources().getStringArray(R.array.math_hardness_level_values);
+        String[] values = getResources().getStringArray(R.array.math_hardness_level_values);
 
         for (int i = 0; i < buttons.length; i++) {
             buttons[i].setTag(values[i]);
@@ -136,7 +134,7 @@ public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
         });
 
         return CustomDialog.create(
-            context,
+            requireContext(),
             null,
             mPrefKey != null ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_calculate),
             getString(R.string.math_hardness_level_title),

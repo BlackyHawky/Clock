@@ -6,8 +6,6 @@ import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 
 import android.app.Dialog;
-import android.content.ContentResolver;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
@@ -100,7 +98,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -181,17 +179,16 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return;
         }
 
-        Context appContext = requireContext().getApplicationContext();
-        ContentResolver cr = appContext.getContentResolver();
+        final String defaultCategoryName = getString(R.string.label_default);
 
         AppExecutors.getDiskIO().execute(() -> {
-            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
+            LinkedHashMap<Long, String> categories = Alarm.getCategories();
             List<Long> ids = new ArrayList<>();
             List<String> names = new ArrayList<>();
 
             // Add the default category first.
             ids.add(CategoryUtils.DEFAULT_CATEGORY_ID);
-            names.add(appContext.getString(R.string.label_default));
+            names.add(defaultCategoryName);
 
             // Add custom categories in SORT_ORDER.
             for (Map.Entry<Long, String> entry : categories.entrySet()) {

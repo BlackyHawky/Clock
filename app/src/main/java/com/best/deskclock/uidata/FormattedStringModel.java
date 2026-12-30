@@ -20,7 +20,6 @@ import android.util.SparseArray;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.best.deskclock.R;
 import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.SdkUtils;
 
@@ -65,12 +64,8 @@ final class FormattedStringModel {
      */
     private Map<Integer, String> mLongWeekdayNames;
 
-    private final Context mContext;
-
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     FormattedStringModel(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        mContext = context;
-
         prefs.registerOnSharedPreferenceChangeListener(mPreferenceListener);
 
         // Clear caches affected by locale when locale changes.
@@ -188,12 +183,11 @@ final class FormattedStringModel {
      *                    </ul>
      * @return full weekday name; e.g.: 'Sunday', 'Monday', 'Tuesday', etc.
      */
-    String getLongWeekday(int calendarDay) {
+    String getLongWeekday(@NonNull String pattern, int calendarDay) {
         if (mLongWeekdayNames == null) {
             mLongWeekdayNames = new ArrayMap<>(7);
 
             final Calendar calendar = new GregorianCalendar(2014, JULY, 20);
-            final String pattern = mContext.getString(R.string.full_wday_only);
             final SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.getDefault());
 
             for (int i = Calendar.SUNDAY; i <= Calendar.SATURDAY; i++) {

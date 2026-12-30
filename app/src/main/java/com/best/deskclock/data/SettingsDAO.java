@@ -6,8 +6,6 @@
 
 package com.best.deskclock.data;
 
-import static android.text.format.DateUtils.HOUR_IN_MILLIS;
-import static android.text.format.DateUtils.MINUTE_IN_MILLIS;
 import static com.best.deskclock.data.Weekdays.Order.MON_TO_SUN;
 import static com.best.deskclock.data.Weekdays.Order.SAT_TO_FRI;
 import static com.best.deskclock.data.Weekdays.Order.SUN_TO_SAT;
@@ -20,12 +18,10 @@ import static java.util.Calendar.SUNDAY;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.icu.text.TimeZoneNames;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
-import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel.CitySort;
 import com.best.deskclock.data.DataModel.ClockStyle;
 import com.best.deskclock.data.DataModel.HeadphonesButtonBehavior;
@@ -33,13 +29,10 @@ import com.best.deskclock.data.DataModel.PowerButtonBehavior;
 import com.best.deskclock.data.DataModel.VolumeButtonBehavior;
 import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.ThemeUtils;
-import com.best.deskclock.utils.Utils;
 
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.Set;
-import java.util.TimeZone;
 
 /**
  * This class encapsulates the storage of application preferences in {@link SharedPreferences}.
@@ -133,77 +126,6 @@ public final class SettingsDAO {
     public static boolean getAutoShowHomeClock(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_clock.xml
         return prefs.getBoolean(KEY_AUTO_HOME_CLOCK, DEFAULT_AUTO_HOME_CLOCK);
-    }
-
-    /**
-     * @return {@code true} if the users wants to automatically show a clock for their home timezone
-     * when they have traveled outside of that timezone
-     */
-    public static boolean getShowHomeClock(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        if (!getAutoShowHomeClock(prefs)) {
-            return false;
-        }
-
-        // Show the home clock if the current time and home time differ.
-        // (By using UTC offset for this comparison the various DST rules are considered)
-        final TimeZone defaultTZ = TimeZone.getDefault();
-        final TimeZone homeTimeZone = SettingsDAO.getHomeTimeZone(context, prefs, defaultTZ);
-        final long now = Utils.currentTimeMillis();
-        return homeTimeZone.getOffset(now) != defaultTZ.getOffset(now);
-    }
-
-    /**
-     * @return the user's home timezone
-     */
-    public static TimeZone getHomeTimeZone(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull TimeZone defaultTZ) {
-        String timeZoneId = prefs.getString(KEY_HOME_TIME_ZONE, DEFAULT_HOME_TIME_ZONE);
-
-        // If the recorded home timezone is legal, use it.
-        final TimeZones timeZones = getTimeZones(context, Utils.currentTimeMillis(), isCityFlagEnabled(prefs));
-        if (timeZones.contains(timeZoneId)) {
-            return TimeZone.getTimeZone(timeZoneId);
-        }
-
-        // No legal home timezone has yet been recorded, attempt to record the default.
-        timeZoneId = defaultTZ.getID();
-        if (timeZones.contains(timeZoneId)) {
-            prefs.edit().putString(KEY_HOME_TIME_ZONE, timeZoneId).apply();
-        }
-
-        // The timezone returned here may be valid or invalid. When it matches TimeZone.getDefault()
-        // the Home city will not show, regardless of its validity.
-        return defaultTZ;
-    }
-
-    /**
-     * @param currentTime timezone offsets created relative to this time
-     * @return a description of the time zones available for selection
-     */
-    @NonNull
-    public static TimeZones getTimeZones(@NonNull Context context, long currentTime, boolean isFlagEnabled) {
-        final String[] timeZoneIds = context.getResources().getStringArray(R.array.timezone_values);
-
-        // Create TimeZoneDescriptors for each TimeZone so they can be sorted.
-        final TimeZoneDescriptor[] descriptors = new TimeZoneDescriptor[timeZoneIds.length];
-        final Locale appLocale = Utils.getLocaleFromContext(context);
-
-        for (int i = 0; i < timeZoneIds.length; i++) {
-            // Pass only the ID; the name will be generated automatically.
-            descriptors[i] = TimeZoneDescriptor.create(context, appLocale, timeZoneIds[i], currentTime, isFlagEnabled);
-        }
-
-        Arrays.sort(descriptors);
-
-        // Transfer the TimeZoneDescriptors into parallel arrays for easy consumption by the caller.
-        final CharSequence[] tzIds = new CharSequence[descriptors.length];
-        final CharSequence[] tzNames = new CharSequence[descriptors.length];
-        for (int i = 0; i < descriptors.length; i++) {
-            final TimeZoneDescriptor descriptor = descriptors[i];
-            tzIds[i] = descriptor.timeZoneId();
-            tzNames[i] = descriptor.timeZoneName();
-        }
-
-        return new TimeZones(tzIds, tzNames);
     }
 
     /**
@@ -1954,75 +1876,6 @@ public final class SettingsDAO {
     public static void setKeepAndroidOpenDialogDisplayed(@NonNull SharedPreferences prefs) {
         if (prefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true)) {
             prefs.edit().putBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, false).apply();
-        }
-    }
-
-    /**
-     * These descriptors have a natural order from the furthest behind of GMT to the furthest ahead GMT.
-     */
-    public record TimeZoneDescriptor(int offset, @NonNull String timeZoneId, @NonNull String timeZoneName)
-        implements Comparable<TimeZoneDescriptor> {
-
-        @NonNull
-        public static TimeZoneDescriptor create(@NonNull Context context, @NonNull Locale locale, @NonNull String id, long currentTime,
-                                                boolean isFlagEnabled) {
-
-            final TimeZone tz = TimeZone.getTimeZone(id);
-            final int currentOffset = tz.getOffset(currentTime);
-
-            final char sign = currentOffset < 0 ? '-' : '+';
-            final int absoluteGMTOffset = Math.abs(currentOffset);
-            final long hour = absoluteGMTOffset / HOUR_IN_MILLIS;
-            final long minute = (absoluteGMTOffset / MINUTE_IN_MILLIS) % 60;
-
-            String locationName;
-
-            // Edge case: UTC-12 covers only Baker Island and Howland Island.
-            // Since they are uninhabited, the IANA database does not provide a specific
-            // geographic identifier (like "Pacific/Baker") and strictly uses the generic "Etc/GMT+12".
-            // We manually map it to a translatable string to avoid displaying the confusing
-            // fallback name "GMT-12:00 GMT+12".
-            switch (id) {
-                // Islands
-                case "Etc/GMT+12" -> locationName = context.getString(R.string.timezone_baker_howland);
-                case "Pacific/Marquesas" -> locationName = context.getString(R.string.timezone_marquesas);
-                case "Pacific/Chatham" -> locationName = context.getString(R.string.timezone_chatham);
-                case "Pacific/Gambier" -> locationName = context.getString(R.string.timezone_gambier);
-                case "Pacific/Pitcairn" -> locationName = context.getString(R.string.timezone_pitcairn);
-                case "Chile/EasterIsland" -> locationName = context.getString(R.string.timezone_easter_island);
-                case "America/Miquelon" -> locationName = context.getString(R.string.timezone_miquelon);
-                case "America/Noronha" -> locationName = context.getString(R.string.timezone_noronha);
-                case "Australia/Lord_Howe" -> locationName = context.getString(R.string.timezone_lord_howe);
-                case "Pacific/Norfolk" -> locationName = context.getString(R.string.timezone_norfolk);
-                case "Antarctica/Macquarie" -> locationName = context.getString(R.string.timezone_macquarie);
-                default -> {
-                    // Retrieve the localized city name automatically.
-                    final TimeZoneNames tzNames = TimeZoneNames.getInstance(locale);
-                    locationName = tzNames.getExemplarLocationName(id);
-
-                    // Fallback: manually extract the city from the ID.
-                    if (locationName == null) {
-                        final int lastSlashIndex = id.lastIndexOf('/');
-
-                        if (lastSlashIndex >= 0 && lastSlashIndex < id.length() - 1) {
-                            locationName = id.substring(lastSlashIndex + 1).replace('_', ' ');
-                        } else {
-                            // Last resort
-                            locationName = id;
-                        }
-                    }
-                }
-            }
-
-            final String flagPrefix = isFlagEnabled ? Utils.getCountryFlag(id) + " " : "";
-            final String generatedName = String.format(locale, "(UTC%s%d:%02d) %s%s", sign, hour, minute, flagPrefix, locationName);
-
-            return new TimeZoneDescriptor(currentOffset, id, generatedName);
-        }
-
-        @Override
-        public int compareTo(@NonNull TimeZoneDescriptor other) {
-            return Integer.compare(this.offset, other.offset);
         }
     }
 

@@ -123,10 +123,10 @@ public class RingtoneUtils {
      * @param resourceId identifies an application resource
      * @return the Uri by which the application resource is accessed
      */
-    public static Uri getResourceUri(@NonNull Context context, @AnyRes int resourceId) {
+    public static Uri getResourceUri(@AnyRes int resourceId) {
         return new Uri.Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
-            .authority(context.getPackageName())
+            .authority(DeskClockApplication.getAppContext().getPackageName())
             .path(String.valueOf(resourceId))
             .build();
     }
@@ -135,12 +135,14 @@ public class RingtoneUtils {
      * @return {@code true} if the given URI of a ringtone is readable by the application.
      * {@code false} otherwise.
      */
-    public static boolean isRingtoneUriReadable(@NonNull Context context, @NonNull Uri uri) {
+    public static boolean isRingtoneUriReadable(@NonNull Uri uri) {
+        final Context appcontext = DeskClockApplication.getAppContext();
+
         if (DEFAULT_ALARM_RINGTONE_URI.equals(uri)) {
-            uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
+            uri = RingtoneManager.getActualDefaultRingtoneUri(appcontext, RingtoneManager.TYPE_ALARM);
         }
 
-        try (InputStream stream = context.getContentResolver().openInputStream(uri)) {
+        try (InputStream stream = appcontext.getContentResolver().openInputStream(uri)) {
             return stream != null;
         } catch (Exception e) {
             LogUtils.e("Ringtone URI is not readable: " + uri, e);
@@ -151,14 +153,13 @@ public class RingtoneUtils {
     /**
      * Creates and activates a MediaSession to intercept headphones buttons.
      *
-     * @param context    The context for obtaining the MediaSession
      * @param sessionTag The session name
      * @param onAction   Callback executed when a Play/Pause/Stop button is pressed
      * @return the active MediaSession
      */
     @NonNull
-    public static MediaSession createMediaSession(@NonNull Context context, @NonNull String sessionTag, @NonNull Runnable onAction) {
-        MediaSession mediaSession = new MediaSession(context, sessionTag);
+    public static MediaSession createMediaSession(@NonNull String sessionTag, @NonNull Runnable onAction) {
+        MediaSession mediaSession = new MediaSession(DeskClockApplication.getAppContext(), sessionTag);
 
         PlaybackState state = new PlaybackState.Builder()
             .setActions(PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP | PlaybackState.ACTION_PAUSE)
@@ -202,9 +203,9 @@ public class RingtoneUtils {
      * or {@code null} if preparation fails.
      */
     @Nullable
-    public static MediaPlayer createPreparedMediaPlayer(@NonNull Context context, @NonNull Uri... ringtoneUris) {
+    public static MediaPlayer createPreparedMediaPlayer(@NonNull Uri... ringtoneUris) {
         // Use a DirectBoot aware context if supported
-        Context storageContext = Utils.getSafeStorageContext(context.getApplicationContext());
+        Context storageContext = DeskClockApplication.getProtectedStorageContext();
 
         MediaPlayer player = new MediaPlayer();
 
@@ -230,7 +231,7 @@ public class RingtoneUtils {
                     }
                 }
 
-                File expectedLocalCopy = FileUtils.getLocalRingtoneFile(storageContext, uri);
+                File expectedLocalCopy = FileUtils.getLocalRingtoneFile(uri);
 
                 if (expectedLocalCopy.exists() && expectedLocalCopy.length() > 0) {
                     LogUtils.d("Direct Boot: Using local copied ringtone: " + expectedLocalCopy.getName());
@@ -242,7 +243,7 @@ public class RingtoneUtils {
                 player.prepare();
                 return player;
             } catch (Exception e) {
-                if (!DeviceUtils.isUserUnlocked(storageContext) && uri.toString().startsWith("content://media")) {
+                if (!DeviceUtils.isUserUnlocked() && uri.toString().startsWith("content://media")) {
                     LogUtils.w("MediaStore URI not accessible before unlock: " + uri);
                 } else {
                     LogUtils.e("Failed to prepare MediaPlayer for URI: " + uri, e);
@@ -257,8 +258,8 @@ public class RingtoneUtils {
     /**
      * @return the duration of the ringtone.
      */
-    public static int getRingtoneDuration(@NonNull Context context, @NonNull Uri ringtoneUri) {
-        MediaPlayer player = createPreparedMediaPlayer(context, ringtoneUri, DEFAULT_ALARM_RINGTONE_URI);
+    public static int getRingtoneDuration(@NonNull Uri ringtoneUri) {
+        MediaPlayer player = createPreparedMediaPlayer(ringtoneUri, DEFAULT_ALARM_RINGTONE_URI);
 
         if (player == null) {
             return 0;
@@ -276,8 +277,7 @@ public class RingtoneUtils {
      * <p>If no valid ringtones are found, the system's default alarm ringtone is returned.</p>
      */
     public static Uri getRandomRingtoneUri() {
-        Context context = DeskClockApplication.getAppContext();
-        Context safeContext = Utils.getSafeStorageContext(context);
+        Context safeContext = DeskClockApplication.getProtectedStorageContext();
 
         File filesDir = safeContext.getFilesDir();
         if (filesDir != null) {
@@ -292,7 +292,7 @@ public class RingtoneUtils {
 
         LogUtils.w("Random: No local copies found, querying MediaStore directly.");
 
-        List<Uri> uris = getSystemRingtoneUris(safeContext);
+        List<Uri> uris = getSystemRingtoneUris();
         if (!uris.isEmpty()) {
             return uris.get(new Random().nextInt(uris.size()));
         }
@@ -302,8 +302,8 @@ public class RingtoneUtils {
     }
 
     @NonNull
-    private static List<Uri> getSystemRingtoneUris(@NonNull Context context) {
-        RingtoneManager manager = new RingtoneManager(context.getApplicationContext());
+    private static List<Uri> getSystemRingtoneUris() {
+        RingtoneManager manager = new RingtoneManager(DeskClockApplication.getAppContext());
         manager.setType(RingtoneManager.TYPE_ALARM);
 
         List<Uri> uris = new ArrayList<>();
@@ -330,23 +330,20 @@ public class RingtoneUtils {
      * If no valid ringtones are found, the system's default alarm ringtone is returned.
      */
     public static Uri getRandomCustomRingtoneUri() {
-        Context context = DeskClockApplication.getAppContext();
-        Context safeContext = Utils.getSafeStorageContext(context);
-
         List<Uri> uris = new ArrayList<>();
 
         if (Looper.myLooper() == Looper.getMainLooper()) {
             for (CustomRingtone custom : DataModel.getDataModel().getCustomRingtones()) {
-                if (isRingtoneUriReadable(safeContext, custom.getUri())) {
+                if (isRingtoneUriReadable(custom.getUri())) {
                     uris.add(custom.getUri());
                 }
             }
         } else {
-            SharedPreferences prefs = getDefaultSharedPreferences(safeContext);
-            RingtoneModel ringtoneModel = new RingtoneModel(safeContext, prefs);
+            SharedPreferences prefs = getDefaultSharedPreferences();
+            RingtoneModel ringtoneModel = new RingtoneModel(prefs);
 
             for (CustomRingtone custom : ringtoneModel.getCustomRingtones()) {
-                if (isRingtoneUriReadable(safeContext, custom.getUri())) {
+                if (isRingtoneUriReadable(custom.getUri())) {
                     uris.add(custom.getUri());
                 }
             }
@@ -365,28 +362,27 @@ public class RingtoneUtils {
      * Checks if the URI is already pointing to a protected local copy of the ringtone.
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public static boolean isCopiedSystemRingtone(@NonNull Context context, @NonNull Uri uri) {
-        Context safeContext = Utils.getSafeStorageContext(context);
-        File filesDir = safeContext.getFilesDir();
+    public static boolean isCopiedSystemRingtone(@NonNull Uri uri) {
+        File filesDir = DeskClockApplication.getProtectedStorageContext().getFilesDir();
         return uri.toString().startsWith(Uri.fromFile(filesDir).toString());
     }
 
     /**
      * Physically copies the ringtone to the Device Protected Storage.
      */
-    public static void copySystemRingtoneToSafeStorage(@NonNull Context context, @NonNull Uri uri) {
-        Context safeContext = Utils.getSafeStorageContext(context);
+    public static void copySystemRingtoneToSafeStorage(@NonNull Uri uri) {
+        final Context appContext = DeskClockApplication.getAppContext();
 
         // If it is the default URI, resolve its real URI before copying
         if (Objects.equals(uri, DEFAULT_ALARM_RINGTONE_URI)) {
-            Uri actualUri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
+            Uri actualUri = RingtoneManager.getActualDefaultRingtoneUri(appContext, RingtoneManager.TYPE_ALARM);
             if (actualUri != null) {
                 uri = actualUri;
             }
         }
 
         // File name
-        File destFile = FileUtils.getLocalRingtoneFile(safeContext, uri);
+        File destFile = FileUtils.getLocalRingtoneFile(uri);
 
         // Stop if the copy already exists
         if (destFile.exists() && destFile.length() > 0) {
@@ -394,7 +390,7 @@ public class RingtoneUtils {
             return;
         }
 
-        try (InputStream inputStream = context.getContentResolver().openInputStream(uri);
+        try (InputStream inputStream = appContext.getContentResolver().openInputStream(uri);
              OutputStream outputStream = new FileOutputStream(destFile)) {
             if (inputStream != null) {
                 byte[] buffer = new byte[4096];
@@ -425,8 +421,8 @@ public class RingtoneUtils {
      * Copies all system alarm ringtones to Device Protected Storage.
      * Used for random system ringtone during Direct Boot.
      */
-    public static void copyAllSystemRingtonesToSafeStorage(@NonNull Context context) {
-        RingtoneManager manager = new RingtoneManager(context);
+    public static void copyAllSystemRingtonesToSafeStorage() {
+        RingtoneManager manager = new RingtoneManager(DeskClockApplication.getAppContext());
         manager.setType(RingtoneManager.TYPE_ALARM);
 
         try (Cursor cursor = manager.getCursor()) {
@@ -434,7 +430,7 @@ public class RingtoneUtils {
                 do {
                     Uri uri = manager.getRingtoneUri(cursor.getPosition());
                     if (uri != null) {
-                        copySystemRingtoneToSafeStorage(context, uri);
+                        copySystemRingtoneToSafeStorage(uri);
                     }
                 } while (cursor.moveToNext());
             }
@@ -451,15 +447,14 @@ public class RingtoneUtils {
      * any specific ringtones assigned to existing alarms, skipping those that are silent,
      * random, or already copied.</p>
      *
-     * @param context The context used to access the application's alarms and storage directories.
      */
-    public static void migrateSystemRingtonesToLocal(@NonNull Context context) {
+    public static void migrateSystemRingtonesToLocal() {
         Set<Uri> urisToProcess = new HashSet<>();
         boolean needsAllSystemRingtones = false;
 
         urisToProcess.add(DEFAULT_ALARM_RINGTONE_URI);
 
-        List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
+        List<Alarm> alarms = Alarm.getAlarms(null);
         for (Alarm alarm : alarms) {
             if (alarm.alert != null) {
                 if (isRandomRingtone(alarm.alert)) {
@@ -471,16 +466,16 @@ public class RingtoneUtils {
         }
 
         if (needsAllSystemRingtones) {
-            copyAllSystemRingtonesToSafeStorage(context);
+            copyAllSystemRingtonesToSafeStorage();
         }
 
         for (Uri uri : urisToProcess) {
             if (!RINGTONE_SILENT.equals(uri)
                 && !isRandomRingtone(uri)
                 && !isRandomCustomRingtone(uri)
-                && !isCopiedSystemRingtone(context, uri)) {
+                && !isCopiedSystemRingtone(uri)) {
 
-                copySystemRingtoneToSafeStorage(context, uri);
+                copySystemRingtoneToSafeStorage(uri);
             }
         }
     }
@@ -488,12 +483,12 @@ public class RingtoneUtils {
     /**
      * @return {@code true} if an external audio device is connected. {@code false} otherwise.
      */
-    public static boolean hasExternalAudioDeviceConnected(@NonNull Context context, boolean isAutoRoutingToExternalAudioDevice) {
+    public static boolean hasExternalAudioDeviceConnected(boolean isAutoRoutingToExternalAudioDevice) {
         if (!isAutoRoutingToExternalAudioDevice) {
             return false;
         }
 
-        AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
+        AudioManager audioManager = DeskClockApplication.getAppContext().getSystemService(AudioManager.class);
 
         AudioDeviceInfo[] devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
         for (AudioDeviceInfo device : devices) {
@@ -546,15 +541,15 @@ public class RingtoneUtils {
     /**
      * @return Uri of the ringtone to play when the user is in a telephone call
      */
-    public static Uri getInCallRingtoneUri(@NonNull Context context) {
-        return getResourceUri(context, R.raw.default_app_ringtone);
+    public static Uri getInCallRingtoneUri() {
+        return getResourceUri(R.raw.default_app_ringtone);
     }
 
     /**
      * @return Uri of the ringtone to play when the chosen ringtone fails to play
      */
-    public static Uri getFallbackRingtoneUri(@NonNull Context context) {
-        return getResourceUri(context, R.raw.default_app_ringtone);
+    public static Uri getFallbackRingtoneUri() {
+        return getResourceUri(R.raw.default_app_ringtone);
     }
 
     /**
@@ -590,8 +585,8 @@ public class RingtoneUtils {
      *
      * @return {@code true} if the alarm volume is too low, {@code false} otherwise or if an error occurs.
      */
-    public static boolean isAlarmStreamLow(@NonNull Context context) {
-        AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
+    public static boolean isAlarmStreamLow() {
+        AudioManager audioManager = DeskClockApplication.getAppContext().getSystemService(AudioManager.class);
 
         try {
             final int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
@@ -607,11 +602,9 @@ public class RingtoneUtils {
     /**
      * Increases the alarm stream volume to a safe and audible level (two-thirds of the usable range).
      * It also triggers the system volume UI to provide immediate visual feedback to the user.
-     *
-     * @param context The context used to retrieve the audio service.
      */
-    public static void fixAlarmStreamLow(@NonNull Context context) {
-        AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
+    public static void fixAlarmStreamLow() {
+        AudioManager audioManager = DeskClockApplication.getAppContext().getSystemService(AudioManager.class);
 
         final int maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
         final int minVolume = RingtoneUtils.getAlarmMinVolume(audioManager);

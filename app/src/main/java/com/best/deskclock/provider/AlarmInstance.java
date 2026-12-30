@@ -15,7 +15,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_VOLUM
 import static com.best.deskclock.settings.PreferencesDefaultValues.TIMEOUT_END_OF_RINGTONE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.TIMEOUT_NEVER;
 
-import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
@@ -28,6 +27,7 @@ import android.text.format.DateUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
@@ -265,8 +265,8 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     }
 
     @NonNull
-    public static Intent createIntent(@NonNull Context context, @NonNull Class<?> cls, long instanceId) {
-        return new Intent(context, cls).setData(getContentUri(instanceId));
+    public static Intent createIntent(@NonNull Class<?> cls, long instanceId) {
+        return new Intent(DeskClockApplication.getAppContext(), cls).setData(getContentUri(instanceId));
     }
 
     public static long getId(@NonNull Uri contentUri) {
@@ -284,13 +284,14 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     /**
      * Get alarm instance from instanceId.
      *
-     * @param cr         provides access to the content model
      * @param instanceId for the desired instance.
      * @return instance if found, null otherwise
      */
     @Nullable
-    public static AlarmInstance getInstance(@NonNull ContentResolver cr, long instanceId) {
-        try (Cursor cursor = cr.query(getContentUri(instanceId), QUERY_COLUMNS, null, null, null)) {
+    public static AlarmInstance getInstance(long instanceId) {
+        try (Cursor cursor = DeskClockApplication.getAppContext().getContentResolver().query(
+            getContentUri(instanceId), QUERY_COLUMNS, null, null, null)) {
+
             if (cursor != null && cursor.moveToFirst()) {
                 return new AlarmInstance(cursor, false);
             }
@@ -302,25 +303,22 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     /**
      * Get an alarm instances by alarmId.
      *
-     * @param contentResolver provides access to the content model
      * @param alarmId         of instances desired.
      * @return list of alarms instances that are owned by alarmId.
      */
     @NonNull
-    public static List<AlarmInstance> getInstancesByAlarmId(@NonNull ContentResolver contentResolver, long alarmId) {
-        return getInstances(contentResolver, ALARM_ID + "=" + alarmId);
+    public static List<AlarmInstance> getInstancesByAlarmId(long alarmId) {
+        return getInstances(ALARM_ID + "=" + alarmId);
     }
 
     /**
      * Returns an alarm instance of an alarm that's going to fire next.
      *
-     * @param context application context
      * @return an alarm instance that will fire the earliest relative to current time.
      */
-    public static AlarmInstance getNextFiringAlarm(@NonNull Context context) {
-        final ContentResolver cr = context.getContentResolver();
+    public static AlarmInstance getNextFiringAlarm() {
         final String activeAlarmQuery = ALARM_STATE + "<" + FIRED_STATE;
-        final List<AlarmInstance> alarmInstances = getInstances(cr, activeAlarmQuery);
+        final List<AlarmInstance> alarmInstances = getInstances(activeAlarmQuery);
 
         AlarmInstance nextAlarm = null;
         for (AlarmInstance instance : alarmInstances) {
@@ -334,13 +332,12 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     /**
      * Get the next instance of an alarm given its alarmId
      *
-     * @param contentResolver provides access to the content model
      * @param alarmId         of instance desired
      * @return the next instance of an alarm by alarmId.
      */
     @Nullable
-    public static AlarmInstance getNextUpcomingInstanceByAlarmId(@NonNull ContentResolver contentResolver, long alarmId) {
-        final List<AlarmInstance> alarmInstances = getInstancesByAlarmId(contentResolver, alarmId);
+    public static AlarmInstance getNextUpcomingInstanceByAlarmId(long alarmId) {
+        final List<AlarmInstance> alarmInstances = getInstancesByAlarmId(alarmId);
         if (alarmInstances.isEmpty()) {
             return null;
         }
@@ -357,13 +354,12 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
      * Returns the next active upcoming {@link AlarmInstance} for the given alarm,
      * excluding dismissed and pre-dismissed instances.
      *
-     * @param contentResolver The {@link ContentResolver} used to query instances.
      * @param alarmId         The ID of the alarm.
      * @return The earliest active {@link AlarmInstance}, or {@code null} if none exists.
      */
     @Nullable
-    public static AlarmInstance getNextActiveInstanceByAlarmId(@NonNull ContentResolver contentResolver, long alarmId) {
-        final List<AlarmInstance> alarmInstances = getInstancesByAlarmId(contentResolver, alarmId);
+    public static AlarmInstance getNextActiveInstanceByAlarmId(long alarmId) {
+        final List<AlarmInstance> alarmInstances = getInstancesByAlarmId(alarmId);
         AlarmInstance nextAlarmInstance = null;
 
         for (AlarmInstance instance : alarmInstances) {
@@ -386,15 +382,14 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
      * and selects the one whose scheduled time is strictly in the future and closest to the current time.
      * If no future instance with the matching label exists, this method returns {@code null}.</p>
      *
-     * @param contentResolver the content resolver used to query alarm instances
      * @param targetLabel     the label used to filter the synchronized alarms
      * @return the next upcoming {@link AlarmInstance} matching the label, or {@code null} if none exists
      */
     @Nullable
-    public static AlarmInstance getNextAlarmInstanceByLabel(@NonNull ContentResolver contentResolver, @NonNull String targetLabel) {
+    public static AlarmInstance getNextAlarmInstanceByLabel(@NonNull String targetLabel) {
         final String selection = LABEL + "=?";
         final String[] args = {targetLabel};
-        List<AlarmInstance> instances = getInstances(contentResolver, selection, args);
+        List<AlarmInstance> instances = getInstances(selection, args);
 
         long now = Utils.currentTimeMillis();
         AlarmInstance next = null;
@@ -415,8 +410,8 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
      * Get alarm instances in the specified state.
      */
     @NonNull
-    public static List<AlarmInstance> getInstancesByState(@NonNull ContentResolver contentResolver, int state) {
-        return getInstances(contentResolver, ALARM_STATE + "=" + state);
+    public static List<AlarmInstance> getInstancesByState(int state) {
+        return getInstances(ALARM_STATE + "=" + state);
     }
 
     /**
@@ -424,7 +419,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
      * or snoozed. If no such instance exists, {@code null} is returned.
      */
     @Nullable
-    public static AlarmInstance getFiredOrSnoozedInstanceForAlarm(@NonNull ContentResolver cr, long alarmId) {
+    public static AlarmInstance getFiredOrSnoozedInstanceForAlarm(long alarmId) {
         final String selection = ALARM_ID + "=? AND " + ALARM_STATE + " IN (?, ?)";
         final String[] args = {
             String.valueOf(alarmId),
@@ -432,7 +427,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
             String.valueOf(SNOOZE_STATE)
         };
 
-        List<AlarmInstance> instances = getInstances(cr, selection, args);
+        List<AlarmInstance> instances = getInstances(selection, args);
 
         if (!instances.isEmpty()) {
             return instances.get(0);
@@ -444,7 +439,6 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     /**
      * Get a list of instances given selection.
      *
-     * @param cr            provides access to the content model
      * @param selection     A filter declaring which rows to return, formatted as an
      *                      SQL WHERE clause (excluding the WHERE itself). Passing null will
      *                      return all rows for the given URI.
@@ -454,11 +448,12 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
      * @return list of alarms matching where clause or empty list if none found.
      */
     @NonNull
-    public static List<AlarmInstance> getInstances(@NonNull ContentResolver cr, @Nullable String selection,
-                                                   @NonNull String... selectionArgs) {
+    public static List<AlarmInstance> getInstances(@Nullable String selection, @NonNull String... selectionArgs) {
 
         final List<AlarmInstance> result = new LinkedList<>();
-        try (Cursor cursor = cr.query(CONTENT_URI, QUERY_COLUMNS, selection, selectionArgs, null)) {
+        try (Cursor cursor = DeskClockApplication.getAppContext().getContentResolver().query(
+            CONTENT_URI, QUERY_COLUMNS, selection, selectionArgs, null)) {
+
             if (cursor != null && cursor.moveToFirst()) {
                 do {
                     result.add(new AlarmInstance(cursor, false));
@@ -469,38 +464,38 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         return result;
     }
 
-    public void addInstance(@NonNull ContentResolver contentResolver) {
+    public void addInstance() {
         // Make sure we are not adding a duplicate instances. This is not a
         // fix and should never happen. This is only a safeguard against bad code, and you
         // should fix the root issue if you see the error message.
         String dupSelector = ALARM_ID + " = " + mAlarmId;
-        for (AlarmInstance otherInstances : getInstances(contentResolver, dupSelector)) {
+        for (AlarmInstance otherInstances : getInstances(dupSelector)) {
             if (otherInstances.getAlarmTime().equals(getAlarmTime())) {
                 LogUtils.i("Detected duplicate instance in DB. Updating " + otherInstances + " to " + this);
                 // Copy over the new instance values and update the db
                 mId = otherInstances.mId;
-                updateInstance(contentResolver);
+                updateInstance();
                 return;
             }
         }
 
         ContentValues values = createContentValues();
-        Uri uri = contentResolver.insert(CONTENT_URI, values);
+        Uri uri = DeskClockApplication.getAppContext().getContentResolver().insert(CONTENT_URI, values);
         if (uri == null) {
             throw new IllegalStateException("Failed to insert alarm into ContentResolver");
         }
         mId = getId(uri);
     }
 
-    public void updateInstance(@NonNull ContentResolver contentResolver) {
+    public void updateInstance() {
         if (mId == INVALID_ID) return;
         ContentValues values = createContentValues();
-        contentResolver.update(getContentUri(mId), values, null, null);
+        DeskClockApplication.getAppContext().getContentResolver().update(getContentUri(mId), values, null, null);
     }
 
-    public static void deleteInstance(@NonNull ContentResolver contentResolver, long instanceId) {
+    public static void deleteInstance(long instanceId) {
         if (instanceId == INVALID_ID) return;
-        contentResolver.delete(getContentUri(instanceId), "", null);
+        DeskClockApplication.getAppContext().getContentResolver().delete(getContentUri(instanceId), "", null);
     }
 
     public String getLabelOrDefault(@NonNull Context context) {
@@ -564,7 +559,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
      * @return the time when alarm should be silence, or null if never
      */
     @Nullable
-    public Calendar getTimeout(@NonNull Context context, boolean hasMathMission) {
+    public Calendar getTimeout(boolean hasMathMission) {
         Calendar calendar = getAlarmTime();
 
         if (mAutoSilenceDuration == TIMEOUT_NEVER) {
@@ -577,7 +572,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         if (mAutoSilenceDuration == TIMEOUT_END_OF_RINGTONE) {
             // Alarm silence has been set to "At the end of the ringtone"
             // or "Dismiss alarm when ringtone ends" has been ticked in the alarm editing panel
-            durationSeconds = (int) (RingtoneUtils.getRingtoneDuration(context, mRingtone) / DateUtils.SECOND_IN_MILLIS);
+            durationSeconds = (int) (RingtoneUtils.getRingtoneDuration(mRingtone) / DateUtils.SECOND_IN_MILLIS);
         } else {
             durationSeconds = mAutoSilenceDuration;
         }

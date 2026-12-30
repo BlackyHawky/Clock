@@ -11,7 +11,6 @@ import static androidx.core.app.NotificationManagerCompat.IMPORTANCE_HIGH;
 import static androidx.core.app.NotificationManagerCompat.IMPORTANCE_LOW;
 
 import android.app.NotificationChannel;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.os.Build;
 import android.text.format.DateFormat;
@@ -23,6 +22,7 @@ import androidx.annotation.StringRes;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmNotifications;
 import com.best.deskclock.base.AppExecutors;
@@ -130,16 +130,18 @@ public class NotificationUtils {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
-    public static void createChannel(@NonNull Context context, @NonNull String id) {
+    public static void createChannel(@NonNull String id) {
         if (!CHANNEL_PROPS.containsKey(id)) {
             Log.e(TAG, "Invalid channel requested: " + id);
             return;
         }
 
+        final Context appContext = DeskClockApplication.getAppContext();
+
         int[] properties = CHANNEL_PROPS.get(id);
         int nameId = Objects.requireNonNull(properties)[0];
         int importance = properties[1];
-        NotificationChannel channel = new NotificationChannel(id, context.getString(nameId), importance);
+        NotificationChannel channel = new NotificationChannel(id, appContext.getString(nameId), importance);
 
         if (properties.length >= 3) {
             int bits = properties[2];
@@ -160,7 +162,7 @@ public class NotificationUtils {
             }
         }
 
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+        NotificationManagerCompat nm = NotificationManagerCompat.from(appContext);
         nm.createNotificationChannel(channel);
     }
 
@@ -173,8 +175,8 @@ public class NotificationUtils {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
-    public static void updateNotificationChannels(@NonNull Context context) {
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+    public static void updateNotificationChannels() {
+        NotificationManagerCompat nm = NotificationManagerCompat.from(DeskClockApplication.getAppContext());
 
         // Whenever a channel's properties are updated, we must first delete the old channel ID,
         // which will then be recreated with new id.
@@ -185,46 +187,41 @@ public class NotificationUtils {
 
         // We recreate all existing channels so any language change or our name changes propagate to the actual channels
         for (String id : CHANNEL_PROPS.keySet()) {
-            createChannel(context, id);
+            createChannel(id);
         }
     }
 
     /**
      * Clear all notifications. Useful after a restore or reset, for example.
      */
-    public static void clearAllNotifications(@NonNull Context context) {
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
+    public static void clearAllNotifications() {
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(DeskClockApplication.getAppContext());
         notificationManager.cancelAll();
     }
 
     /**
      * Updates alarm notifications. Useful when changing languages, for example.
      */
-    public static void updateAlarmNotifications(@NonNull Context appContext, @NonNull String languageCode, int globalIntentId) {
-        final Context safeContext = appContext.getApplicationContext();
-        final ContentResolver contentResolver = safeContext.getContentResolver();
-
+    public static void updateAlarmNotifications(int globalIntentId) {
         AppExecutors.getDiskIO().execute(() -> {
             final List<AlarmInstance> activeInstances = new ArrayList<>();
 
-            activeInstances.addAll(AlarmInstance.getInstancesByState(contentResolver, AlarmInstance.NOTIFICATION_STATE));
-            activeInstances.addAll(AlarmInstance.getInstancesByState(contentResolver, AlarmInstance.FIRED_STATE));
-            activeInstances.addAll(AlarmInstance.getInstancesByState(contentResolver, AlarmInstance.SNOOZE_STATE));
-            activeInstances.addAll(AlarmInstance.getInstancesByState(contentResolver, AlarmInstance.MISSED_STATE));
+            activeInstances.addAll(AlarmInstance.getInstancesByState(AlarmInstance.NOTIFICATION_STATE));
+            activeInstances.addAll(AlarmInstance.getInstancesByState(AlarmInstance.FIRED_STATE));
+            activeInstances.addAll(AlarmInstance.getInstancesByState(AlarmInstance.SNOOZE_STATE));
+            activeInstances.addAll(AlarmInstance.getInstancesByState(AlarmInstance.MISSED_STATE));
 
             AppExecutors.getMainThread().post(() -> {
                 for (AlarmInstance instance : activeInstances) {
-                    AlarmNotifications.updateNotification(safeContext, instance, languageCode, globalIntentId);
+                    AlarmNotifications.updateNotification(instance, globalIntentId);
                 }
             });
         });
     }
 
     @NonNull
-    public static String getNotificationAlarmText(@NonNull Context context, @NonNull AlarmInstance instance, @NonNull String languageCode,
-                                                  boolean isSnoozeNotification) {
-
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
+    public static String getNotificationAlarmText(@NonNull AlarmInstance instance, boolean isSnoozeNotification) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
         final Locale locale = Utils.getLocaleFromContext(localizedContext);
         final boolean is24HourFormat = DateFormat.is24HourFormat(localizedContext);
         final int skeletonResId = getSkeletonResId(is24HourFormat, instance);

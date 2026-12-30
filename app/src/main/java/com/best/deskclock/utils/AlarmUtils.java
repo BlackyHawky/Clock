@@ -29,6 +29,7 @@ import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.view.ViewCompat;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.events.Events;
@@ -122,17 +123,16 @@ public class AlarmUtils {
      */
     public static final String ACTION_NEXT_ALARM_CHANGED_BY_CLOCK = "com.best.deskclock.NEXT_ALARM_CHANGED_BY_CLOCK";
 
-    public static void showDismissToast(@NonNull Context context, @Nullable String customLanguageCode, int accentStyle,
-                                        @Nullable Typeface font, @NonNull Alarm alarm, @NonNull AlarmInstance instance) {
+    public static void showDismissToast(int accentStyle, @Nullable Typeface font, @NonNull Alarm alarm, @NonNull AlarmInstance instance) {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
 
-        final Context localizedContext = Utils.getLocalizedContext(context, customLanguageCode);
-
-        final java.text.DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(localizedContext);
+        final java.text.DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(appContext);
         timeFormat.setTimeZone(instance.getTimeZone());
 
         final String time = timeFormat.format(instance.getAlarmTime().getTime());
         final Calendar nextTime = alarm.getNextAlarmTime(instance.getAlarmTime());
-        final String date = getDateFormat(localizedContext, nextTime);
+        final String date = getDateFormat(nextTime);
 
         final String text;
         if (alarm.isDeleteAfterUse()) {
@@ -144,9 +144,9 @@ public class AlarmUtils {
         }
 
         if (DataModel.getDataModel().isApplicationInForeground()) {
-            CustomToast.showLongWithManager(context, accentStyle, font, text);
+            CustomToast.showLongWithManager(appContext, accentStyle, font, text);
         } else {
-            Toast.makeText(context, text, Toast.LENGTH_LONG).show();
+            Toast.makeText(appContext, text, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -157,9 +157,10 @@ public class AlarmUtils {
      * @return A formatted date string (e.g., "Tue, Oct 21" in en-US locale).
      */
     @NonNull
-    private static String getDateFormat(@NonNull Context context, @NonNull Calendar calendar) {
-        Locale locale = Utils.getLocaleFromContext(context);
-        final String skeleton = context.getString(R.string.full_wday_month_day_no_year);
+    private static String getDateFormat(@NonNull Calendar calendar) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
+        Locale locale = Utils.getLocaleFromContext(localizedContext);
+        final String skeleton = localizedContext.getString(R.string.full_wday_month_day_no_year);
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale);
         simpleDateFormat.setTimeZone(calendar.getTimeZone());
 
@@ -174,17 +175,15 @@ public class AlarmUtils {
      * @return A localized string representing the alarm's date.
      */
     @NonNull
-    public static String formatAlarmDate(@NonNull Context context, @NonNull Alarm alarm) {
+    public static String formatAlarmDate(@NonNull Alarm alarm) {
         TimeZone timeZone = alarm.getTimeZone();
         Calendar calendar = Calendar.getInstance(timeZone);
         boolean isCurrentYear = alarm.year == calendar.get(Calendar.YEAR);
         calendar.set(alarm.year, alarm.month, alarm.day);
 
-        final Locale locale = Utils.getLocaleFromContext(context);
-        String skeleton = context.getString(isCurrentYear
-            ? R.string.full_month_day_no_year
-            : R.string.full_month_day_with_year);
-
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
+        final Locale locale = Utils.getLocaleFromContext(localizedContext);
+        String skeleton = localizedContext.getString(isCurrentYear ? R.string.full_month_day_no_year : R.string.full_month_day_with_year);
         String pattern = DateFormat.getBestDateTimePattern(locale, skeleton);
 
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern, locale);
@@ -197,8 +196,8 @@ public class AlarmUtils {
      * @return The text of the next alarm including the time zone.
      */
     @Nullable
-    public static String getNextAlarm(@NonNull Context context) {
-        return getNextAlarm(context, true);
+    public static String getNextAlarm() {
+        return getNextAlarm(true);
     }
 
     /**
@@ -206,13 +205,13 @@ public class AlarmUtils {
      * @return The text of the next alarm and the time zone if it differs from the device's current time zone.
      */
     @Nullable
-    public static String getNextAlarm(@NonNull Context context, boolean includeTimeZoneSuffix) {
-        AlarmInstance instance = AlarmInstance.getNextFiringAlarm(context);
+    public static String getNextAlarm(boolean includeTimeZoneSuffix) {
+        AlarmInstance instance = AlarmInstance.getNextFiringAlarm();
         if (instance != null) {
             Calendar alarmCalendar = Calendar.getInstance(instance.getTimeZone());
             long alarmTime = instance.getAlarmTime().getTimeInMillis();
             alarmCalendar.setTimeInMillis(alarmTime);
-            return getFormattedTime(context, alarmCalendar, includeTimeZoneSuffix);
+            return getFormattedTime(alarmCalendar, includeTimeZoneSuffix);
         }
 
         return null;
@@ -222,12 +221,12 @@ public class AlarmUtils {
      * @return the time zone of the next alarm if it differs from the device's current time zone.
      */
     @NonNull
-    public static String getNextAlarmTimeZoneSuffix(@NonNull Context context) {
-        AlarmInstance instance = AlarmInstance.getNextFiringAlarm(context);
+    public static String getNextAlarmTimeZoneSuffix() {
+        AlarmInstance instance = AlarmInstance.getNextFiringAlarm();
         if (instance != null) {
             Calendar alarmCalendar = Calendar.getInstance(instance.getTimeZone());
             alarmCalendar.setTimeInMillis(instance.getAlarmTime().getTimeInMillis());
-            return getAlarmTimeZoneSuffix(context, alarmCalendar);
+            return getAlarmTimeZoneSuffix(alarmCalendar);
         }
 
         return "";
@@ -237,8 +236,8 @@ public class AlarmUtils {
      * @return The next alarm title.
      */
     @Nullable
-    public static String getNextAlarmTitle(@NonNull Context context) {
-        AlarmInstance instance = AlarmInstance.getNextFiringAlarm(context);
+    public static String getNextAlarmTitle() {
+        AlarmInstance instance = AlarmInstance.getNextFiringAlarm();
         if (instance != null) {
             return instance.mLabel.isEmpty() ? "" : instance.mLabel;
         }
@@ -267,7 +266,7 @@ public class AlarmUtils {
             return false;
         }
 
-        AlarmInstance instance = AlarmInstance.getNextFiringAlarm(context);
+        AlarmInstance instance = AlarmInstance.getNextFiringAlarm();
         if (instance == null) {
             alarmInfoGroup.setVisibility(View.GONE);
             return false;
@@ -277,8 +276,8 @@ public class AlarmUtils {
         long alarmTime = instance.getAlarmTime().getTimeInMillis();
         alarmCalendar.setTimeInMillis(alarmTime);
         String alarmFormattedTime = isScreensaver
-            ? ScreensaverUtils.getScreensaverFormattedTime(context, alarmCalendar, isScreensaverDateItalic, isScreensaverAlarmItalic)
-            : getFormattedTime(context, alarmCalendar);
+            ? ScreensaverUtils.getScreensaverFormattedTime(alarmCalendar, isScreensaverDateItalic, isScreensaverAlarmItalic)
+            : getFormattedTime(alarmCalendar);
 
         if (TextUtils.isEmpty(alarmFormattedTime)) {
             alarmInfoGroup.setVisibility(View.GONE);
@@ -319,8 +318,8 @@ public class AlarmUtils {
      * @return a formatted string describing when the alarm will ring including the time zone
      */
     @NonNull
-    public static String getFormattedTime(@NonNull Context context, @NonNull Calendar alarmTime) {
-        return getFormattedTime(context, alarmTime, true);
+    public static String getFormattedTime(@NonNull Calendar alarmTime) {
+        return getFormattedTime(alarmTime, true);
     }
 
     /**
@@ -331,31 +330,31 @@ public class AlarmUtils {
      * For alarms scheduled further in the future, the formatted output expands
      * to include the weekday or full date depending on the distance in days.
      *
-     * @param context               the context used to access locale and time format settings
      * @param alarmTime             the time of the next scheduled alarm
      * @param includeTimeZoneSuffix {@code true} if the time zone suffix should be displayed, {@code fale} otherwise
      * @return a formatted string describing when the alarm will ring
      */
     @NonNull
-    public static String getFormattedTime(@NonNull Context context, @NonNull Calendar alarmTime, boolean includeTimeZoneSuffix) {
+    public static String getFormattedTime(@NonNull Calendar alarmTime, boolean includeTimeZoneSuffix) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
         final TimeZone timeZone = alarmTime.getTimeZone();
         final Calendar now = Calendar.getInstance(timeZone);
         final Calendar today = (Calendar) now.clone();
         final Calendar tomorrow = (Calendar) now.clone();
         tomorrow.add(Calendar.DAY_OF_YEAR, 1);
 
-        final boolean is24HourFormat = DateFormat.is24HourFormat(context);
-        final Locale locale = Utils.getLocaleFromContext(context);
+        final boolean is24HourFormat = DateFormat.is24HourFormat(localizedContext);
+        final Locale locale = Utils.getLocaleFromContext(localizedContext);
 
         String prefix = "";
         String skeleton;
 
         if (isSameDayAndTimeZone(alarmTime, today)) {
-            prefix = context.getString(R.string.alarm_today) + " ";
-            skeleton = context.getString(is24HourFormat ? R.string.time_24_hour : R.string.time_12_hour);
+            prefix = localizedContext.getString(R.string.alarm_today) + " ";
+            skeleton = localizedContext.getString(is24HourFormat ? R.string.time_24_hour : R.string.time_12_hour);
         } else if (isSameDayAndTimeZone(alarmTime, tomorrow)) {
-            prefix = context.getString(R.string.alarm_tomorrow) + " ";
-            skeleton = context.getString(is24HourFormat ? R.string.time_24_hour : R.string.time_12_hour);
+            prefix = localizedContext.getString(R.string.alarm_tomorrow) + " ";
+            skeleton = localizedContext.getString(is24HourFormat ? R.string.time_24_hour : R.string.time_12_hour);
         } else {
             // Beyond tomorrow: show day or full date if distant
             Calendar todayMidnight = (Calendar) now.clone();
@@ -375,10 +374,10 @@ public class AlarmUtils {
 
             if (diffInDays >= 6) {
                 final boolean isDifferentYear = now.get(Calendar.YEAR) != alarmTime.get(Calendar.YEAR);
-                skeleton = context.getString(getFullDateSkeletonResId(is24HourFormat, isDifferentYear));
+                skeleton = localizedContext.getString(getFullDateSkeletonResId(is24HourFormat, isDifferentYear));
             } else {
                 // e.g., "Wed 20:30"
-                skeleton = context.getString(is24HourFormat ? R.string.abbrev_wday_24_hour : R.string.abbrev_wday_12_hour);
+                skeleton = localizedContext.getString(is24HourFormat ? R.string.abbrev_wday_24_hour : R.string.abbrev_wday_12_hour);
             }
         }
 
@@ -388,7 +387,7 @@ public class AlarmUtils {
 
         String timeZoneSuffix = "";
         if (includeTimeZoneSuffix) {
-            String rawSuffix = getAlarmTimeZoneSuffix(context, alarmTime);
+            String rawSuffix = getAlarmTimeZoneSuffix(alarmTime);
             if (!TextUtils.isEmpty(rawSuffix)) {
                 timeZoneSuffix = rawSuffix;
             }
@@ -421,7 +420,7 @@ public class AlarmUtils {
      * @return The formatted suffix, or an empty string if the time zones are identical.
      */
     @NonNull
-    public static String getAlarmTimeZoneSuffix(@NonNull Context context, @NonNull Calendar alarmTime) {
+    public static String getAlarmTimeZoneSuffix(@NonNull Calendar alarmTime) {
         TimeZone timeZone = alarmTime.getTimeZone();
         TimeZone defaultTimeZone = TimeZone.getDefault();
 
@@ -438,7 +437,7 @@ public class AlarmUtils {
         long minute = (absoluteOffset / DateUtils.MINUTE_IN_MILLIS) % 60;
         char sign = alarmOffset < 0 ? '-' : '+';
 
-        Locale locale = Utils.getLocaleFromContext(context);
+        Locale locale = Utils.getLocaleFromContext(DeskClockApplication.getLocalizedContext());
         String shortName = String.format(locale, "UTC%c%d:%02d", sign, hour, minute);
 
         return " (" + shortName + ")";
@@ -447,13 +446,12 @@ public class AlarmUtils {
     /**
      * Formats the start and end dates of a pause into a readable, localized string.
      *
-     * @param context     The context used to access formatting resources.
      * @param startMillis The start date of the pause in milliseconds (UTC).
      * @param endMillis   The end date of the pause in milliseconds (UTC).
      * @return A formatted date range string with the first letter capitalized, or an empty string if the provided dates are invalid.
      */
     @NonNull
-    public static String formatPauseDateRange(@NonNull Context context, long startMillis, long endMillis) {
+    public static String formatPauseDateRange(long startMillis, long endMillis) {
         if (startMillis <= 0 || endMillis <= 0) {
             return "";
         }
@@ -467,9 +465,10 @@ public class AlarmUtils {
         // the very end of the day (11:59:59 p.m.).
         long adjustedEndMillis = endMillis + TimeUnit.DAYS.toMillis(1) - 1;
 
-        Locale locale = Utils.getLocaleFromContext(context);
+        Context appContext = DeskClockApplication.getAppContext();
+        Locale locale = Utils.getLocaleFromContext(appContext);
         Formatter formatter = new Formatter(new StringBuilder(), locale);
-        String dateRange = DateUtils.formatDateRange(context, formatter, startMillis, adjustedEndMillis, flags, "UTC").toString();
+        String dateRange = DateUtils.formatDateRange(appContext, formatter, startMillis, adjustedEndMillis, flags, "UTC").toString();
 
         return FormattedTextUtils.capitalizeFirstLetter(dateRange, locale);
     }
@@ -530,17 +529,17 @@ public class AlarmUtils {
         return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) && cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
     }
 
-    public static String formatElapsedTimeUntilAlarm(@NonNull Context context, long delta) {
-        return formatTimeRemaining(context, delta, R.array.alarm_set);
+    public static String formatElapsedTimeUntilAlarm(long delta) {
+        return formatTimeRemaining(delta, R.array.alarm_set);
     }
 
-    public static String formatTimeRemainingUntilNextAlarm(@NonNull Context context, long delta) {
-        return formatTimeRemaining(context, delta, R.array.time_remaining_until_next_alarm_set);
+    public static String formatTimeRemainingUntilNextAlarm(long delta) {
+        return formatTimeRemaining(delta, R.array.time_remaining_until_next_alarm_set);
     }
 
     @VisibleForTesting
-    private static String formatTimeRemaining(@NonNull Context context, long delta, @ArrayRes int arrayResId) {
-        final String[] formats = context.getResources().getStringArray(arrayResId);
+    private static String formatTimeRemaining(long delta, @ArrayRes int arrayResId) {
+        final String[] formats = DeskClockApplication.getLocalizedContext().getResources().getStringArray(arrayResId);
 
         if (delta < DateUtils.MINUTE_IN_MILLIS) {
             return formats[0];
@@ -557,9 +556,9 @@ public class AlarmUtils {
 
         long minutes = remainingMillis / DateUtils.MINUTE_IN_MILLIS;
 
-        String daySeq = FormattedTextUtils.getNumberFormattedQuantityString(context, R.plurals.days, (int) days);
-        String hourSeq = FormattedTextUtils.getNumberFormattedQuantityString(context, R.plurals.hours, (int) hours);
-        String minSeq = FormattedTextUtils.getNumberFormattedQuantityString(context, R.plurals.minutes, (int) minutes);
+        String daySeq = FormattedTextUtils.getNumberFormattedQuantityString(R.plurals.days, (int) days);
+        String hourSeq = FormattedTextUtils.getNumberFormattedQuantityString(R.plurals.hours, (int) hours);
+        String minSeq = FormattedTextUtils.getNumberFormattedQuantityString(R.plurals.minutes, (int) minutes);
 
         final boolean showDays = days > 0;
         final boolean showHours = hours > 0;
@@ -573,14 +572,15 @@ public class AlarmUtils {
     /**
      * Formats a snooze duration in minutes into a readable text string containing days, hours, and minutes.
      *
-     * @param context        The context used to access string resources.
      * @param duration       The total snooze duration in minutes.
      * @param useShortFormat {@code true} to use abbreviated time units (e.g., "1 d 2 hr"),
      *                       {@code false} to use full words (e.g., "1 day 2 hours").
      * @return A localized string representing the formatted snooze duration.
      */
     @NonNull
-    public static String getSnoozeText(@NonNull Context context, int duration, boolean useShortFormat) {
+    public static String getSnoozeText(int duration, boolean useShortFormat) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
+
         int d = duration / 1440;
         int h = (duration % 1440) / 60;
         int m = duration % 60;
@@ -588,33 +588,33 @@ public class AlarmUtils {
         List<String> parts = new ArrayList<>();
 
         if (d > 0) {
-            parts.add(context.getResources().getQuantityString(useShortFormat ? R.plurals.days_short : R.plurals.days, d, d));
+            parts.add(localizedContext.getResources().getQuantityString(useShortFormat ? R.plurals.days_short : R.plurals.days, d, d));
         }
 
         if (h > 0) {
-            parts.add(context.getResources().getQuantityString(useShortFormat ? R.plurals.hours_short : R.plurals.hours, h, h));
+            parts.add(localizedContext.getResources().getQuantityString(useShortFormat ? R.plurals.hours_short : R.plurals.hours, h, h));
         }
 
         if (m > 0) {
-            parts.add(context.getResources().getQuantityString(useShortFormat ? R.plurals.minutes_short : R.plurals.minutes, m, m));
+            parts.add(localizedContext.getResources().getQuantityString(useShortFormat ? R.plurals.minutes_short : R.plurals.minutes, m, m));
         }
 
         if (parts.isEmpty()) {
-            return context.getResources().getQuantityString(useShortFormat ? R.plurals.minutes_short : R.plurals.minutes, 0, 0);
+            return localizedContext.getResources().getQuantityString(useShortFormat ? R.plurals.minutes_short : R.plurals.minutes, 0, 0);
         }
 
         return TextUtils.join(" ", parts);
     }
 
-    public static void popAlarmSetToast(@NonNull Context context, int accentStyle, @Nullable Typeface font, long alarmTime) {
+    public static void popAlarmSetToast(int accentStyle, @Nullable Typeface font, long alarmTime) {
         final long alarmTimeDelta = alarmTime - Utils.currentTimeMillis();
-        final String text = formatElapsedTimeUntilAlarm(context, alarmTimeDelta);
-        CustomToast.showLongWithManager(context, accentStyle, font, text);
+        final String text = formatElapsedTimeUntilAlarm(alarmTimeDelta);
+        CustomToast.showLongWithManager(DeskClockApplication.getLocalizedContext(), accentStyle, font, text);
     }
 
     public static void popAlarmSetSnackbar(@NonNull View snackbarAnchor, @NonNull Typeface font,  long alarmTime) {
         final long alarmTimeDelta = alarmTime - Utils.currentTimeMillis();
-        final String text = formatElapsedTimeUntilAlarm(snackbarAnchor.getContext(), alarmTimeDelta);
+        final String text = formatElapsedTimeUntilAlarm(alarmTimeDelta);
         SnackbarManager.show(Snackbar.make(snackbarAnchor, text, Snackbar.LENGTH_SHORT), font);
         ViewCompat.setStateDescription(snackbarAnchor, text);
     }
@@ -646,12 +646,12 @@ public class AlarmUtils {
     /**
      * @return {@code true} if a math challenge must be solved to snooze or dismiss the given alarm instance.
      */
-    public static boolean hasMathMission(@NonNull Context context, @Nullable AlarmInstance instance, @NonNull String mathHardnessLevel,
+    public static boolean hasMathMission(@Nullable AlarmInstance instance, @NonNull String mathHardnessLevel,
                                          boolean isPerAlarmMathHardnessLevelDisabled) {
 
         final Alarm alarm = instance == null || instance.mAlarmId == null
             ? null
-            : Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+            : Alarm.getAlarm(instance.mAlarmId);
 
         return hasMathMission(alarm, mathHardnessLevel, isPerAlarmMathHardnessLevelDisabled);
     }
@@ -662,25 +662,25 @@ public class AlarmUtils {
      * <p>Does nothing if the task URL is empty, if the application is not installed,
      * or if the device is currently locked.</p>
      *
-     * @param context the context used to start the activity
      * @param alarm   the alarm containing the task URL or application package name
      */
-    public static void launchTask(@NonNull Context context, @Nullable Alarm alarm) {
-        if (alarm == null || TextUtils.isEmpty(alarm.taskUrl) || !DeviceUtils.isUserUnlocked(context)) {
+    public static void launchTask(@Nullable Alarm alarm) {
+        if (alarm == null || TextUtils.isEmpty(alarm.taskUrl) || !DeviceUtils.isUserUnlocked()) {
             return;
         }
 
+        final Context appContext = DeskClockApplication.getAppContext();
         String url = alarm.taskUrl.trim();
 
         try {
             if (url.startsWith("app://")) {
                 String packageName = url.substring(6);
-                PackageManager pm = context.getPackageManager();
+                PackageManager pm = appContext.getPackageManager();
                 Intent launchIntent = pm.getLaunchIntentForPackage(packageName);
 
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startActivity(launchIntent);
+                    appContext.startActivity(launchIntent);
                     Events.sendAlarmEvent(R.string.action_launch_alarm_app, R.string.label_deskclock);
                 } else {
                     LogUtils.e("Application not found: " + packageName);
@@ -688,7 +688,7 @@ public class AlarmUtils {
             } else {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(intent);
+                appContext.startActivity(intent);
                 Events.sendAlarmEvent(R.string.action_launch_alarm_task, R.string.label_deskclock);
             }
         } catch (ActivityNotFoundException e) {

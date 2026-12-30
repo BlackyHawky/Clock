@@ -89,7 +89,7 @@ public class TimerSetupView extends LinearLayout implements View.OnClickListener
     public TimerSetupView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        SharedPreferences prefs = getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = getDefaultSharedPreferences();
         mDisplayMetrics = getResources().getDisplayMetrics();
         mGeneralTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
         mIsCardBackgroundDisplayed = SettingsDAO.isCardBackgroundDisplayed(prefs);

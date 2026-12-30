@@ -10,7 +10,6 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
-import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.utils.LogUtils;
 
 public final class RingtonePreviewKlaxon {
@@ -91,7 +90,7 @@ public final class RingtonePreviewKlaxon {
     // MediaPlayer
     private AsyncRingtonePlayer getAsyncRingtonePlayer() {
         if (mAsyncRingtonePlayer == null) {
-            mAsyncRingtonePlayer = new AsyncRingtonePlayer(DeskClockApplication.getAppContext());
+            mAsyncRingtonePlayer = new AsyncRingtonePlayer();
         }
 
         return mAsyncRingtonePlayer;
@@ -100,7 +99,7 @@ public final class RingtonePreviewKlaxon {
     // ExoPlayer
     private RingtonePlayer getRingtonePlayer(@NonNull RingtonePlayer.Config config) {
         if (mRingtonePlayer == null) {
-            mRingtonePlayer = new RingtonePlayer(DeskClockApplication.getAppContext(), config);
+            mRingtonePlayer = new RingtonePlayer(config);
         }
 
         return mRingtonePlayer;

@@ -148,7 +148,7 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
         }
 
-        WidgetUtils.scheduleWidgetUpdate(requireContext(), DigitalAppWidgetProvider.class);
+        WidgetUtils.scheduleWidgetUpdate(DigitalAppWidgetProvider.class);
 
         if (KEY_DIGITAL_WIDGET_WORLD_CITIES_DISPLAYED.equals(pref.getKey())) {
             updateMaxClockFontSizeState();
@@ -303,7 +303,7 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
     @Override
     protected void onRefreshPreferencesState() {
         mCanShowCitiesCategory = SettingsDAO.isClockTabVisible(getPrefs())
-            && (!getDataModel().getSelectedCities().isEmpty() || SettingsDAO.getShowHomeClock(requireContext(), getPrefs()));
+            && (!getDataModel().getSelectedCities().isEmpty() || getDataModel().getShowHomeClock());
 
         saveCheckedPreferenceStates();
         updateMaxClockFontSizeState();
@@ -335,7 +335,7 @@ public class AppWidgetDigitalSettingsFragment extends BaseSettingsScreenFragment
 
     private void updateDigitalWidget() {
         AppWidgetManager wm = AppWidgetManager.getInstance(requireContext());
-        DigitalAppWidgetProvider.updateAppWidget(requireContext(), wm, mAppWidgetId);
+        DigitalAppWidgetProvider.updateAppWidget(wm, mAppWidgetId);
 
         Intent result = new Intent();
         result.putExtra(EXTRA_APPWIDGET_ID, mAppWidgetId);

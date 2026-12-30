@@ -113,7 +113,7 @@ public class AppWidgetVerticalSettingsFragment extends BaseSettingsScreenFragmen
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
         }
 
-        WidgetUtils.scheduleWidgetUpdate(requireContext(), VerticalAppWidgetProvider.class);
+        WidgetUtils.scheduleWidgetUpdate(VerticalAppWidgetProvider.class);
 
         blockSearchResetForAWhile();
 
@@ -221,7 +221,7 @@ public class AppWidgetVerticalSettingsFragment extends BaseSettingsScreenFragmen
 
     private void updateVerticalDigitalWidget() {
         AppWidgetManager wm = AppWidgetManager.getInstance(requireContext());
-        VerticalAppWidgetProvider.updateAppWidget(requireContext(), wm, mAppWidgetId);
+        VerticalAppWidgetProvider.updateAppWidget(wm, mAppWidgetId);
 
         Intent result = new Intent();
         result.putExtra(EXTRA_APPWIDGET_ID, mAppWidgetId);

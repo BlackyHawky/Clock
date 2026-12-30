@@ -27,7 +27,7 @@ public class CustomAboutTitlePreference extends Preference {
     public CustomAboutTitlePreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        mRegularTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(context)));
+        mRegularTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences()));
     }
 
     @Override

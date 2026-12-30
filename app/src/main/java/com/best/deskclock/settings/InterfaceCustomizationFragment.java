@@ -100,7 +100,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
             final SharedPreferences prefs = getPrefs();
             final int style = getAccentStyle();
             final Typeface font = getGeneralTypeface();
-            final String languageCode = getLanguageCode();
 
             // Take persistent permission
             appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -116,7 +115,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 ThemeUtils.removeFontFromCache(oldFontPath);
 
                 // Copy the new font to the device's protected storage
-                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(appContext, sourceUri, safeTitle);
+                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(sourceUri, safeTitle);
 
                 // Save the new path
                 if (copiedUri != null) {
@@ -126,9 +125,9 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 AppExecutors.getMainThread().post(() -> {
                     if (copiedUri != null) {
                         Typeface newFont = ThemeUtils.loadFont(copiedUri.getPath());
-                        CustomToast.show(appContext, style, newFont, languageCode, R.string.custom_font_toast_message_selected);
+                        CustomToast.show(appContext, style, newFont, R.string.custom_font_toast_message_selected);
                     } else {
-                        CustomToast.show(appContext, style, font, languageCode, R.string.font_message_error);
+                        CustomToast.show(appContext, style, font, R.string.font_message_error);
                     }
 
                     if (!isAdded() || mGeneralFontPref == null) {
@@ -153,8 +152,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        final Context appContext = requireContext().getApplicationContext();
-        mHasVibrator = DeviceUtils.hasVibrator(appContext);
+        mHasVibrator = DeviceUtils.hasVibrator();
 
         addPreferencesFromResource(R.xml.settings_interface_customization);
 
@@ -195,15 +193,10 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         restoreCustomFileDialogIfNeeded(KEY_GENERAL_FONT, mGeneralFontPref, fontPickerLauncher, null);
 
         if (isLanguageChanged) {
-            WidgetUtils.updateAllDigitalWidgets(requireContext());
+            WidgetUtils.updateAllDigitalWidgets();
             Controller.getController().updateShortcuts();
-            NotificationUtils.updateAlarmNotifications(
-                requireContext().getApplicationContext(),
-                SettingsDAO.getLanguageCode(getPrefs()),
-                SettingsDAO.getGlobalIntentId(getPrefs())
-            );
-            KeepAliveService.updateKeepAliveServiceNotification(
-                requireContext().getApplicationContext(), SettingsDAO.getLanguageCode(getPrefs()));
+            NotificationUtils.updateAlarmNotifications(SettingsDAO.getGlobalIntentId(getPrefs()));
+            KeepAliveService.updateKeepAliveServiceNotification();
             isLanguageChanged = false;
         }
     }
@@ -260,7 +253,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 // If the setting has changed (checked or unchecked) and the cities is displayed on the digital widget,
                 // refresh it.
                 if (wasClockVisible != isClockVisible && WidgetDAO.areWorldCitiesDisplayedOnDigitalWidget(getPrefs())) {
-                    WidgetUtils.scheduleWidgetUpdate(requireContext(), DigitalAppWidgetProvider.class);
+                    WidgetUtils.scheduleWidgetUpdate(DigitalAppWidgetProvider.class);
                 }
 
                 requireView().post(() -> {

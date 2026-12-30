@@ -7,10 +7,9 @@
 package com.best.deskclock.base;
 
 import android.annotation.SuppressLint;
-import android.content.Context;
 import android.os.PowerManager;
 
-import androidx.annotation.NonNull;
+import com.best.deskclock.DeskClockApplication;
 
 /**
  * Utility class to hold wake lock in app.
@@ -21,19 +20,19 @@ public class AlarmAlertWakeLock {
 
     private static PowerManager.WakeLock sCpuWakeLock;
 
-    public static PowerManager.WakeLock createPartialWakeLock(@NonNull Context context) {
-        PowerManager pm = context.getApplicationContext().getSystemService(PowerManager.class);
+    public static PowerManager.WakeLock createPartialWakeLock() {
+        PowerManager pm = DeskClockApplication.getAppContext().getSystemService(PowerManager.class);
         return pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
     }
 
     @SuppressLint("WakelockTimeout")
-    public static synchronized void acquireCpuWakeLock(@NonNull Context context) {
+    public static synchronized void acquireCpuWakeLock() {
         if (sCpuWakeLock != null && sCpuWakeLock.isHeld()) {
             return;
         }
 
         if (sCpuWakeLock == null) {
-            sCpuWakeLock = createPartialWakeLock(context);
+            sCpuWakeLock = createPartialWakeLock();
             sCpuWakeLock.setReferenceCounted(false);
         }
 

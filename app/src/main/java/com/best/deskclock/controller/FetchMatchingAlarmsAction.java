@@ -7,7 +7,6 @@
 package com.best.deskclock.controller;
 
 import android.app.Activity;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.provider.AlarmClock;
@@ -62,7 +61,6 @@ class FetchMatchingAlarmsAction implements Runnable {
             return;
         }
 
-        final ContentResolver cr = mContext.getContentResolver();
         switch (searchMode) {
             case AlarmClock.ALARM_SEARCH_MODE_TIME -> {
                 // At least one of these has to be specified in this search mode.
@@ -96,7 +94,7 @@ class FetchMatchingAlarmsAction implements Runnable {
                 // Match currently firing alarms before scheduled alarms.
                 for (Alarm alarm : mAlarms) {
                     final AlarmInstance alarmInstance =
-                        AlarmInstance.getNextUpcomingInstanceByAlarmId(cr, alarm.id);
+                        AlarmInstance.getNextUpcomingInstanceByAlarmId(alarm.id);
                     if (alarmInstance != null && alarmInstance.mAlarmState == AlarmInstance.FIRED_STATE) {
                         mMatchingAlarms.add(alarm);
                     }
@@ -105,7 +103,7 @@ class FetchMatchingAlarmsAction implements Runnable {
                     // Return the matched firing alarms
                     return;
                 }
-                final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm(mContext);
+                final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm();
                 if (nextAlarm == null) {
                     final String reason = mContext.getString(R.string.no_scheduled_alarms);
                     notifyFailureAndLog(reason, mActivity);
@@ -115,7 +113,7 @@ class FetchMatchingAlarmsAction implements Runnable {
                 // Get time from nextAlarm and see if there are any other alarms matching this time
                 final Calendar nextTime = nextAlarm.getAlarmTime();
                 final List<Alarm> alarmsFiringAtSameTime = getAlarmsByHourMinutes(
-                    nextTime.get(Calendar.HOUR_OF_DAY), nextTime.get(Calendar.MINUTE), cr);
+                    nextTime.get(Calendar.HOUR_OF_DAY), nextTime.get(Calendar.MINUTE));
                 // There might be multiple alarms firing next
                 mMatchingAlarms.addAll(alarmsFiringAtSameTime);
             }
@@ -144,11 +142,11 @@ class FetchMatchingAlarmsAction implements Runnable {
     }
 
     @NonNull
-    private List<Alarm> getAlarmsByHourMinutes(int hour24, int minutes, @NonNull ContentResolver cr) {
+    private List<Alarm> getAlarmsByHourMinutes(int hour24, int minutes) {
         // If we want to dismiss we should only add enabled alarms
         final String selection = String.format("%s=? AND %s=? AND %s=?", Alarm.HOUR, Alarm.MINUTES, Alarm.ENABLED);
         final String[] args = {String.valueOf(hour24), String.valueOf(minutes), "1"};
-        return Alarm.getAlarms(cr, selection, args);
+        return Alarm.getAlarms(selection, args);
     }
 
     public List<Alarm> getMatchingAlarms() {

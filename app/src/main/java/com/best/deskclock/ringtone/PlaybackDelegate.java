@@ -2,7 +2,6 @@
 
 package com.best.deskclock.ringtone;
 
-import android.content.Context;
 import android.media.MediaPlayer;
 import android.media.Ringtone;
 import android.net.Uri;
@@ -21,7 +20,7 @@ public interface PlaybackDelegate {
      * @return {@code true} if a {@link #adjustVolume volume adjustment} should be scheduled.
      * {@code false} otherwise.
      */
-    boolean play(@NonNull Context context, @NonNull Uri ringtoneUri, long crescendoDuration);
+    boolean play(@NonNull Uri ringtoneUri, long crescendoDuration);
 
     /**
      * Stop any ongoing ringtone playback.

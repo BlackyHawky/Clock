@@ -6,8 +6,6 @@
 
 package com.best.deskclock.alarms;
 
-import android.content.ContentResolver;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.text.TextUtils;
@@ -18,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.SettingsDAO;
@@ -40,7 +39,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class AlarmUpdateHandler {
 
-    private final Context mAppContext;
     private final SharedPreferences mPrefs;
     private final Typeface mFont;
     private final ScrollHandler mScrollHandler;
@@ -51,10 +49,9 @@ public final class AlarmUpdateHandler {
 
     private String mSyncToastLabel = null;
 
-    public AlarmUpdateHandler(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Typeface font,
-                              @Nullable ScrollHandler scrollHandler, @Nullable ViewGroup snackbarAnchor, boolean isVibrationsEnabled) {
+    public AlarmUpdateHandler(@NonNull SharedPreferences prefs, @NonNull Typeface font, @Nullable ScrollHandler scrollHandler,
+                              @Nullable ViewGroup snackbarAnchor, boolean isVibrationsEnabled) {
 
-        mAppContext = context.getApplicationContext();
         mPrefs = prefs;
         mFont = font;
         mScrollHandler = scrollHandler;
@@ -85,10 +82,9 @@ public final class AlarmUpdateHandler {
 
             if (alarm != null) {
                 Events.sendAlarmEvent(R.string.action_create, R.string.label_deskclock);
-                ContentResolver cr = mAppContext.getContentResolver();
 
                 // Add alarm to db
-                newAlarm = alarm.addAlarm(cr);
+                newAlarm = alarm.addAlarm();
 
                 // Be ready to scroll to this alarm on UI later.
                 if (mScrollHandler != null) {
@@ -126,15 +122,13 @@ public final class AlarmUpdateHandler {
      */
     public void asyncUpdateAlarm(@NonNull Alarm alarm, boolean popToast, boolean minorUpdate) {
         AppExecutors.getDiskIO().execute(() -> {
-            ContentResolver cr = mAppContext.getContentResolver();
-
             // Update alarm
-            alarm.updateAlarm(cr);
+            alarm.updateAlarm();
 
             if (minorUpdate) {
                 // Just update the instance in the database and update notifications.
                 // Display a toast message for newly created alarms if the user took the opportunity to edit minor fields.
-                final List<AlarmInstance> instanceList = AlarmInstance.getInstancesByAlarmId(cr, alarm.id);
+                final List<AlarmInstance> instanceList = AlarmInstance.getInstancesByAlarmId(alarm.id);
 
                 Long tempTime = null;
 
@@ -160,17 +154,16 @@ public final class AlarmUpdateHandler {
                     if (newInstance.mAlarmState == AlarmInstance.MISSED_STATE) {
                         LogUtils.i("Minor update: resetting missed alarm " + instance.mId);
                         newInstance.mAlarmState = AlarmInstance.DISMISSED_STATE;
-                        AlarmNotifications.clearNotification(mAppContext, newInstance);
+                        AlarmNotifications.clearNotification(newInstance);
                     }
                     // Since we copied the mId of the old instance and the mId is used
                     // as the primary key in the AlarmInstance table, this will replace
                     // the existing instance.
-                    newInstance.updateInstance(cr);
+                    newInstance.updateInstance();
                     // Update the notification for this instance.
-                    String languageCode = SettingsDAO.getLanguageCode(mPrefs);
                     int globalIntentId = SettingsDAO.getGlobalIntentId(mPrefs);
 
-                    AlarmNotifications.updateNotification(mAppContext, newInstance, languageCode, globalIntentId);
+                    AlarmNotifications.updateNotification(newInstance, globalIntentId);
 
                     if (popToast && tempTime == null) {
                         tempTime = newInstance.getAlarmTime().getTimeInMillis();
@@ -188,7 +181,7 @@ public final class AlarmUpdateHandler {
             }
 
             // Otherwise, this is a major update and we're going to re-create the alarm.
-            AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
+            AlarmStateManager.deleteAllInstances(mPrefs, alarm.id);
 
             final AlarmInstance finalInstance = alarm.enabled ? setupAlarmInstance(alarm) : null;
             Long tempTime = null;
@@ -197,7 +190,7 @@ public final class AlarmUpdateHandler {
                 if (mSyncToastLabel != null) {
                     String labelToSearch = mSyncToastLabel;
                     mSyncToastLabel = null;
-                    AlarmInstance next = AlarmInstance.getNextAlarmInstanceByLabel(cr, labelToSearch);
+                    AlarmInstance next = AlarmInstance.getNextAlarmInstanceByLabel(labelToSearch);
                     if (next != null) {
                         tempTime = next.getAlarmTime().getTimeInMillis();
                     }
@@ -229,8 +222,8 @@ public final class AlarmUpdateHandler {
                 // Nothing to do here, just return.
                 return;
             }
-            AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
-            final boolean deleted = Alarm.deleteAlarm(mAppContext.getContentResolver(), alarm.id);
+            AlarmStateManager.deleteAllInstances(mPrefs, alarm.id);
+            final boolean deleted = Alarm.deleteAlarm(alarm.id);
 
             AppExecutors.getMainThread().post(() -> {
                 if (deleted) {
@@ -255,8 +248,7 @@ public final class AlarmUpdateHandler {
         }
 
         AppExecutors.getDiskIO().execute(() -> {
-            ContentResolver cr = mAppContext.getContentResolver();
-            List<Alarm> alarms = Alarm.getAlarms(cr, null);
+            List<Alarm> alarms = Alarm.getAlarms(null);
 
             for (Alarm alarm : alarms) {
                 if (alarm.id != sourceAlarm.id
@@ -289,10 +281,8 @@ public final class AlarmUpdateHandler {
             return;
         }
 
-        ContentResolver cr = mAppContext.getContentResolver();
-
         AppExecutors.getDiskIO().execute(() -> {
-            List<Alarm> alarms = Alarm.getAlarms(cr, null);
+            List<Alarm> alarms = Alarm.getAlarms(null);
 
             for (Alarm alarm : alarms) {
                 if (alarm.id == sourceAlarm.id
@@ -315,12 +305,12 @@ public final class AlarmUpdateHandler {
                     AlarmVisualCache.invalidate(alarm.id);
 
                     // Update directly on DiskIO so all instances are recreated before the source alarm's snackbar query
-                    alarm.updateAlarm(cr);
+                    alarm.updateAlarm();
 
                     // Reschedule only if the alarm is not currently firing or snoozed.
-                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(cr, alarm.id);
+                    AlarmInstance activeInstance = AlarmInstance.getFiredOrSnoozedInstanceForAlarm(alarm.id);
                     if (activeInstance == null) {
-                        AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
+                        AlarmStateManager.deleteAllInstances(mPrefs, alarm.id);
                         if (alarm.enabled) {
                             setupAlarmInstance(alarm);
                         }
@@ -363,21 +353,21 @@ public final class AlarmUpdateHandler {
         final Alarm alarmBeingDeleted = mDeletedAlarm;
         final AtomicBoolean isUndone = new AtomicBoolean(false);
 
-        final Context localizedContext = Utils.getLocalizedContext(mAppContext, SettingsDAO.getLanguageCode(mPrefs));
-        final Snackbar snackbar = Snackbar.make(mSnackbarAnchor, localizedContext.getString(R.string.alarm_deleted),
+        final Snackbar snackbar = Snackbar.make(mSnackbarAnchor,
+            DeskClockApplication.getLocalizedContext().getString(R.string.alarm_deleted),
             Snackbar.LENGTH_LONG).setAction(R.string.alarm_undo, v -> {
-            isUndone.set(true);
+                isUndone.set(true);
 
-            if (mDeletedAlarm != null) {
-                Utils.performHapticFeedback(v, mIsVibrationsEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+                if (mDeletedAlarm != null) {
+                    Utils.performHapticFeedback(v, mIsVibrationsEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
-                final Alarm alarmToRestore = mDeletedAlarm;
+                    final Alarm alarmToRestore = mDeletedAlarm;
 
-                mDeletedAlarm = null;
+                    mDeletedAlarm = null;
 
-                asyncAddAlarm(alarmToRestore);
-            }
-        });
+                    asyncAddAlarm(alarmToRestore);
+                }
+            });
 
         // Remove the alarm background image if the alarm is deleted and not restored using the Undo button.
         snackbar.addCallback(new Snackbar.Callback() {
@@ -403,11 +393,10 @@ public final class AlarmUpdateHandler {
 
     @NonNull
     private AlarmInstance setupAlarmInstance(@NonNull Alarm alarm) {
-        final ContentResolver cr = mAppContext.getContentResolver();
         AlarmInstance newInstance = alarm.createInstanceAfter(Calendar.getInstance(alarm.getTimeZone()));
-        newInstance.addInstance(cr);
+        newInstance.addInstance();
         // Register instance to state manager
-        AlarmStateManager.registerInstance(mAppContext, mPrefs, newInstance, true);
+        AlarmStateManager.registerInstance(mPrefs, newInstance, true);
         return newInstance;
     }
 

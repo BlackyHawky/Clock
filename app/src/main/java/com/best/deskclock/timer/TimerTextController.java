@@ -50,7 +50,7 @@ public record TimerTextController(@NonNull TextView mTextView) {
             }
         }
 
-        String time = FormattedTextUtils.getTimeString(mTextView.getContext(), hours, minutes, seconds);
+        String time = FormattedTextUtils.getTimeString(hours, minutes, seconds);
         if (isNegative && !(hours == 0 && minutes == 0 && seconds == 0)) {
             time = "−" + time;
         }

@@ -108,7 +108,7 @@ public final class AlarmKlaxon {
         } else {
             // Crescendo duration always in milliseconds
             final int crescendoDuration = (int) (alarmInstance.mCrescendoDuration * DateUtils.SECOND_IN_MILLIS);
-            if (DeviceUtils.isUserUnlocked(appContext) && config.isAdvancedAudio) {
+            if (DeviceUtils.isUserUnlocked() && config.isAdvancedAudio) {
                 LogUtils.v("AlarmKlaxon.start() with ExoPlayer");
 
                 instance.getRingtonePlayer(config.ringtonePlayerConfig()).play(alarmInstance.mRingtone, crescendoDuration);
@@ -191,7 +191,7 @@ public final class AlarmKlaxon {
     // MediaPlayer
     private AsyncRingtonePlayer getAsyncRingtonePlayer() {
         if (mAsyncRingtonePlayer == null) {
-            mAsyncRingtonePlayer = new AsyncRingtonePlayer(DeskClockApplication.getAppContext());
+            mAsyncRingtonePlayer = new AsyncRingtonePlayer();
         }
 
         return mAsyncRingtonePlayer;
@@ -200,7 +200,7 @@ public final class AlarmKlaxon {
     // ExoPlayer
     private RingtonePlayer getRingtonePlayer(@NonNull RingtonePlayer.Config config) {
         if (mRingtonePlayer == null) {
-            mRingtonePlayer = new RingtonePlayer(DeskClockApplication.getAppContext(), config);
+            mRingtonePlayer = new RingtonePlayer(config);
         }
 
         return mRingtonePlayer;

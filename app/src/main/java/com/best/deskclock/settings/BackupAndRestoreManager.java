@@ -18,7 +18,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_TIMER
 import static com.best.deskclock.settings.PreferencesKeys.*;
 
 import android.annotation.SuppressLint;
-import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
@@ -32,6 +31,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.BuildConfig;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.data.SettingsDAO;
@@ -83,7 +83,7 @@ public class BackupAndRestoreManager {
     /**
      * Read and export values in SharedPreferences to a file.
      */
-    public static void settingsToJsonStream(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull Map<String, ?> settings,
+    public static void settingsToJsonStream(@NonNull SharedPreferences prefs, @NonNull Map<String, ?> settings,
                                             @NonNull OutputStream out) throws JSONException, IOException {
 
         Map<String, Boolean> booleans = new HashMap<>();
@@ -154,7 +154,7 @@ public class BackupAndRestoreManager {
         // Header
         JSONObject header = new JSONObject();
 
-        header.put("packageName", context.getPackageName());
+        header.put("packageName", DeskClockApplication.getAppContext().getPackageName());
         header.put("versionName", BuildConfig.VERSION_NAME);
         header.put("versionCode", BuildConfig.VERSION_CODE);
 
@@ -194,7 +194,7 @@ public class BackupAndRestoreManager {
         JSONArray alarmsArray = new JSONArray();
         JSONArray alarmsWithDateArray = new JSONArray();
         JSONArray categoriesArray = new JSONArray();
-        LinkedHashMap<Long, String> categories = Alarm.getCategories(context.getContentResolver());
+        LinkedHashMap<Long, String> categories = Alarm.getCategories();
 
         for (Map.Entry<Long, String> entry : categories.entrySet()) {
             JSONObject categoryObject = new JSONObject();
@@ -205,7 +205,7 @@ public class BackupAndRestoreManager {
 
         jsonObject.put("Alarm categories", categoriesArray);
 
-        List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
+        List<Alarm> alarms = Alarm.getAlarms(null);
         for (Alarm alarm : alarms) {
             JSONObject alarmObject = new JSONObject();
 
@@ -299,7 +299,7 @@ public class BackupAndRestoreManager {
      * Read and apply values to restore in SharedPreferences.
      */
     @SuppressLint("ApplySharedPref")
-    public static void readJson(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull InputStream inputStream)
+    public static void readJson(@NonNull SharedPreferences prefs, @NonNull InputStream inputStream)
         throws IOException, JSONException {
 
         SharedPreferences.Editor editor = prefs.edit();
@@ -355,9 +355,9 @@ public class BackupAndRestoreManager {
             String value = strings.getString(key);
 
             if (isRingtoneKey(key)) {
-                if (!isRingtoneAvailable(context, value)) {
+                if (!isRingtoneAvailable(value)) {
                     if (KEY_TIMER_RINGTONE.equals(key) || key.startsWith(TIMER_RINGTONE)) {
-                        editor.putString(key, RingtoneUtils.getResourceUri(context, R.raw.default_app_ringtone).toString());
+                        editor.putString(key, RingtoneUtils.getResourceUri(R.raw.default_app_ringtone).toString());
                     } else if (KEY_DEFAULT_ALARM_RINGTONE.equals(key)) {
                         editor.putString(key, RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString());
                     }
@@ -450,19 +450,18 @@ public class BackupAndRestoreManager {
             editor.remove(TIMER_CATEGORY_IDS);
         }
 
-        final ContentResolver contentResolver = context.getContentResolver();
         // Clear the alarm list before restoring to avoid adding duplicates
-        final List<Alarm> alarms = Alarm.getAlarms(contentResolver, null);
+        final List<Alarm> alarms = Alarm.getAlarms(null);
         for (Alarm alarm : alarms) {
-            AlarmStateManager.deleteAllInstances(context, prefs, alarm.id);
-            Alarm.deleteAlarm(contentResolver, alarm.id);
+            AlarmStateManager.deleteAllInstances(prefs, alarm.id);
+            Alarm.deleteAlarm(alarm.id);
         }
 
         // Delete all custom categories, preserving the default category.
-        LinkedHashMap<Long, String> existingCategories = Alarm.getCategories(contentResolver);
+        LinkedHashMap<Long, String> existingCategories = Alarm.getCategories();
         for (long categoryId : existingCategories.keySet()) {
             if (categoryId != CategoryUtils.DEFAULT_CATEGORY_ID) {
-                Alarm.deleteCategory(contentResolver, categoryId);
+                Alarm.deleteCategory(categoryId);
             }
         }
 
@@ -495,7 +494,8 @@ public class BackupAndRestoreManager {
                 ContentValues values = new ContentValues();
                 values.put(ClockContract.CategoryColumns.NAME, name);
 
-                Uri newUri = contentResolver.insert(ClockContract.CategoryColumns.CONTENT_URI, values);
+                Uri newUri = DeskClockApplication.getAppContext().getContentResolver()
+                    .insert(ClockContract.CategoryColumns.CONTENT_URI, values);
 
                 if (newUri != null) {
                     long newId = ContentUris.parseId(newUri);
@@ -520,7 +520,7 @@ public class BackupAndRestoreManager {
             JSONArray alarmsArray = jsonObject.getJSONArray("Alarms");
             for (int i = 0; i < alarmsArray.length(); i++) {
                 JSONObject alarmObject = alarmsArray.getJSONObject(i);
-                restoreAlarm(context, prefs, contentResolver, alarmObject, false, categoryIdMapping);
+                restoreAlarm(prefs, alarmObject, false, categoryIdMapping);
             }
         }
 
@@ -528,25 +528,25 @@ public class BackupAndRestoreManager {
             JSONArray alarmsWithDateArray = jsonObject.getJSONArray("Alarms with specified date");
             for (int i = 0; i < alarmsWithDateArray.length(); i++) {
                 JSONObject alarmObject = alarmsWithDateArray.getJSONObject(i);
-                restoreAlarm(context, prefs, contentResolver, alarmObject, true, categoryIdMapping);
+                restoreAlarm(prefs, alarmObject, true, categoryIdMapping);
             }
         }
 
         // Migrate all system ringtones currently used by alarms to the device's protected storage
-        RingtoneUtils.migrateSystemRingtonesToLocal(context);
+        RingtoneUtils.migrateSystemRingtonesToLocal();
 
-        AlarmStateManager.updateNextAlarm(context);
+        AlarmStateManager.updateNextAlarm();
     }
 
     /**
      * Restore alarm data.
      * If the alarm is enabled, a future instance will be scheduled.
      */
-    private static void restoreAlarm(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull ContentResolver contentResolver,
-                                     @NonNull JSONObject alarmObject, boolean hasSpecifiedDate,
+    private static void restoreAlarm(@NonNull SharedPreferences prefs, @NonNull JSONObject alarmObject, boolean hasSpecifiedDate,
                                      @NonNull Map<Long, Long> categoryIdMapping) throws JSONException {
 
-        AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
+        final Context appContext = DeskClockApplication.getAppContext();
+        AudioManager audioManager = appContext.getSystemService(AudioManager.class);
 
         long id = alarmObject.optLong("id", Utils.currentTimeMillis());
         boolean enabled = alarmObject.optBoolean("enabled", true);
@@ -601,8 +601,7 @@ public class BackupAndRestoreManager {
 
         if (!TextUtils.isEmpty(oldBackgroundImage)) {
             String fileName = new File(oldBackgroundImage).getName();
-            final Context safeContext = Utils.getSafeStorageContext(context);
-            newBackgroundImage = new File(safeContext.getFilesDir(), fileName).getAbsolutePath();
+            newBackgroundImage = new File(DeskClockApplication.getProtectedStorageContext().getFilesDir(), fileName).getAbsolutePath();
         }
 
         // If the pause is in the past during a restore, remove it.
@@ -616,7 +615,7 @@ public class BackupAndRestoreManager {
             alarmRingtone = RingtoneUtils.RANDOM_RINGTONE.toString();
         } else if (RingtoneUtils.isRandomCustomRingtone(Uri.parse(alert))) {
             alarmRingtone = RingtoneUtils.RANDOM_CUSTOM_RINGTONE.toString();
-        } else if (RingtoneUtils.isSystemRingtone(Uri.parse(alert)) && isRingtoneAvailable(context, alert)) {
+        } else if (RingtoneUtils.isSystemRingtone(Uri.parse(alert)) && isRingtoneAvailable(alert)) {
             alarmRingtone = alert;
         } else {
             alarmRingtone = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString();
@@ -644,12 +643,12 @@ public class BackupAndRestoreManager {
             missedAlarmRepeatLimit, crescendoDuration, alarmVolume, manualSortOrder, pauseStartDate, pauseEndDate, newBackgroundImage,
             blurIntensity, mathHardnessLevel, lock, timeZone, categoryIds, taskName, taskUrl, disableDND);
 
-        restoredAlarm.addAlarm(contentResolver);
+        restoredAlarm.addAlarm();
 
         if (restoredAlarm.enabled) {
             AlarmInstance alarmInstance = restoredAlarm.createInstanceAfter(Calendar.getInstance(restoredAlarm.getTimeZone()));
-            alarmInstance.addInstance(contentResolver);
-            AlarmStateManager.registerInstance(context, prefs, alarmInstance, false);
+            alarmInstance.addInstance();
+            AlarmStateManager.registerInstance(prefs, alarmInstance, false);
             LogUtils.i("BackupAndRestoreManager scheduled alarm instance: %s", alarmInstance);
         }
     }
@@ -665,7 +664,7 @@ public class BackupAndRestoreManager {
      * @return {@code true} if a ringtone is available in the device. {@code false} otherwise.
      * Useful when restoring between different devices.
      */
-    private static boolean isRingtoneAvailable(@NonNull Context context, @NonNull String ringtoneUriString) {
+    private static boolean isRingtoneAvailable(@NonNull String ringtoneUriString) {
         Uri ringtoneUri = Uri.parse(ringtoneUriString);
 
         // Check if the URI is of type "content" or "file"
@@ -673,7 +672,9 @@ public class BackupAndRestoreManager {
             try {
                 if ("content".equals(ringtoneUri.getScheme())) {
                     // For URI content:// (managed by ContentResolver)
-                    try (Cursor cursor = context.getContentResolver().query(ringtoneUri, null, null, null, null)) {
+                    try (Cursor cursor = DeskClockApplication.getAppContext().getContentResolver().query(
+                        ringtoneUri, null, null, null, null)) {
+
                         if (cursor != null && cursor.moveToFirst()) {
                             int columnIndex = cursor.getColumnIndex(MediaStore.Audio.Media.DATA);
 

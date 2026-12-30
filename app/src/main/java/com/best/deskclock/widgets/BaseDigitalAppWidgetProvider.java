@@ -54,6 +54,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.City;
@@ -173,7 +174,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
 
     protected abstract float getFontScaleFactor();
 
-    protected abstract String getNextAlarmTime(@NonNull Context context);
+    protected abstract String getNextAlarmTime();
 
     protected abstract Class<?> getCityServiceClass();
 
@@ -196,27 +197,25 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
 
     protected abstract void configureClock(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs);
 
-    protected abstract void configureDate(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                          @NonNull Locale locale);
+    protected abstract void configureDate(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull Locale locale);
 
-    protected abstract void configureNextAlarm(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                               @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale);
+    protected abstract void configureNextAlarm(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                               @NonNull String timeZoneSuffix, @NonNull Locale locale);
 
     protected abstract void configureNextAlarmTitle(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs,
                                                     @NonNull String nextAlarmTime, @Nullable String nextAlarmTitle, @NonNull Locale locale);
 
-    protected abstract void configureBackground(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
+    protected abstract void configureBackground(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs,
                                                 @NonNull DisplayMetrics displayMetrics, int widthPx, int heightPx);
 
     protected abstract void configureSizerClock(@NonNull View sizer, @NonNull SharedPreferences prefs);
 
-    protected abstract void configureSizerDate(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                               @NonNull Locale locale);
+    protected abstract void configureSizerDate(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull Locale locale);
 
-    protected abstract void configureSizerNextAlarm(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                                    @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale);
+    protected abstract void configureSizerNextAlarm(@NonNull View sizer, @NonNull SharedPreferences prefs, @NonNull String nextAlarmTime,
+                                                    @NonNull String timeZoneSuffix, @NonNull Locale locale);
 
-    protected abstract void configureSizerNextAlarmTitle(@NonNull View sizer, @NonNull Context context, @NonNull SharedPreferences prefs,
+    protected abstract void configureSizerNextAlarmTitle(@NonNull View sizer, @NonNull SharedPreferences prefs,
                                                          @NonNull String nextAlarmTime, @NonNull Locale locale);
 
     protected abstract void configureClockForMeasurement(@NonNull View sizer, @NonNull DigitalWidgetSizes measuredSizes,
@@ -246,33 +245,32 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
      *       after updating the RemoteViews.</li>
      * </ul>
      *
-     * @param context  application context; used to read preferences and resources
      * @param wm       AppWidgetManager instance used to query options and push updates
      * @param widgetId id of the widget instance to update
      * @param options  widget options bundle (can be {@code null}; the method will query the manager)
      */
-    protected void relayoutWidget(@NonNull Context context, @NonNull AppWidgetManager wm, int widgetId, @NonNull Bundle options) {
-        Context appContext = context.getApplicationContext();
-        SharedPreferences prefs = getDefaultSharedPreferences(appContext);
-        Context localizedContext = Utils.getLocalizedContext(appContext, SettingsDAO.getLanguageCode(prefs));
+    protected void relayoutWidget(@NonNull AppWidgetManager wm, int widgetId, @NonNull Bundle options) {
+        Context appContext = DeskClockApplication.getAppContext();
+        SharedPreferences prefs = getDefaultSharedPreferences();
+        Context localizedContext = DeskClockApplication.getLocalizedContext();
         Locale appLocale = Utils.getLocaleFromContext(localizedContext);
         DisplayMetrics displayMetrics = appContext.getResources().getDisplayMetrics();
         DataModel dataModel = DataModel.getDataModel();
         final List<City> cities = new ArrayList<>(dataModel.getSelectedCities());
         final City home = dataModel.getHomeCity();
-        final boolean showHomeClock = SettingsDAO.getShowHomeClock(appContext, prefs);
+        final boolean showHomeClock = dataModel.getShowHomeClock();
 
         if (showHomeClock) {
             cities.add(0, home);
         }
 
-        updateDayChangeCallback(appContext);
+        updateDayChangeCallback();
 
         AppExecutors.getBackgroundPool().execute(() -> {
             final RemoteViews portrait = buildRemoteViewsForOrientation(
-                localizedContext, prefs, displayMetrics, wm, appLocale, widgetId, options, true, cities);
+                prefs, displayMetrics, wm, appLocale, widgetId, options, true, cities);
             final RemoteViews landscape = buildRemoteViewsForOrientation(
-                localizedContext, prefs, displayMetrics, wm, appLocale, widgetId, options, false, cities);
+                prefs, displayMetrics, wm, appLocale, widgetId, options, false, cities);
 
             if (SdkUtils.isAtLeastAndroid12()) {
                 if (cities.isEmpty()) {
@@ -282,7 +280,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
                 }
 
                 RemoteViews.RemoteCollectionItems items =
-                    buildRemoteCollectionItemsForCities(localizedContext, prefs, displayMetrics, appLocale, widgetId, cities);
+                    buildRemoteCollectionItemsForCities(prefs, displayMetrics, appLocale, widgetId, cities);
                 portrait.setRemoteAdapter(getWorldCityListViewId(), items);
                 landscape.setRemoteAdapter(getWorldCityListViewId(), items);
             }
@@ -300,20 +298,20 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
     /**
      * Compute optimal font and icon sizes offscreen for the given orientation.
      */
-    protected RemoteViews buildRemoteViewsForOrientation(@NonNull Context context, @NonNull SharedPreferences prefs,
-                                                         @NonNull DisplayMetrics displayMetrics, @NonNull AppWidgetManager wm,
-                                                         @NonNull Locale locale, int widgetId, @Nullable Bundle options, boolean portrait,
-                                                         @NonNull List<City> cities) {
+    protected RemoteViews buildRemoteViewsForOrientation(@NonNull SharedPreferences prefs, @NonNull DisplayMetrics displayMetrics,
+                                                         @NonNull AppWidgetManager wm, @NonNull Locale locale, int widgetId,
+                                                         @Nullable Bundle options, boolean portrait, @NonNull List<City> cities) {
 
         // Create a remote view for the digital clock.
-        RemoteViews rv = new RemoteViews(context.getPackageName(), isTextShadowDisplayed(prefs)
+        final Context appContext = DeskClockApplication.getAppContext();
+        RemoteViews rv = new RemoteViews(appContext.getPackageName(), isTextShadowDisplayed(prefs)
             ? getLayoutWithShadowId()
             : getLayoutWithoutShadowId());
 
         // Tapping on the widget opens the app or the calendar (if not on the lock screen).
         if (WidgetUtils.isWidgetClickable(wm, widgetId)) {
-            Intent clockIntent = getClockIntent(context);
-            PendingIntent clockPendingIntent = PendingIntent.getActivity(context, widgetId, clockIntent, PendingIntent.FLAG_IMMUTABLE);
+            Intent clockIntent = getClockIntent();
+            PendingIntent clockPendingIntent = PendingIntent.getActivity(appContext, widgetId, clockIntent, PendingIntent.FLAG_IMMUTABLE);
 
             rv.setOnClickPendingIntent(getWidgetViewId(), clockPendingIntent);
 
@@ -322,7 +320,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
             calendarIntent.setData(calendarUri);
             calendarIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
-            PendingIntent calendarPendingIntent = PendingIntent.getActivity(context, 1, calendarIntent, PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent calendarPendingIntent = PendingIntent.getActivity(appContext, 1, calendarIntent, PendingIntent.FLAG_IMMUTABLE);
 
             bindDateClickAction(rv, prefs, calendarPendingIntent);
         }
@@ -333,13 +331,13 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         }
 
         // Compute optimal font sizes and icon sizes to fit within the widget bounds.
-        final String nextAlarmTime = getNextAlarmTime(context);
-        final String timeZoneSuffix = AlarmUtils.getNextAlarmTimeZoneSuffix(context);
-        final String nextAlarmTitle = AlarmUtils.getNextAlarmTitle(context);
+        final String nextAlarmTime = getNextAlarmTime();
+        final String timeZoneSuffix = AlarmUtils.getNextAlarmTimeZoneSuffix();
+        final String nextAlarmTitle = AlarmUtils.getNextAlarmTitle();
 
         configureClock(rv, prefs);
-        configureDate(rv, context, prefs, locale);
-        configureNextAlarm(rv, context, prefs, nextAlarmTime, timeZoneSuffix, locale);
+        configureDate(rv, prefs, locale);
+        configureNextAlarm(rv, prefs, nextAlarmTime, timeZoneSuffix, locale);
         configureNextAlarmTitle(rv, prefs, nextAlarmTime, nextAlarmTitle, locale);
 
         // Fetch the widget size selected by the user.
@@ -356,23 +354,23 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
 
         // Create a size template that describes the widget bounds.
         final DigitalWidgetSizes template = new DigitalWidgetSizes(targetWidthPx, targetHeightPx, largestClockFontSizePx);
-        final DigitalWidgetSizes sizes = optimizeSizes(context, prefs, displayMetrics, template, nextAlarmTime, timeZoneSuffix, locale);
+        final DigitalWidgetSizes sizes = optimizeSizes(prefs, displayMetrics, template, nextAlarmTime, timeZoneSuffix, locale);
         if (LOGGER.isVerboseLoggable()) {
             LOGGER.v(sizes.toString());
         }
 
         // Apply the computed sizes to the remote views.
-        configureBackground(rv, context, prefs, displayMetrics, targetWidthPx, targetHeightPx);
+        configureBackground(rv, prefs, displayMetrics, targetWidthPx, targetHeightPx);
         configureSizes(rv, sizes);
         configureBitmaps(rv, sizes);
-        configureWorldCityList(rv, context, prefs, displayMetrics, wm, locale, widgetId, sizes, cities);
+        configureWorldCityList(rv, prefs, displayMetrics, wm, locale, widgetId, sizes, cities);
 
         return rv;
     }
 
     @NonNull
-    protected Intent getClockIntent(@NonNull Context context) {
-        return new Intent(context, DeskClock.class);
+    protected Intent getClockIntent() {
+        return new Intent(DeskClockApplication.getAppContext(), DeskClock.class);
     }
 
     protected void configureSizes(@NonNull RemoteViews rv, @NonNull DigitalWidgetSizes sizes) {
@@ -416,9 +414,9 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    protected void configureWorldCityList(@NonNull RemoteViews rv, @NonNull Context context, @NonNull SharedPreferences prefs,
-                                          @NonNull DisplayMetrics displayMetrics, @NonNull AppWidgetManager wm, @NonNull Locale locale,
-                                          int widgetId, @NonNull DigitalWidgetSizes sizes, @NonNull List<City> cities) {
+    protected void configureWorldCityList(@NonNull RemoteViews rv, @NonNull SharedPreferences prefs, @NonNull DisplayMetrics displayMetrics,
+                                          @NonNull AppWidgetManager wm, @NonNull Locale locale, int widgetId,
+                                          @NonNull DigitalWidgetSizes sizes, @NonNull List<City> cities) {
 
         if (getCityServiceClass() == null) {
             return;
@@ -433,14 +431,16 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
             return;
         }
 
+        final Context appcontext = DeskClockApplication.getAppContext();
+
         rv.setViewVisibility(getWorldCityListViewId(), VISIBLE);
 
         if (SdkUtils.isAtLeastAndroid12()) {
             RemoteViews.RemoteCollectionItems items =
-                buildRemoteCollectionItemsForCities(context, prefs, displayMetrics, locale, widgetId, cities);
+                buildRemoteCollectionItemsForCities(prefs, displayMetrics, locale, widgetId, cities);
             rv.setRemoteAdapter(getWorldCityListViewId(), items);
         } else {
-            Intent intent = new Intent(context, getCityServiceClass());
+            Intent intent = new Intent(appcontext, getCityServiceClass());
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
             intent.setData(Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME)));
             //noinspection deprecation
@@ -448,8 +448,8 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         }
 
         if (WidgetUtils.isWidgetClickable(wm, widgetId)) {
-            Intent selectCity = new Intent(context, CitySelectionActivity.class);
-            PendingIntent pi = PendingIntent.getActivity(context, widgetId, selectCity, PendingIntent.FLAG_IMMUTABLE);
+            Intent selectCity = new Intent(appcontext, CitySelectionActivity.class);
+            PendingIntent pi = PendingIntent.getActivity(appcontext, widgetId, selectCity, PendingIntent.FLAG_IMMUTABLE);
             rv.setPendingIntentTemplate(getWorldCityListViewId(), pi);
         }
     }
@@ -458,12 +458,12 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
      * Inflate an offscreen copy of the widget views. Binary search through the range of sizes until
      * the optimal sizes that fit within the widget bounds are located.
      */
-    protected DigitalWidgetSizes optimizeSizes(@NonNull Context context, @NonNull SharedPreferences prefs,
-                                               @NonNull DisplayMetrics displayMetrics, @NonNull DigitalWidgetSizes template,
-                                               @NonNull String nextAlarmTime, @NonNull String timeZoneSuffix, @NonNull Locale locale) {
+    protected DigitalWidgetSizes optimizeSizes(@NonNull SharedPreferences prefs, @NonNull DisplayMetrics displayMetrics,
+                                               @NonNull DigitalWidgetSizes template, @NonNull String nextAlarmTime,
+                                               @NonNull String timeZoneSuffix, @NonNull Locale locale) {
 
         // Inflate a test layout to compute sizes at different font sizes.
-        LayoutInflater inflater = LayoutInflater.from(context);
+        LayoutInflater inflater = LayoutInflater.from(DeskClockApplication.getAppContext());
         @SuppressLint("InflateParams")
         View sizer = inflater.inflate(isTextShadowDisplayed(prefs)
             ? getSizerLayoutWithShadowId()
@@ -473,9 +473,9 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         sizer.setPadding(horizontalPadding, 0, horizontalPadding, 0);
 
         configureSizerClock(sizer, prefs);
-        configureSizerDate(sizer, context, prefs, locale);
-        configureSizerNextAlarm(sizer, context, prefs, nextAlarmTime, timeZoneSuffix, locale);
-        configureSizerNextAlarmTitle(sizer, context, prefs, nextAlarmTime, locale);
+        configureSizerDate(sizer, prefs, locale);
+        configureSizerNextAlarm(sizer, prefs, nextAlarmTime, timeZoneSuffix, locale);
+        configureSizerNextAlarmTitle(sizer, prefs, nextAlarmTime, locale);
 
         // Measure the widget at the largest possible size.
         DigitalWidgetSizes high = measure(template, template.getLargestFontSizePx(), sizer, prefs);
@@ -549,7 +549,6 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
      * configures texts, formats and fill-in intents, and collects them into a RemoteCollectionItems
      * object returned to the system.
      *
-     * @param context  context used to access resources and services
      * @param prefs    the {@link SharedPreferences} containing user preferences
      * @param widgetId id of the widget for which the collection is built
      * @param cities   list of cities to display (order and possible presence of the home city)
@@ -557,8 +556,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
      */
     @NonNull
     @RequiresApi(api = Build.VERSION_CODES.S)
-    private RemoteViews.RemoteCollectionItems buildRemoteCollectionItemsForCities(@NonNull Context context,
-                                                                                  @NonNull SharedPreferences prefs,
+    private RemoteViews.RemoteCollectionItems buildRemoteCollectionItemsForCities(@NonNull SharedPreferences prefs,
                                                                                   @NonNull DisplayMetrics displayMetrics,
                                                                                   @NonNull Locale locale, int widgetId,
                                                                                   @Nullable List<City> cities) {
@@ -568,10 +566,11 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
             return builder.build();
         }
 
+        final Context appContext = DeskClockApplication.getAppContext();
         final boolean isTablet = ThemeUtils.isTablet();
         final boolean shadowEnabled = isTextShadowDisplayed(prefs);
         final boolean isTextUppercase = isTextUppercase(prefs);
-        final boolean is24HourFormat = DateFormat.is24HourFormat(context);
+        final boolean is24HourFormat = DateFormat.is24HourFormat(appContext);
 
         final float hour12FontSize = dpToPx(isTablet ? 52 : 32, displayMetrics);
         final float hour24FontSize = dpToPx(isTablet ? 65 : 40, displayMetrics);
@@ -586,19 +585,19 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
             final City left = cities.get(i);
             final City right = (i + 1 < cities.size()) ? cities.get(i + 1) : null;
 
-            RemoteViews rowRv = new RemoteViews(context.getPackageName(), getCityLayoutId());
-            final float fontScale = WidgetUtils.getScaleRatio(context, displayMetrics, null, widgetId, cities.size());
+            RemoteViews rowRv = new RemoteViews(appContext.getPackageName(), getCityLayoutId());
+            final float fontScale = WidgetUtils.getScaleRatio(displayMetrics, null, widgetId, cities.size());
 
             if (right != null) {
                 rowRv.setViewVisibility(R.id.twoColumnContainer, View.VISIBLE);
                 rowRv.setViewVisibility(R.id.singleColumnContainer, View.GONE);
 
-                fillColumn(context, prefs, rowRv, left, locale, localCal, i, widgetId, true, false, shadowEnabled,
+                fillColumn(prefs, rowRv, left, locale, localCal, i, widgetId, true, false, shadowEnabled,
                     isTextUppercase, is24HourFormat, hour12FontSize, hour24FontSize, cityAndDayFontSize, fontScale,
                     isDefaultCityClockColor(prefs), getCityClockColor(prefs), isDefaultCityNameColor(prefs), getCityNameColor(prefs),
                     isDefaultCityNoteColor(prefs), getCityNoteColor(prefs), isCityFlagEnabled(prefs));
 
-                fillColumn(context, prefs, rowRv, right, locale, localCal, i + 1, widgetId, false, false,
+                fillColumn(prefs, rowRv, right, locale, localCal, i + 1, widgetId, false, false,
                     shadowEnabled, isTextUppercase, is24HourFormat, hour12FontSize, hour24FontSize, cityAndDayFontSize, fontScale,
                     isDefaultCityClockColor(prefs), getCityClockColor(prefs), isDefaultCityNameColor(prefs), getCityNameColor(prefs),
                     isDefaultCityNoteColor(prefs), getCityNoteColor(prefs), isCityFlagEnabled(prefs));
@@ -606,7 +605,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
                 rowRv.setViewVisibility(R.id.twoColumnContainer, View.GONE);
                 rowRv.setViewVisibility(R.id.singleColumnContainer, View.VISIBLE);
 
-                fillColumn(context, prefs, rowRv, left, locale, localCal, i, widgetId, true, true, shadowEnabled,
+                fillColumn(prefs, rowRv, left, locale, localCal, i, widgetId, true, true, shadowEnabled,
                     isTextUppercase, is24HourFormat, hour12FontSize, hour24FontSize, cityAndDayFontSize, fontScale,
                     isDefaultCityClockColor(prefs), getCityClockColor(prefs), isDefaultCityNameColor(prefs), getCityNameColor(prefs),
                     isDefaultCityNoteColor(prefs), getCityNoteColor(prefs), isCityFlagEnabled(prefs));
@@ -649,10 +648,9 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
      * @param customCityNameColor     custom color for the city name and day text
      * @param useDefaultCityNoteColor true if the default city note color is used
      * @param customCityNoteColor     custom color for the city note
-     * @param context                 context used to access resources
      * @param localCal                local Calendar used to determine whether to show the day label
      */
-    private void fillColumn(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull RemoteViews rowRv, @Nullable City city,
+    private void fillColumn(@NonNull SharedPreferences prefs, @NonNull RemoteViews rowRv, @Nullable City city,
                             @NonNull Locale locale, @NonNull Calendar localCal, int cityIndex, int widgetId, boolean isLeft,
                             boolean isSingle, boolean shadowEnabled, boolean isTextUppercase, boolean is24HourFormat, float hour12FontSize,
                             float hour24FontSize, float cityAndDayFontSize, float fontScale, boolean useDefaultClockColor,
@@ -794,7 +792,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         boolean displayDay = localCal.get(Calendar.DAY_OF_WEEK) != cityCal.get(Calendar.DAY_OF_WEEK);
         if (displayDay) {
             String weekday = cityCal.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, locale);
-            String slashDay = bidiMarker + context.getString(R.string.world_day_of_week_label, weekday);
+            String slashDay = bidiMarker + DeskClockApplication.getLocalizedContext().getString(R.string.world_day_of_week_label, weekday);
 
             rowRv.setTextViewText(dayId, isTextUppercase ? slashDay.toUpperCase(locale) : slashDay);
             rowRv.setTextViewTextSize(dayId, TypedValue.COMPLEX_UNIT_PX, cityAndDayFontSize * fontScale);
@@ -853,10 +851,10 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         super.onEnabled(context);
 
         // Schedule the day-change callback if necessary.
-        updateDayChangeCallback(context);
+        updateDayChangeCallback();
 
         // Schedule alarm for daily widget update at midnight
-        WidgetUtils.scheduleDailyWidgetUpdate(context, DailyWidgetUpdateReceiver.class);
+        WidgetUtils.scheduleDailyWidgetUpdate(DailyWidgetUpdateReceiver.class);
     }
 
     @Override
@@ -864,14 +862,14 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         super.onDisabled(context);
 
         // Remove any scheduled day-change callback.
-        removeDayChangeCallback(context);
+        removeDayChangeCallback();
     }
 
     @Override
     public void onDeleted(@NonNull Context context, int[] appWidgetIds) {
         super.onDeleted(context, appWidgetIds);
 
-        WidgetUtils.cancelDailyWidgetUpdate(context, DailyWidgetUpdateReceiver.class);
+        WidgetUtils.cancelDailyWidgetUpdate(DailyWidgetUpdateReceiver.class);
     }
 
     @Override
@@ -898,18 +896,18 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
                 case ACTION_TIMEZONE_CHANGED:
                 case ACTION_ON_DAY_CHANGE:
                     for (int widgetId : widgetIds) {
-                        relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId));
+                        relayoutWidget(wm, widgetId, wm.getAppWidgetOptions(widgetId));
                     }
             }
         }
 
         int widgetCount = widgetIds.length;
-        int delta = WidgetDAO.updateWidgetCount(getDefaultSharedPreferences(context), getClass(), widgetCount);
+        int delta = WidgetDAO.updateWidgetCount(getDefaultSharedPreferences(), getClass(), widgetCount);
 
         WidgetUtils.updateWidgetCount(delta, R.string.category_digital_widget);
 
         if (widgetIds.length > 0) {
-            WidgetUtils.scheduleDailyWidgetUpdate(context, DailyWidgetUpdateReceiver.class);
+            WidgetUtils.scheduleDailyWidgetUpdate(DailyWidgetUpdateReceiver.class);
         }
     }
 
@@ -920,10 +918,10 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
     public void onUpdate(@NonNull Context context, @NonNull AppWidgetManager wm, int[] widgetIds) {
         super.onUpdate(context, wm, widgetIds);
 
-        registerReceivers(context, this);
+        registerReceivers(this);
 
         for (int widgetId : widgetIds) {
-            relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId));
+            relayoutWidget(wm, widgetId, wm.getAppWidgetOptions(widgetId));
         }
     }
 
@@ -935,20 +933,24 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         super.onAppWidgetOptionsChanged(context, wm, widgetId, options);
 
         // Scale the fonts of the clock to fit inside the new size
-        relayoutWidget(context, AppWidgetManager.getInstance(context), widgetId, options);
+        relayoutWidget(AppWidgetManager.getInstance(context), widgetId, options);
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    private static void registerReceivers(@NonNull Context context, @NonNull BroadcastReceiver receiver) {
-        if (sReceiversRegistered) return;
+    private static void registerReceivers(@NonNull BroadcastReceiver receiver) {
+        if (sReceiversRegistered) {
+            return;
+        }
+
+        final Context appcontext = DeskClockApplication.getAppContext();
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(ACTION_CONFIGURATION_CHANGED);
         intentFilter.addAction(ACTION_ON_DAY_CHANGE);
 
         if (SdkUtils.isAtLeastAndroid13()) {
-            context.getApplicationContext().registerReceiver(receiver, intentFilter, Context.RECEIVER_NOT_EXPORTED);
+            appcontext.registerReceiver(receiver, intentFilter, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            context.getApplicationContext().registerReceiver(receiver, intentFilter);
+            appcontext.registerReceiver(receiver, intentFilter);
         }
         sReceiversRegistered = true;
     }
@@ -957,17 +959,17 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
      * Remove the existing day-change callback if it is not needed (no selected cities exist).
      * Add the day-change callback if it is needed (selected cities exist).
      */
-    private void updateDayChangeCallback(@NonNull Context context) {
+    private void updateDayChangeCallback() {
         if (getCityServiceClass() == null) {
             return;
         }
 
         final DataModel dataModel = DataModel.getDataModel();
         final List<City> selectedCities = dataModel.getSelectedCities();
-        final boolean showHomeClock = SettingsDAO.getShowHomeClock(context, getDefaultSharedPreferences(context));
+        final boolean showHomeClock = dataModel.getShowHomeClock();
         if (selectedCities.isEmpty() && !showHomeClock) {
             // Remove the existing day-change callback.
-            removeDayChangeCallback(context);
+            removeDayChangeCallback();
             return;
         }
 
@@ -975,7 +977,7 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         final Set<TimeZone> zones = new ArraySet<>(selectedCities.size() + 2);
         zones.add(TimeZone.getDefault());
         if (showHomeClock) {
-            zones.add(dataModel.getHomeCity().getTimeZone());
+            zones.add(dataModel.getHomeTimeZone(TimeZone.getDefault()));
         }
         for (City city : selectedCities) {
             zones.add(city.getTimeZone());
@@ -983,19 +985,21 @@ public abstract class BaseDigitalAppWidgetProvider extends AppWidgetProvider {
         final Date nextDay = ClockUtils.getNextDay(new Date(), zones);
 
         // Schedule the next day-change callback; at least one city is displayed.
-        final PendingIntent pi = PendingIntent.getBroadcast(
-            context, 0, DAY_CHANGE_INTENT, FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        WidgetUtils.getAlarmManager(context).setExact(AlarmManager.RTC, Objects.requireNonNull(nextDay).getTime(), pi);
+        final PendingIntent pi = PendingIntent.getBroadcast(DeskClockApplication.getAppContext(), 0, DAY_CHANGE_INTENT,
+            FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        WidgetUtils.getAlarmManager().setExact(AlarmManager.RTC, Objects.requireNonNull(nextDay).getTime(), pi);
     }
 
     /**
      * Remove the existing day-change callback.
      */
-    private void removeDayChangeCallback(@NonNull Context context) {
-        final PendingIntent pi = PendingIntent.getBroadcast(
-            context, 0, DAY_CHANGE_INTENT, FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+    private void removeDayChangeCallback() {
+        final PendingIntent pi = PendingIntent.getBroadcast(DeskClockApplication.getAppContext(), 0, DAY_CHANGE_INTENT,
+            FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+
         if (pi != null) {
-            WidgetUtils.getAlarmManager(context).cancel(pi);
+            WidgetUtils.getAlarmManager().cancel(pi);
             pi.cancel();
         }
     }

@@ -10,7 +10,6 @@ import static android.text.format.DateUtils.HOUR_IN_MILLIS;
 import static android.text.format.DateUtils.MINUTE_IN_MILLIS;
 import static android.text.format.DateUtils.SECOND_IN_MILLIS;
 
-import android.content.Context;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -72,8 +71,7 @@ public final class StopwatchTextController {
 
         // Avoid unnecessary computations and garbage creation if seconds have not changed since last layout pass.
         if (!mAreMillisecondsDisplayed || (mLastTime / SECOND_IN_MILLIS) != (accumulatedTime / SECOND_IN_MILLIS)) {
-            final Context context = mMainTextView.getContext();
-            final String time = FormattedTextUtils.getTimeString(context, hours, minutes, seconds);
+            final String time = FormattedTextUtils.getTimeString(hours, minutes, seconds);
             mMainTextView.setText(time);
         }
 

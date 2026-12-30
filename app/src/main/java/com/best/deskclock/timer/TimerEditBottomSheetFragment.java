@@ -60,6 +60,7 @@ import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.DeviceUtils;
+import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
@@ -158,9 +159,9 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
         super.onCreate(savedInstanceState);
 
         mDataModel = DataModel.getDataModel();
-        mPrefs = getDefaultSharedPreferences(requireContext());
-        mHasVibrator = DeviceUtils.hasVibrator(requireContext());
-        mHasBackFlash = DeviceUtils.hasBackFlash(requireContext());
+        mPrefs = getDefaultSharedPreferences();
+        mHasVibrator = DeviceUtils.hasVibrator();
+        mHasBackFlash = DeviceUtils.hasBackFlash();
         mGeneralTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
         mTimerBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getTimerDurationFont(mPrefs));
         mDisplayMetrics = getResources().getDisplayMetrics();
@@ -525,7 +526,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.chooseRingtone.setOnClickListener(v -> {
             Events.sendTimerEvent(R.string.action_set_ringtone, R.string.label_deskclock);
-            final Intent intent = RingtonePickerActivity.createPerTimerRingtonePickerIntent(requireContext(), mTimerRingtoneUri);
+            final Intent intent = RingtonePickerActivity.createPerTimerRingtonePickerIntent(mTimerRingtoneUri);
             mRingtonePickerLauncher.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), mIsFadeTransition));
         });
     }
@@ -551,7 +552,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             bindVibrationPattern();
             updateSecondGroup();
             if (isChecked) {
-                Utils.setVibrationTime(requireContext(), mIsVibrationEnabled, 300);
+                Utils.setVibrationTime(mIsVibrationEnabled, 300);
             }
         });
     }
@@ -672,7 +673,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        mBinding.autoSilenceDurationValue.setText(Utils.formatAutoSilenceDurationText(requireContext(), mTimerAutoSilence));
+        mBinding.autoSilenceDurationValue.setText(FormattedTextUtils.formatAutoSilenceDurationText(mTimerAutoSilence));
 
         mBinding.autoSilenceDurationLayout.setVisibility(VISIBLE);
         mBinding.autoSilenceDurationLayout.setOnClickListener(v -> {
@@ -694,7 +695,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        mBinding.crescendoDurationValue.setText(Utils.formatCrescendoDurationText(requireContext(), mVolumeCrescendoDuration));
+        mBinding.crescendoDurationValue.setText(FormattedTextUtils.formatCrescendoDurationText(mVolumeCrescendoDuration));
 
         mBinding.crescendoDurationLayout.setVisibility(VISIBLE);
         mBinding.crescendoDurationLayout.setOnClickListener(v -> {
@@ -818,10 +819,10 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
         childFragmentManager.setFragmentResultListener(TimerSetNewDurationDialogFragment.REQUEST_TIMER_DURATION, this,
             (requestKey, bundle) -> {
                 long newDurationMillis = bundle.getLong(TimerSetNewDurationDialogFragment.RESULT_TIMER_DURATION);
-                String oldDefaultLabel = Utils.buildDefaultTimerLabel(requireContext(), mTimerTimeText);
+                String oldDefaultLabel = FormattedTextUtils.buildDefaultTimerLabel(mTimerTimeText);
 
                 if (mTimerLabel != null && mTimerLabel.equals(oldDefaultLabel)) {
-                    mTimerLabel = Utils.buildDefaultTimerLabel(requireContext(), newDurationMillis);
+                    mTimerLabel = FormattedTextUtils.buildDefaultTimerLabel(newDurationMillis);
                     bindLabel();
                 }
 

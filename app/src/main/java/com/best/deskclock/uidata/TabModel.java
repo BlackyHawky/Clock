@@ -10,8 +10,6 @@ import static android.view.View.LAYOUT_DIRECTION_RTL;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_TAB_TO_DISPLAY_INTEGER;
 import static com.best.deskclock.uidata.UiDataModel.Tab;
 
-import android.content.ContentResolver;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.text.TextUtils;
@@ -37,8 +35,6 @@ import java.util.Locale;
  */
 final class TabModel {
 
-    private final Context mContext;
-
     private final SharedPreferences mPrefs;
 
     /**
@@ -53,8 +49,7 @@ final class TabModel {
 
     private final List<Tab> mActiveTabs = new ArrayList<>();
 
-    TabModel(@NonNull Context context, @NonNull SharedPreferences prefs) {
-        mContext = context;
+    TabModel(@NonNull SharedPreferences prefs) {
         mPrefs = prefs;
         updateActiveTabs();
     }
@@ -115,15 +110,12 @@ final class TabModel {
 
         // Disable alarms if the Alarm tab is not visible
         if (recentlyHiddenTabs.contains(Tab.ALARMS)) {
-            final Context appContext = mContext.getApplicationContext();
-            final ContentResolver cr = appContext.getContentResolver();
             final Typeface font = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
             final boolean isVibrationsEnabled = SettingsDAO.isVibrationsEnabled(mPrefs);
 
             AppExecutors.getDiskIO().execute(() -> {
-                final AlarmUpdateHandler alarmUpdateHandler = new AlarmUpdateHandler(
-                    appContext, mPrefs, font, null, null, isVibrationsEnabled);
-                final List<Alarm> alarms = Alarm.getAlarms(cr, null);
+                final AlarmUpdateHandler alarmUpdateHandler = new AlarmUpdateHandler(mPrefs, font, null, null, isVibrationsEnabled);
+                final List<Alarm> alarms = Alarm.getAlarms(null);
 
                 for (Alarm alarm : alarms) {
                     if (alarm.enabled) {

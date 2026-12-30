@@ -36,6 +36,7 @@ import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 
 import com.best.deskclock.DeskClock;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.base.BaseSettingsScreenFragment;
@@ -137,19 +138,18 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 final Context appContext = requireContext().getApplicationContext();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
-                final String languageCode = getLanguageCode();
 
                 AppExecutors.getBackgroundPool().execute(() -> {
                     try {
-                        backupPreferences(appContext, uri);
+                        backupPreferences(uri);
 
                         AppExecutors.getMainThread().post(() ->
-                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_for_backup));
+                            CustomToast.show(appContext, style, font, R.string.toast_message_for_backup));
                     } catch (Exception e) {
                         LogUtils.e("Error during backup", e);
 
                         AppExecutors.getMainThread().post(() ->
-                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_backup_error));
+                            CustomToast.show(appContext, style, font, R.string.toast_message_backup_error));
                     }
                 });
             });
@@ -173,27 +173,26 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 final SharedPreferences prefs = getPrefs();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
-                final String languageCode = getLanguageCode();
 
                 BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = true;
 
                 AppExecutors.getDiskIO().execute(() -> {
                     try {
-                        wipeCustomMediaBeforeRestore(appContext);
+                        wipeCustomMediaBeforeRestore();
 
-                        restorePreferences(appContext, uri);
+                        restorePreferences(uri);
 
                         AppExecutors.getMainThread().post(() -> {
-                            applySettingsAfterRestore(appContext);
+                            applySettingsAfterRestore();
 
                             BackupAndRestoreManager.appNeedsRestart = true;
 
                             if (isAdded() && getActivity() != null && !getActivity().isFinishing()) {
-                                mRestartDialog = restartAppDialog(appContext, false);
+                                mRestartDialog = restartAppDialog(false);
                                 mRestartDialog.show();
                             } else {
                                 // If the user has left the screen, clear the notifications and force a restart without the dialog.
-                                NotificationUtils.clearAllNotifications(appContext);
+                                NotificationUtils.clearAllNotifications();
 
                                 Utils.applyAppLanguage(SettingsDAO.getLanguageCode(prefs), false);
 
@@ -212,7 +211,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                         AppExecutors.getMainThread().post(() -> {
                             BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = false;
 
-                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_restore_error);
+                            CustomToast.show(appContext, style, font, R.string.toast_message_restore_error);
                         });
                     }
                 });
@@ -263,7 +262,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             super.onResume();
 
             if (BackupAndRestoreManager.appNeedsRestart && (mRestartDialog == null || !mRestartDialog.isShowing())) {
-                mRestartDialog = restartAppDialog(requireContext().getApplicationContext(), false);
+                mRestartDialog = restartAppDialog(false);
                 mRestartDialog.show();
             } else if (mShowBackupRestoreDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
                 showBackupRestoreDialog();
@@ -312,7 +311,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_ALARM_SETTINGS -> SettingsDAO.isAlarmTabVisible(getPrefs());
                 case KEY_TIMER_SETTINGS -> SettingsDAO.isTimerTabVisible(getPrefs());
                 case KEY_STOPWATCH_SETTINGS -> SettingsDAO.isStopwatchTabVisible(getPrefs());
-                case KEY_PERMISSION_MESSAGE -> PermissionUtils.areEssentialPermissionsNotGranted(requireContext());
+                case KEY_PERMISSION_MESSAGE -> PermissionUtils.areEssentialPermissionsNotGranted();
                 case KEY_DISPLAY_OVERVIEW_SCREEN -> Utils.isDebugBuild();
                 default -> super.isPreferenceVisible(pref, key);
             };
@@ -394,14 +393,14 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mActiveDialog.show();
         }
 
-        private void backupPreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
-            try (OutputStream outputStream = context.getContentResolver().openOutputStream(uri);
+        private void backupPreferences(@NonNull Uri uri) throws IOException, JSONException {
+            try (OutputStream outputStream = DeskClockApplication.getAppContext().getContentResolver().openOutputStream(uri);
                  ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream)) {
                 // The JSON file that contains all the settings
                 ZipEntry jsonEntry = new ZipEntry(BACKUP_JSON_FILE_NAME);
                 zipOutputStream.putNextEntry(jsonEntry);
 
-                BackupAndRestoreManager.settingsToJsonStream(context, getPrefs(), getPrefs().getAll(), zipOutputStream);
+                BackupAndRestoreManager.settingsToJsonStream(getPrefs(), getPrefs().getAll(), zipOutputStream);
 
                 zipOutputStream.closeEntry();
 
@@ -416,7 +415,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_SCREENSAVER_DIGITAL_CLOCK_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_SCREENSAVER_BACKGROUND_IMAGE, null));
 
-                List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
+                List<Alarm> alarms = Alarm.getAlarms(null);
                 for (Alarm alarm : alarms) {
                     if (!TextUtils.isEmpty(alarm.backgroundImage)) {
                         appendFileToZip(zipOutputStream, alarm.backgroundImage);
@@ -450,7 +449,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         }
 
         @SuppressLint("ApplySharedPref")
-        private void wipeCustomMediaBeforeRestore(@NonNull Context context) {
+        private void wipeCustomMediaBeforeRestore() {
             SharedPreferences.Editor editor = getPrefs().edit();
             editor.remove(KEY_GENERAL_FONT);
             editor.remove(KEY_ALARM_FONT);
@@ -463,20 +462,20 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             editor.remove(KEY_SCREENSAVER_BACKGROUND_IMAGE);
             editor.commit();
 
-            FileUtils.wipeAllCustomFiles(context);
+            FileUtils.wipeAllCustomFiles();
         }
 
-        private void restorePreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
-            try (InputStream inputStream = context.getContentResolver().openInputStream(uri);
+        private void restorePreferences(@NonNull Uri uri) throws IOException, JSONException {
+            try (InputStream inputStream = DeskClockApplication.getAppContext().getContentResolver().openInputStream(uri);
                  ZipInputStream zipInputStream = new ZipInputStream(inputStream)) {
 
                 ZipEntry zipEntry;
 
                 while ((zipEntry = zipInputStream.getNextEntry()) != null) {
                     if (zipEntry.getName().equals(BACKUP_JSON_FILE_NAME)) {
-                        BackupAndRestoreManager.readJson(context, getPrefs(), zipInputStream);
+                        BackupAndRestoreManager.readJson(getPrefs(), zipInputStream);
                     } else {
-                        restoreFileFromZip(context, zipInputStream, zipEntry.getName());
+                        restoreFileFromZip(zipInputStream, zipEntry.getName());
                     }
 
                     zipInputStream.closeEntry();
@@ -484,11 +483,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             }
         }
 
-        private void restoreFileFromZip(@NonNull Context context, @NonNull ZipInputStream zipInputStream, @NonNull String fileName)
-            throws IOException {
-
-            final Context safeContext = Utils.getSafeStorageContext(context);
-            File outputFile = new File(safeContext.getFilesDir(), fileName);
+        private void restoreFileFromZip(@NonNull ZipInputStream zipInputStream, @NonNull String fileName) throws IOException {
+            File outputFile = new File(DeskClockApplication.getProtectedStorageContext().getFilesDir(), fileName);
 
             try (FileOutputStream fos = new FileOutputStream(outputFile)) {
                 byte[] buffer = new byte[4096];
@@ -511,7 +507,9 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             }
         }
 
-        private void applySettingsAfterRestore(@NonNull Context context) {
+        private void applySettingsAfterRestore() {
+            final Context appContext = DeskClockApplication.getAppContext();
+
             // Required to update the timer list.
             getDataModel().loadTimers();
 
@@ -521,15 +519,15 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
             // Required to start/stop the foreground notification
             if (SettingsDAO.isForegroundServiceEnabled(getPrefs())) {
-                ContextCompat.startForegroundService(context, new Intent(context, KeepAliveService.class));
+                ContextCompat.startForegroundService(appContext, new Intent(appContext, KeepAliveService.class));
             } else {
-                Utils.stopService(context, KeepAliveService.class);
+                Utils.stopService(KeepAliveService.class);
             }
 
             // Required to update the tiles
-            TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
-            TileService.requestListeningState(context, new ComponentName(context, TimerTileService.class));
-            TileService.requestListeningState(context, new ComponentName(context, StopwatchTileService.class));
+            TileService.requestListeningState(appContext, new ComponentName(appContext, AlarmTileService.class));
+            TileService.requestListeningState(appContext, new ComponentName(appContext, TimerTileService.class));
+            TileService.requestListeningState(appContext, new ComponentName(appContext, StopwatchTileService.class));
         }
 
     }

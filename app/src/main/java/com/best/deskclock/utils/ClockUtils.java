@@ -5,7 +5,6 @@ package com.best.deskclock.utils;
 import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ANALOG_CLOCK_SIZE;
 
-import android.content.Context;
 import android.graphics.Typeface;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -23,6 +22,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.uicomponents.AnalogClock;
@@ -300,7 +300,7 @@ public class ClockUtils {
      */
     public static void setClockIconTypeface(@NonNull View clock) {
         final TextView nextAlarmIconView = clock.findViewById(R.id.nextAlarmIcon);
-        nextAlarmIconView.setTypeface(getAlarmIconTypeface(clock.getContext()));
+        nextAlarmIconView.setTypeface(getAlarmIconTypeface());
     }
 
     /**
@@ -311,7 +311,7 @@ public class ClockUtils {
      *
      * @return a special font containing a glyph that draws an alarm clock or a label.
      */
-    public static Typeface getAlarmIconTypeface(@NonNull Context context) {
-        return Typeface.createFromAsset(context.getAssets(), "fonts/clock.ttf");
+    public static Typeface getAlarmIconTypeface() {
+        return Typeface.createFromAsset(DeskClockApplication.getAppContext().getAssets(), "fonts/clock.ttf");
     }
 }

@@ -5,7 +5,6 @@ package com.best.deskclock.dialogfragment;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 
 import android.app.Dialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
@@ -95,8 +94,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Context context = requireContext();
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = getArguments() == null ? Bundle.EMPTY : getArguments();
@@ -159,9 +157,9 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         ThemeUtils.disableAutofill(mBinding.editHours, mBinding.editMinutes, mBinding.editSeconds);
 
         return CustomDialog.create(
-            context,
+            requireContext(),
             null,
-            AppCompatResources.getDrawable(context, R.drawable.ic_tab_timer_static),
+            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_tab_timer_static),
             getString(R.string.timer_time_box_title),
             null,
             mBinding.getRoot(),

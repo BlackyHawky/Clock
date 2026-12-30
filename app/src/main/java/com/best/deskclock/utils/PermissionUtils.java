@@ -15,6 +15,8 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
+import com.best.deskclock.DeskClockApplication;
+
 public class PermissionUtils {
 
     private static final String PERMISSION_POWER_OFF_ALARM = "org.codeaurora.permission.POWER_OFF_ALARM";
@@ -22,27 +24,29 @@ public class PermissionUtils {
     /**
      * @return {@code true} when Ignore Battery Optimizations permission is granted; {@code false} otherwise.
      */
-    public static boolean isIgnoringBatteryOptimizations(@NonNull Context context) {
-        final PowerManager powerManager = context.getApplicationContext().getSystemService(PowerManager.class);
-        return powerManager.isIgnoringBatteryOptimizations(context.getPackageName());
+    public static boolean isIgnoringBatteryOptimizations() {
+        final Context appContext = DeskClockApplication.getAppContext();
+        final PowerManager powerManager = appContext.getSystemService(PowerManager.class);
+        return powerManager.isIgnoringBatteryOptimizations(appContext.getPackageName());
     }
 
     /**
      * @return {@code true} when Notifications permission is granted; {@code false} otherwise.
      */
-    public static boolean areNotificationsEnabled(@NonNull Context context) {
+    public static boolean areNotificationsEnabled() {
+        final Context appContext = DeskClockApplication.getAppContext();
         if (SdkUtils.isAtLeastAndroid13()) {
-            return ContextCompat.checkSelfPermission(context, POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            return ContextCompat.checkSelfPermission(appContext, POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
         } else {
-            return NotificationManagerCompat.from(context).areNotificationsEnabled();
+            return NotificationManagerCompat.from(appContext).areNotificationsEnabled();
         }
     }
 
     /**
      * @return {@code true} when "Do Not Disturb" permission is granted; {@code false} otherwise.
      */
-    public static boolean isDNDPermissionEnabled(@NonNull Context context) {
-        NotificationManager notificationManager = context.getApplicationContext().getSystemService(NotificationManager.class);
+    public static boolean isDNDPermissionEnabled() {
+        NotificationManager notificationManager = DeskClockApplication.getAppContext().getSystemService(NotificationManager.class);
         return notificationManager.isNotificationPolicyAccessGranted();
     }
 
@@ -50,16 +54,17 @@ public class PermissionUtils {
      * @return {@code true} when "Display over other apps" permission is granted; {@code false} otherwise.
      * Used to show alarms on the cover screen of a folded phone.
      */
-    public static boolean canDrawOverlays(@NonNull Context context) {
-        return Settings.canDrawOverlays(context);
+    public static boolean canDrawOverlays() {
+        return Settings.canDrawOverlays(DeskClockApplication.getAppContext());
     }
 
     /**
      * @return {@code true} when Full Screen Notifications permission is granted for Android 14+; {@code false} otherwise.
      */
-    public static boolean areFullScreenNotificationsEnabled(@NonNull Context context) {
+    public static boolean areFullScreenNotificationsEnabled() {
         if (SdkUtils.isAtLeastAndroid14()) {
-            final NotificationManager notificationManager = context.getApplicationContext().getSystemService(NotificationManager.class);
+            final NotificationManager notificationManager =
+                DeskClockApplication.getAppContext().getSystemService(NotificationManager.class);
             return notificationManager.canUseFullScreenIntent();
         }
 
@@ -69,10 +74,10 @@ public class PermissionUtils {
     /**
      * @return {@code true} when essential permissions are not granted; {@code false} otherwise.
      */
-    public static boolean areEssentialPermissionsNotGranted(@NonNull Context context) {
-        return !isIgnoringBatteryOptimizations(context)
-            || !areNotificationsEnabled(context)
-            || SdkUtils.isAtLeastAndroid14() && !areFullScreenNotificationsEnabled(context);
+    public static boolean areEssentialPermissionsNotGranted() {
+        return !isIgnoringBatteryOptimizations()
+            || !areNotificationsEnabled()
+            || SdkUtils.isAtLeastAndroid14() && !areFullScreenNotificationsEnabled();
     }
 
     /**

@@ -256,15 +256,14 @@ public final class StopwatchModel {
         }
 
         // Otherwise build and post a notification reflecting the latest stopwatch state.
-        final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
         final Notification notification;
 
         if (SdkUtils.isAtLeastAndroid17() && SettingsDAO.areStopwatchMetricNotificationsEnabled(mPrefs)) {
-            notification = mNotificationBuilder.buildMetricNotification(mContext, stopwatch, languageCode);
+            notification = mNotificationBuilder.buildMetricNotification(stopwatch);
         } else if (SdkUtils.isAtLeastAndroid16() && SettingsDAO.areStopwatchLiveUpdateNotificationsEnabled(mPrefs)) {
-            notification = mNotificationBuilder.buildLiveUpdateNotification(mContext, stopwatch, languageCode);
+            notification = mNotificationBuilder.buildLiveUpdateNotification(stopwatch);
         } else {
-            notification = mNotificationBuilder.build(mContext, stopwatch, languageCode);
+            notification = mNotificationBuilder.build(stopwatch);
         }
 
         mNotificationManager.notify(mNotificationModel.getStopwatchNotificationId(), notification);

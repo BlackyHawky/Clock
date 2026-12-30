@@ -110,10 +110,9 @@ public class CategoryUtils {
     /**
      * Shows the category header, configures the "Add category" button, and applies top padding to the list.
      */
-    public static void prepareCategoryTabsHeader(@NonNull Context context, @NonNull FragmentManager fragmentManager,
-                                                 @NonNull View addCategoryButton, @NonNull View tabsContainer,
-                                                 @NonNull RecyclerView recyclerView, @NonNull UiConfig.Fonts fonts,
-                                                 @NonNull UiConfig.Screen screen, boolean isTimer) {
+    public static void prepareCategoryTabsHeader(@NonNull FragmentManager fragmentManager, @NonNull View addCategoryButton,
+                                                 @NonNull View tabsContainer, @NonNull RecyclerView recyclerView,
+                                                 @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen, boolean isTimer) {
 
         tabsContainer.setVisibility(View.VISIBLE);
 
@@ -121,7 +120,7 @@ public class CategoryUtils {
         addCategoryButton.setOnClickListener(v -> showCreateCategoryDialog(fragmentManager, isTimer));
         addCategoryButton.setOnLongClickListener(v -> {
             CustomTooltip.showAbove(
-                v, fonts.general(), screen.metrics(), context.getString(R.string.add_category_description), false);
+                v, fonts.general(), screen.metrics(), v.getContext().getString(R.string.add_category_description), false);
             return true;
         });
 
@@ -138,7 +137,7 @@ public class CategoryUtils {
     /**
      * Populates the {@link TabLayout} with the default and user-created category tabs and attaches the selection listener.
      */
-    public static void populateCategoryTabs(@NonNull Context context, @NonNull TabLayout tabLayout, @Nullable Drawable defaultTabIndicator,
+    public static void populateCategoryTabs(@NonNull TabLayout tabLayout, @Nullable Drawable defaultTabIndicator,
                                             @NonNull MaterialCardView tabsContainer, @NonNull View addCategoryButton,
                                             @NonNull Map<Long, String> categories, long selectedCategoryId,
                                             @NonNull UiConfig.CardStyle cardStyle, @NonNull UiConfig.Screen screen,
@@ -160,7 +159,7 @@ public class CategoryUtils {
         tabLayout.removeAllTabs();
 
         // Add "Default" tab
-        addCategoryTab(tabLayout, context.getString(R.string.label_default), DEFAULT_CATEGORY_ID,
+        addCategoryTab(tabLayout, addCategoryButton.getContext().getString(R.string.label_default), DEFAULT_CATEGORY_ID,
             selectedCategoryId == DEFAULT_CATEGORY_ID, cardStyle, screen, fonts);
 
         // Add tabs created by the user
@@ -394,26 +393,26 @@ public class CategoryUtils {
     /**
      * Configures the left and right navigation buttons used to cycle through category tabs.
      */
-    public static void configureCategoryNavigationButtons(@NonNull Context context, @NonNull ImageView left, @NonNull ImageView right,
-                                                          @NonNull TabLayout tabLayout, @NonNull UiConfig.Fonts fonts,
-                                                          @NonNull UiConfig.Screen screen) {
+    public static void configureCategoryNavigationButtons(@NonNull ImageView left, @NonNull ImageView right, @NonNull TabLayout tabLayout,
+                                                          @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen) {
 
         configureCategoryNavigationButton(
-            context, left, R.drawable.ic_arrow_left, R.string.previous_category_description, tabLayout, false, fonts, screen
+            left, R.drawable.ic_arrow_left, R.string.previous_category_description, tabLayout, false, fonts, screen
         );
 
         configureCategoryNavigationButton(
-            context, right, R.drawable.ic_arrow_right, R.string.next_category_description, tabLayout, true, fonts, screen
+            right, R.drawable.ic_arrow_right, R.string.next_category_description, tabLayout, true, fonts, screen
         );
     }
 
     /**
      * Sets the icon, content description, click action, and tooltip for a single category navigation button.
      */
-    private static void configureCategoryNavigationButton(@NonNull Context context, @NonNull ImageView button, @DrawableRes int iconResId,
+    private static void configureCategoryNavigationButton(@NonNull ImageView button, @DrawableRes int iconResId,
                                                           @StringRes int descriptionResId, @NonNull TabLayout tabLayout, boolean forward,
                                                           @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen) {
 
+        final Context context = button.getContext();
         String description = context.getString(descriptionResId);
         button.setVisibility(View.VISIBLE);
         button.setClickable(true);

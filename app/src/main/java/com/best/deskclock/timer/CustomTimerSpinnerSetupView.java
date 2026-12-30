@@ -34,7 +34,7 @@ public class CustomTimerSpinnerSetupView extends LinearLayout {
     public CustomTimerSpinnerSetupView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         mBinding = TimerSpinnerSetupViewBinding.inflate(LayoutInflater.from(context), this, true);

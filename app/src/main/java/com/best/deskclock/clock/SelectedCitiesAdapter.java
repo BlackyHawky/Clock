@@ -45,6 +45,7 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private static final String PAYLOAD_UPDATE_BACKGROUND = "PAYLOAD_UPDATE_BACKGROUND";
     private static final String PAYLOAD_UPDATE_SETTINGS = "PAYLOAD_UPDATE_SETTINGS";
 
+    private final Context mContext;
     private final DataModel mDataModel;
     private final CityNoteProvider mNoteProvider;
     private UiConfig.Fonts mFonts;
@@ -64,6 +65,7 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                                  @NonNull ClockSettings clockSettings, boolean hasBlackAccentColor,
                                  @NonNull CityNoteProvider noteProvider) {
 
+        mContext = context;
         mDataModel = dataModel;
         mNoteProvider = noteProvider;
         mCities = new ArrayList<>(cities);
@@ -73,7 +75,7 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         mSettings = clockSettings;
         mWasShowingHomeClock = clockSettings.showHomeClock;
 
-        calculateBackgrounds(context, cardStyle);
+        calculateBackgrounds(cardStyle);
     }
 
     public UiConfig.Fonts getFonts() { return mFonts; }
@@ -214,16 +216,14 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     }
 
     @SuppressLint("NotifyDataSetChanged")
-    public void updateConfiguration(@NonNull Context context, @NonNull ClockSettings settings, @NonNull UiConfig.Fonts fonts,
-                                    @NonNull UiConfig.CardStyle cardStyle) {
-
+    public void updateConfiguration(@NonNull ClockSettings settings, @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.CardStyle cardStyle) {
         boolean layoutChanged = mWasShowingHomeClock != settings.showHomeClock;
 
         mWasShowingHomeClock = settings.showHomeClock;
 
         mSettings = settings;
         mFonts = fonts;
-        calculateBackgrounds(context, cardStyle);
+        calculateBackgrounds(cardStyle);
 
         if (getItemCount() == 0) {
             return;
@@ -236,27 +236,22 @@ public class SelectedCitiesAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
     }
 
-    private void calculateBackgrounds(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle) {
+    private void calculateBackgrounds(@NonNull UiConfig.CardStyle cardStyle) {
         boolean enableRipple = mSettings.isCityNoteEnabled || SORT_CITIES_MANUALLY.equals(mSettings.citySorting);
 
-        mBgSingle = createCardState(context, cardStyle, 0, 1, enableRipple);
+        mBgSingle = createCardState(cardStyle, 0, 1, enableRipple);
         // position=0, totalCount=3 -> Top
-        mBgTop = createCardState(context, cardStyle, 0, 3, enableRipple);
+        mBgTop = createCardState(cardStyle, 0, 3, enableRipple);
         // position=1, totalCount=3 -> Middle
-        mBgMiddle = createCardState(context, cardStyle, 1, 3, enableRipple);
+        mBgMiddle = createCardState(cardStyle, 1, 3, enableRipple);
         // position=2, totalCount=3 -> Bottom
-        mBgBottom = createCardState(context, cardStyle, 2, 3, enableRipple);
+        mBgBottom = createCardState(cardStyle, 2, 3, enableRipple);
     }
 
-    private Drawable.ConstantState createCardState(@NonNull Context context, @NonNull UiConfig.CardStyle cardStyle, int position,
-                                                   int totalCount, boolean enableRipple) {
+    private Drawable.ConstantState createCardState(@NonNull UiConfig.CardStyle cardStyle, int position, int totalCount,
+                                                   boolean enableRipple) {
 
-        Drawable background = ThemeUtils.expressiveCardBackground(
-            context,
-            cardStyle,
-            position,
-            totalCount
-        );
+        Drawable background = ThemeUtils.expressiveCardBackground(mContext, cardStyle, position, totalCount);
 
         if (enableRipple) {
             background = ThemeUtils.rippleDrawable(background, cardStyle.rippleColorPrimary());

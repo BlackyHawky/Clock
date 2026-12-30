@@ -7,7 +7,6 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -93,8 +92,6 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Context context = requireContext();
-
         resolvePreferenceIfNeeded();
 
         Bundle args = requireArguments();
@@ -103,7 +100,7 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
         CharSequence[] entryValues = args.getCharSequenceArray(ARG_ENTRY_VALUES);
         String currentValue = args.getString(ARG_CURRENT_VALUE);
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences();
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         @SuppressLint("InflateParams")
@@ -120,7 +117,7 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
         }
 
         for (int i = 0; i < Objects.requireNonNull(entries).length; i++) {
-            MaterialRadioButton radioButton = new MaterialRadioButton(context);
+            MaterialRadioButton radioButton = new MaterialRadioButton(requireContext());
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             radioButton.setLayoutParams(params);
@@ -152,7 +149,7 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
         }
 
         return CustomDialog.create(
-            context,
+            requireContext(),
             null,
             null,
             title,

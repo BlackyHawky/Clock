@@ -5,7 +5,6 @@ package com.best.deskclock.dialogfragment;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 
 import android.app.Dialog;
-import android.content.ContentResolver;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -128,7 +127,7 @@ public class CategoryDialogFragment extends DialogFragment {
         mBinding = DialogEditTextBinding.inflate(getLayoutInflater());
 
         mBinding.edit.setText(currentName);
-        mBinding.edit.setTypeface(ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext()))));
+        mBinding.edit.setTypeface(ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences())));
         mBinding.edit.addTextChangedListener(mTextWatcher);
         mBinding.edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         mBinding.edit.selectAll();
@@ -253,10 +252,8 @@ public class CategoryDialogFragment extends DialogFragment {
             return;
         }
 
-        ContentResolver cr = requireContext().getApplicationContext().getContentResolver();
-
         AppExecutors.getDiskIO().execute(() -> {
-            boolean isDuplicate = doesCategoryExistInDb(cr, trimmedName);
+            boolean isDuplicate = doesCategoryExistInDb(trimmedName);
 
             AppExecutors.getMainThread().post(() -> {
                 if (mBinding == null || !isAdded()) {
@@ -290,7 +287,7 @@ public class CategoryDialogFragment extends DialogFragment {
             return doesTimerCategoryExist(name);
         }
 
-        return doesCategoryExistInDb(requireContext().getContentResolver(), name);
+        return doesCategoryExistInDb(name);
     }
 
     private boolean doesTimerCategoryExist(@NonNull String name) {
@@ -303,8 +300,8 @@ public class CategoryDialogFragment extends DialogFragment {
         return false;
     }
 
-    private boolean doesCategoryExistInDb(@NonNull ContentResolver contentResolver, @NonNull String name) {
-        for (String categoryName : Alarm.getCategories(contentResolver).values()) {
+    private boolean doesCategoryExistInDb(@NonNull String name) {
+        for (String categoryName : Alarm.getCategories().values()) {
             if (categoryName.equalsIgnoreCase(name)) {
                 return true;
             }

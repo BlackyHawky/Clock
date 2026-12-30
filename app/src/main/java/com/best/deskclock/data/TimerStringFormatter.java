@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.utils.FormattedTextUtils;
 
@@ -27,7 +28,9 @@ public class TimerStringFormatter {
      */
     @Nullable
     @SuppressLint("StringFormatInvalid")
-    public static String formatTimeRemaining(@NonNull Context context, long remainingTime, boolean shouldShowSeconds) {
+    public static String formatTimeRemaining(long remainingTime, boolean shouldShowSeconds) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
+
         int roundedHours = (int) (remainingTime / HOUR_IN_MILLIS);
         int roundedMinutes = (int) (remainingTime / MINUTE_IN_MILLIS % 60);
         int roundedSeconds = (int) (remainingTime / SECOND_IN_MILLIS % 60);
@@ -59,15 +62,12 @@ public class TimerStringFormatter {
         }
         hours = roundedHours;
 
-        final String minSeq = FormattedTextUtils.getNumberFormattedQuantityString(
-            context, R.plurals.minutes, minutes);
-        final String hourSeq = FormattedTextUtils.getNumberFormattedQuantityString(
-            context, R.plurals.hours, hours);
-        final String secSeq = FormattedTextUtils.getNumberFormattedQuantityString(
-            context, R.plurals.seconds, seconds);
+        final String minSeq = FormattedTextUtils.getNumberFormattedQuantityString(R.plurals.minutes, minutes);
+        final String hourSeq = FormattedTextUtils.getNumberFormattedQuantityString(R.plurals.hours, hours);
+        final String secSeq = FormattedTextUtils.getNumberFormattedQuantityString(R.plurals.seconds, seconds);
 
         // The verb "remaining" may have to change tense for singular subjects in some languages.
-        final String remainingSuffix = context.getString((minutes > 1 || hours > 1 || seconds > 1)
+        final String remainingSuffix = DeskClockApplication.getLocalizedContext().getString((minutes > 1 || hours > 1 || seconds > 1)
             ? R.string.timer_remaining_multiple
             : R.string.timer_remaining_single);
 
@@ -103,13 +103,13 @@ public class TimerStringFormatter {
         if (formatStringId == -1) {
             return null;
         }
-        return String.format(context.getString(formatStringId), hourSeq, minSeq, remainingSuffix, secSeq);
+        return String.format(localizedContext.getString(formatStringId), hourSeq, minSeq, remainingSuffix, secSeq);
     }
 
     @NonNull
-    public static String formatString(@NonNull Context context, @StringRes int stringResId, @NonNull String buttonTime, long currentTime,
-                                      boolean shouldShowSeconds) {
-
-        return String.format(context.getString(stringResId), buttonTime, formatTimeRemaining(context, currentTime, shouldShowSeconds));
+    public static String formatString(@StringRes int stringResId, @NonNull String buttonTime, long currentTime, boolean shouldShowSeconds) {
+        return String.format(DeskClockApplication.getLocalizedContext().getString(
+            stringResId), buttonTime, formatTimeRemaining(currentTime, shouldShowSeconds)
+        );
     }
 }

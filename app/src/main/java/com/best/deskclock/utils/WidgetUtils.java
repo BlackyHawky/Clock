@@ -41,6 +41,7 @@ import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.City;
@@ -101,11 +102,9 @@ public class WidgetUtils {
     /**
      * Calculate the scale factor of the fonts in the widget
      */
-    public static float getScaleRatio(@NonNull Context context, @NonNull DisplayMetrics displayMetrics, @Nullable Bundle options,
-                                      int id, int cityCount) {
-
+    public static float getScaleRatio(@NonNull DisplayMetrics displayMetrics, @Nullable Bundle options, int id, int cityCount) {
         if (options == null) {
-            AppWidgetManager widgetManager = AppWidgetManager.getInstance(context);
+            AppWidgetManager widgetManager = AppWidgetManager.getInstance(DeskClockApplication.getAppContext());
             if (widgetManager == null) {
                 // no manager , do no scaling
                 return 1f;
@@ -122,7 +121,7 @@ public class WidgetUtils {
             float density = displayMetrics.density;
             final int minDigitalWidgetWidth = (int) dpToPx(ThemeUtils.isTablet() ? 300 : 206, displayMetrics);
             float ratio = (density * minWidth) / minDigitalWidgetWidth;
-            ratio = Math.min(ratio, getHeightScaleRatio(context, displayMetrics, options, id));
+            ratio = Math.min(ratio, getHeightScaleRatio(displayMetrics, options, id));
             ratio *= .83f;
 
             if (cityCount > 0) {
@@ -143,11 +142,9 @@ public class WidgetUtils {
     /**
      * Calculate the scale factor of the fonts in the list of  the widget using the widget height
      */
-    private static float getHeightScaleRatio(@NonNull Context context, @NonNull DisplayMetrics displayMetrics, @Nullable Bundle options,
-                                             int id) {
-
+    private static float getHeightScaleRatio(@NonNull DisplayMetrics displayMetrics, @Nullable Bundle options, int id) {
         if (options == null) {
-            AppWidgetManager widgetManager = AppWidgetManager.getInstance(context);
+            AppWidgetManager widgetManager = AppWidgetManager.getInstance(DeskClockApplication.getAppContext());
             if (widgetManager == null) {
                 // no manager , do no scaling
                 return 1f;
@@ -272,18 +269,18 @@ public class WidgetUtils {
     /**
      * @return the default background color for day mode.
      */
-    public static int getBackgroundColorDay(@NonNull Context context) {
+    public static int getBackgroundColorDay() {
         return SdkUtils.isAtLeastAndroid12()
-            ? ContextCompat.getColor(context, android.R.color.system_accent2_50)
+            ? ContextCompat.getColor(DeskClockApplication.getAppContext(), android.R.color.system_accent2_50)
             : Color.TRANSPARENT;
     }
 
     /**
      * @return the default background color for night mode.
      */
-    public static int getBackgroundColorNight(@NonNull Context context) {
+    public static int getBackgroundColorNight() {
         return SdkUtils.isAtLeastAndroid12()
-            ? ContextCompat.getColor(context, android.R.color.system_accent2_800)
+            ? ContextCompat.getColor(DeskClockApplication.getAppContext(), android.R.color.system_accent2_800)
             : Color.TRANSPARENT;
     }
 
@@ -328,9 +325,10 @@ public class WidgetUtils {
      * @return The locale-specific date pattern.
      */
     @NonNull
-    public static String getDateFormat(@NonNull Context context, boolean isAlarmVisible) {
-        Locale locale = Utils.getLocaleFromContext(context);
-        final String skeleton = context.getString(isAlarmVisible
+    public static String getDateFormat(boolean isAlarmVisible) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
+        final Locale locale = Utils.getLocaleFromContext(localizedContext);
+        final String skeleton = localizedContext.getString(isAlarmVisible
             ? R.string.abbrev_wday_month_day_no_year
             : R.string.full_wday_month_day_no_year
         );
@@ -344,12 +342,12 @@ public class WidgetUtils {
      * @return The text of the next alarm, written across multiple lines.
      */
     @Nullable
-    public static String getMultiLineNextAlarm(@NonNull Context context) {
-        AlarmInstance instance = AlarmInstance.getNextFiringAlarm(context);
+    public static String getMultiLineNextAlarm() {
+        AlarmInstance instance = AlarmInstance.getNextFiringAlarm();
         if (instance != null) {
             Calendar alarmCalendar = Calendar.getInstance(instance.getTimeZone());
             alarmCalendar.setTimeInMillis(instance.getAlarmTime().getTimeInMillis());
-            return getMultiLineFormattedTime(context, alarmCalendar);
+            return getMultiLineFormattedTime(alarmCalendar);
         }
         return null;
     }
@@ -358,23 +356,24 @@ public class WidgetUtils {
      * @return the date and time of the next alarm formatted on two lines.
      */
     @NonNull
-    public static String getMultiLineFormattedTime(@NonNull Context context, @NonNull Calendar alarmTime) {
+    public static String getMultiLineFormattedTime(@NonNull Calendar alarmTime) {
+        final Context localizedContext = DeskClockApplication.getLocalizedContext();
         final TimeZone timeZone = alarmTime.getTimeZone();
         final Calendar now = Calendar.getInstance(timeZone);
         final Calendar today = (Calendar) now.clone();
         final Calendar tomorrow = (Calendar) now.clone();
         tomorrow.add(Calendar.DAY_OF_YEAR, 1);
 
-        final boolean is24HourFormat = DateFormat.is24HourFormat(context);
-        final Locale locale = Utils.getLocaleFromContext(context);
+        final boolean is24HourFormat = DateFormat.is24HourFormat(localizedContext);
+        final Locale locale = Utils.getLocaleFromContext(localizedContext);
 
-        String timeSkeleton = context.getString(is24HourFormat ? R.string.time_24_hour : R.string.time_12_hour);
+        String timeSkeleton = localizedContext.getString(is24HourFormat ? R.string.time_24_hour : R.string.time_12_hour);
         String timePattern = DateFormat.getBestDateTimePattern(locale, timeSkeleton);
         SimpleDateFormat timeFormat = new SimpleDateFormat(timePattern, locale);
         timeFormat.setTimeZone(timeZone);
 
         String timeZoneSuffix = "";
-        String rawSuffix = AlarmUtils.getAlarmTimeZoneSuffix(context, alarmTime);
+        String rawSuffix = AlarmUtils.getAlarmTimeZoneSuffix(alarmTime);
         if (!TextUtils.isEmpty(rawSuffix)) {
             timeZoneSuffix = " (" + rawSuffix + ")";
         }
@@ -386,11 +385,11 @@ public class WidgetUtils {
         if (AlarmUtils.isSameDayAndTimeZone(alarmTime, today)) {
             // Returns:  "Today
             //           8:30 AM"
-            result = context.getString(R.string.alarm_today) + "\n" + timeStr;
+            result = localizedContext.getString(R.string.alarm_today) + "\n" + timeStr;
         } else if (AlarmUtils.isSameDayAndTimeZone(alarmTime, tomorrow)) {
             // Returns: "Tomorrow
             //           8:30 AM"
-            result = context.getString(R.string.alarm_tomorrow) + "\n" + timeStr;
+            result = localizedContext.getString(R.string.alarm_tomorrow) + "\n" + timeStr;
         } else {
             Calendar todayMidnight = (Calendar) now.clone();
             todayMidnight.set(Calendar.HOUR_OF_DAY, 0);
@@ -411,7 +410,7 @@ public class WidgetUtils {
                 // Returns: "Sat, Oct 28
                 //             8:30 AM"
                 boolean isDifferentYear = now.get(Calendar.YEAR) != alarmTime.get(Calendar.YEAR);
-                String dateSkeleton = context.getString(isDifferentYear
+                String dateSkeleton = localizedContext.getString(isDifferentYear
                     ? R.string.abbrev_wday_month_day_with_year
                     : R.string.abbrev_wday_month_day_no_year);
 
@@ -422,7 +421,7 @@ public class WidgetUtils {
                 result = dateStr + "\n" + timeStr;
             } else {
                 // Returns: "Wed 8:30 AM"
-                String skeleton = context.getString(is24HourFormat ? R.string.abbrev_wday_24_hour : R.string.abbrev_wday_12_hour);
+                String skeleton = localizedContext.getString(is24HourFormat ? R.string.abbrev_wday_24_hour : R.string.abbrev_wday_12_hour);
                 String pattern = DateFormat.getBestDateTimePattern(locale, skeleton);
                 SimpleDateFormat shortFormat = new SimpleDateFormat(pattern, locale);
                 shortFormat.setTimeZone(timeZone);
@@ -436,7 +435,7 @@ public class WidgetUtils {
     /**
      * Schedule alarm for daily widget update at midnight.
      */
-    public static void scheduleDailyWidgetUpdate(@NonNull Context context, @NonNull Class<? extends BroadcastReceiver> receiverClass) {
+    public static void scheduleDailyWidgetUpdate(@NonNull Class<? extends BroadcastReceiver> receiverClass) {
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.HOUR_OF_DAY, 0);
         calendar.set(Calendar.MINUTE, 0);
@@ -447,11 +446,12 @@ public class WidgetUtils {
             calendar.add(Calendar.DAY_OF_YEAR, 1);
         }
 
-        Intent intent = new Intent(context, receiverClass);
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent,
+        final Context appContext = DeskClockApplication.getAppContext();
+        Intent intent = new Intent(appContext, receiverClass);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(appContext, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        getAlarmManager(context).setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+        getAlarmManager().setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
 
         LogUtils.i("Alarm scheduled for widget receiver: " + receiverClass.getSimpleName());
     }
@@ -459,14 +459,15 @@ public class WidgetUtils {
     /**
      * Helper method to cancel daily widget update.
      */
-    public static void cancelDailyWidgetUpdate(@NonNull Context context, @NonNull Class<? extends BroadcastReceiver> receiverClass) {
-        Intent intent = new Intent(context, receiverClass);
+    public static void cancelDailyWidgetUpdate(@NonNull Class<? extends BroadcastReceiver> receiverClass) {
+        final Context appContext = DeskClockApplication.getAppContext();
+        Intent intent = new Intent(appContext, receiverClass);
 
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent,
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(appContext, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        if (getAlarmManager(context) != null && pendingIntent != null) {
-            getAlarmManager(context).cancel(pendingIntent);
+        if (getAlarmManager() != null && pendingIntent != null) {
+            getAlarmManager().cancel(pendingIntent);
             pendingIntent.cancel();
         }
 
@@ -476,28 +477,28 @@ public class WidgetUtils {
     /**
      * Retrieves the system AlarmManager service, which allows scheduling and managing alarms.
      *
-     * @param context The Context used to access the system service.
      * @return The AlarmManager system service instance, which can be used to set, cancel, or query alarms.
      */
-    public static AlarmManager getAlarmManager(@NonNull Context context) {
-        return context.getApplicationContext().getSystemService(AlarmManager.class);
+    public static AlarmManager getAlarmManager() {
+        return DeskClockApplication.getAppContext().getSystemService(AlarmManager.class);
     }
 
     /**
      * Helper method to update a widget.
      * <p>Note: The widget provider class must declare a public static method named
-     * {@code updateAppWidget(Context, AppWidgetManager, int)}.</p>
+     * {@code updateAppWidget(AppWidgetManager, int)}.</p>
      */
-    public static void updateWidget(@NonNull Context context, @NonNull Class<?> widgetProviderClass) {
-        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-        ComponentName widget = new ComponentName(context, widgetProviderClass);
+    public static void updateWidget(@NonNull Class<?> widgetProviderClass) {
+        Context appContext = DeskClockApplication.getAppContext();
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(appContext);
+        ComponentName widget = new ComponentName(appContext, widgetProviderClass);
         int[] widgetIds = appWidgetManager.getAppWidgetIds(widget);
 
         for (int widgetId : widgetIds) {
             try {
                 // Use the static "updateAppWidget()" method on the appropriate provider
-                widgetProviderClass.getMethod(METHOD_UPDATE_APP_WIDGET, Context.class, AppWidgetManager.class, int.class)
-                    .invoke(null, context, appWidgetManager, widgetId);
+                widgetProviderClass.getMethod(METHOD_UPDATE_APP_WIDGET, AppWidgetManager.class, int.class)
+                    .invoke(null, appWidgetManager, widgetId);
             } catch (Exception e) {
                 LogUtils.e("Error updating widget " + widgetProviderClass.getSimpleName(), e);
             }
@@ -507,15 +508,15 @@ public class WidgetUtils {
     /**
      * Helper method to update a specific widget with a 600ms delay.
      */
-    public static void scheduleWidgetUpdate(@NonNull Context context, @NonNull Class<?> widgetProviderClass) {
+    public static void scheduleWidgetUpdate(@NonNull Class<?> widgetProviderClass) {
         AppExecutors.getMainThread().postDelayed(() ->
-            updateWidget(context, widgetProviderClass), Utils.UI_SETTLE_LONG_DELAY_MS);
+            updateWidget(widgetProviderClass), Utils.UI_SETTLE_LONG_DELAY_MS);
     }
 
     /**
      * Helper method to update all widgets.
      */
-    public static void updateAllWidgets(@NonNull Context context) {
+    public static void updateAllWidgets() {
         Class<?>[] widgetProviders = {
             AnalogAppWidgetProvider.class,
             DigitalAppWidgetProvider.class,
@@ -524,14 +525,14 @@ public class WidgetUtils {
         };
 
         for (Class<?> provider : widgetProviders) {
-            updateWidget(context, provider);
+            updateWidget(provider);
         }
     }
 
     /**
      * Helper method to update all digital widgets.
      */
-    public static void updateAllDigitalWidgets(@NonNull Context context) {
+    public static void updateAllDigitalWidgets() {
         Class<?>[] widgetProviders = {
             DigitalAppWidgetProvider.class,
             NextAlarmAppWidgetProvider.class,
@@ -539,7 +540,7 @@ public class WidgetUtils {
         };
 
         for (Class<?> provider : widgetProviders) {
-            updateWidget(context, provider);
+            updateWidget(provider);
         }
     }
 }

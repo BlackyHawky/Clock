@@ -15,6 +15,7 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
@@ -40,7 +41,7 @@ import java.util.concurrent.TimeUnit;
  *     <li>Runs all playback logic (including crescendo volume changes) on a background thread.</li>
  *     <li>Supports in-call playback mode with reduced volume to avoid disturbing phone calls.</li>
  *     <li>Handles playback failures gracefully by falling back to a built-in ringtone via
- *     {@link RingtoneUtils#getResourceUri(Context, int)}.</li>
+ *     {@link RingtoneUtils#getResourceUri(int)}.</li>
  *     <li>Supports optional crescendo playback by progressively increasing the volume over a defined duration.</li>
  * </ul>
  *
@@ -51,8 +52,6 @@ import java.util.concurrent.TimeUnit;
 public final class AsyncRingtonePlayer {
 
     private static final LogUtils.Logger LOGGER = new LogUtils.Logger("AsyncRingtonePlayer");
-
-    private final Context mContext;
 
     /**
      * The executor used to schedule and execute tasks asynchronously in a single thread.
@@ -66,9 +65,7 @@ public final class AsyncRingtonePlayer {
 
     private MediaPlayerPlaybackDelegate mPlaybackDelegate;
 
-    public AsyncRingtonePlayer(@NonNull Context context) {
-        // Use a DirectBoot compatible context if supported
-        mContext = Utils.getSafeStorageContext(context);
+    public AsyncRingtonePlayer() {
     }
 
     /**
@@ -77,7 +74,7 @@ public final class AsyncRingtonePlayer {
     public void play(@NonNull Uri ringtoneUri, long crescendoDuration) {
         LOGGER.d("Executing play");
         mExecutor.execute(() -> {
-            if (getPlaybackDelegate().play(mContext, ringtoneUri, crescendoDuration)) {
+            if (getPlaybackDelegate().play(ringtoneUri, crescendoDuration)) {
                 scheduleVolumeAdjustment();
             }
         });
@@ -156,18 +153,21 @@ public final class AsyncRingtonePlayer {
         private long mCrescendoStopTime = 0;
 
         @Override
-        public boolean play(@NonNull Context context, @NonNull Uri ringtoneUri, long crescendoDuration) {
+        public boolean play(@NonNull Uri ringtoneUri, long crescendoDuration) {
+            final Context appContext = DeskClockApplication.getAppContext();
+            final Context protectedStorageContext = DeskClockApplication.getProtectedStorageContext();
+
             mCrescendoDuration = crescendoDuration;
 
-            mAudioManager = context.getApplicationContext().getSystemService(AudioManager.class);
+            mAudioManager = appContext.getSystemService(AudioManager.class);
             boolean inCall = RingtoneUtils.isInTelephoneCall(mAudioManager);
 
             if (inCall) {
-                ringtoneUri = RingtoneUtils.getInCallRingtoneUri(context);
+                ringtoneUri = RingtoneUtils.getInCallRingtoneUri();
             }
 
             if (Objects.equals(RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI, ringtoneUri)) {
-                Uri actualDefault = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
+                Uri actualDefault = RingtoneManager.getActualDefaultRingtoneUri(protectedStorageContext, RingtoneManager.TYPE_ALARM);
                 if (actualDefault != null) {
                     ringtoneUri = actualDefault;
                 }
@@ -176,10 +176,9 @@ public final class AsyncRingtonePlayer {
             LOGGER.d("AsyncRingtonePlayer - Playing ringtone URI: " + ringtoneUri);
 
             mMediaPlayer = RingtoneUtils.createPreparedMediaPlayer(
-                context,
                 ringtoneUri,
                 RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI,
-                RingtoneUtils.getFallbackRingtoneUri(context)
+                RingtoneUtils.getFallbackRingtoneUri()
             );
 
             if (mMediaPlayer == null) {
