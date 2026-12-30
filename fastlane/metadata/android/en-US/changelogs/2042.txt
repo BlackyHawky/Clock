@@ -1,0 +1,11 @@
+- End of support for Android 6.
+- Improve the "Pause alarm" feature.
+- Alarms can now be found by their time.
+- Add the ability to sort timers by category.
+- Add a "Search" button to the Timer tab toolbar allowing searching by label and duration.
+- Support for metric-style notifications for the stopwatch and timers (Android 17 only).
+- Improve overall performance.
+- Update translations.
+
+Full changelog:
+https://github.com/BlackyHawky/Clock/releases/tag/2.42
