@@ -264,14 +264,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
             if (alarm.hasFutureSelectedDate(getCurrentTime())) {
                 LogUtils.i("Keeping parent alarm enabled: more selected dates remain for " + alarm.id);
                 alarm.enabled = true;
-                alarm.updateAlarm(cr);
+                alarm.updateAlarm();
                 AlarmVisualCache.invalidate(alarm.id);
 
                 AlarmInstance nextInstance = alarm.createInstanceAfter(getCurrentTime());
                 LogUtils.i("Creating new instance for date alarm %d at %s", alarm.id,
-                    AlarmUtils.getFormattedTime(context, nextInstance.getAlarmTime()));
-                nextInstance.addInstance(cr);
-                registerInstance(context, prefs, nextInstance, true);
+                    AlarmUtils.getFormattedTime(nextInstance.getAlarmTime()));
+                nextInstance.addInstance();
+                registerInstance(prefs, nextInstance, true);
             } else if (alarm.deleteAfterUse) {
                 LogUtils.i("Deleting parent alarm: " + alarm.id);
                 Alarm.deleteAlarm(alarm.id);
@@ -282,7 +282,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
             }
         } else {
             if (combinedDaysChanged) {
-                alarm.updateAlarm(cr);
+                alarm.updateAlarm();
             }
 
             AlarmInstance nextRepeatedInstance;
@@ -419,7 +419,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         instance.mAlarmState = AlarmInstance.FIRED_STATE;
 
         // If the alarm ringtone is set to "Random", assign a random ringtone uri to the alarm.
-        Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        Alarm alarm = Alarm.getAlarm(instance.mAlarmId);
         Uri alertUri = alarm != null ? alarm.alert : instance.mRingtone;
         if (alertUri != null) {
             if (RingtoneUtils.isRandomRingtone(alertUri)) {
@@ -956,20 +956,20 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 && nextAlarmTime.compareTo(instanceTime) != 0) {
                 // Older builds could store a placeholder a year out after a long run of
                 // exclusions. Replace it without treating the placeholder as a dismissed date.
-                boolean alreadyScheduled = AlarmInstance.getInstancesByAlarmId(contentResolver, alarm.id)
+                boolean alreadyScheduled = AlarmInstance.getInstancesByAlarmId(alarm.id)
                     .stream()
                     .filter(other -> other.mId != instance.mId && other.mAlarmState < AlarmInstance.FIRED_STATE)
                     .map(AlarmInstance::getAlarmTime)
                     .anyMatch(time -> !time.before(currentTime) && !time.after(nextAlarmTime));
                 if (alreadyScheduled) {
-                    unregisterInstance(context, prefs, instance);
-                    AlarmInstance.deleteInstance(contentResolver, instance.mId);
+                    unregisterInstance(prefs, instance);
+                    AlarmInstance.deleteInstance(instance.mId);
                 } else {
-                    cancelScheduledInstanceStateChange(context, prefs, instance);
+                    cancelScheduledInstanceStateChange(prefs, instance);
                     instance.setAlarmTime(nextAlarmTime);
                     instance.mTimeZone = alarm.timeZone;
-                    instance.updateInstance(contentResolver);
-                    registerInstance(context, prefs, instance, false);
+                    instance.updateInstance();
+                    registerInstance(prefs, instance, false);
                 }
                 continue;
             }
@@ -1064,7 +1064,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 setAlarmState(prefs, instance, alarmState);
 
                 if (alarmState == AlarmInstance.PREDISMISSED_STATE || alarmState == AlarmInstance.DISMISSED_STATE) {
-                    Alarm parentAlarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+                    Alarm parentAlarm = Alarm.getAlarm(instance.mAlarmId);
                     if (parentAlarm != null && !parentAlarm.combinedDays.isEmpty()) {
                         // The parent now points at the next date occurrence; do not hide its
                         // pre-emptive dismiss action using the cache for the old occurrence.

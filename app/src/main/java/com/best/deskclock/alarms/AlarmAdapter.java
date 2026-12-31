@@ -298,12 +298,6 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
             && mSyncedLabels.contains(alarm.label);
     }
 
-    public boolean isAlarmSynced(@NonNull Alarm alarm) {
-        return alarm.syncByLabel
-            && alarm.label != null
-            && mSyncedLabels.contains(alarm.label);
-    }
-
     public void setSyncedLabels(@NonNull Set<String> labels) {
         if (mSyncedLabels.equals(labels)) {
             return;
